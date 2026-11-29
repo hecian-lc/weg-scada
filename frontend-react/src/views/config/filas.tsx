@@ -14,11 +14,11 @@ export interface Pedido {
 export const pedidoHabilitar = (nombre: string, on: boolean, accion: () => Promise<unknown>): Pedido => ({
   titulo: on ? `¿Deshabilitar ${nombre}?` : `¿Habilitar ${nombre}?`,
   mensaje: on ? 'Deja de consultarse: sin lecturas ni alarmas.' : 'Vuelve a consultarse.',
-  textoConfirmar: on ? 'DESHABILITAR' : 'HABILITAR', accion,
+  textoConfirmar: on ? 'Deshabilitar' : 'Habilitar', accion,
 })
 export const pedidoBorrar = (nombre: string, accion: () => Promise<unknown>, mensaje = 'Se quita de la configuración. No se puede deshacer.'): Pedido => ({
   titulo: `¿Borrar ${nombre}?`, mensaje,
-  textoConfirmar: 'BORRAR', peligro: true, accion,
+  textoConfirmar: 'Borrar', peligro: true, accion,
 })
 
 export function PedidoDialog({ pedido, onCerrar, correr }: {
@@ -35,8 +35,8 @@ export function PedidoDialog({ pedido, onCerrar, correr }: {
 export function FilaGuardado({ guardando, onDescartar, onGuardar }: { guardando: boolean; onDescartar: () => void; onGuardar: () => void }) {
   return (
     <div className="inline-flex items-center gap-2">
-      <Button variant="outline" size="sm" onClick={onDescartar} disabled={guardando}>DESCARTAR</Button>
-      <Button size="sm" onClick={onGuardar} disabled={guardando}>GUARDAR</Button>
+      <Button variant="outline" size="sm" onClick={onDescartar} disabled={guardando}>Descartar</Button>
+      <Button size="sm" onClick={onGuardar} disabled={guardando}>Guardar</Button>
     </div>
   )
 }
@@ -55,7 +55,7 @@ export function FueraServicioBtn({ on, nombre, onCambiar, disabled }: { on: bool
       <ConfirmarDialog open={pedir}
         titulo={on ? `¿Volver a poner ${nombre} en servicio?` : `¿Poner ${nombre} fuera de servicio?`}
         mensaje={on ? 'Vuelve a leerse y a generar alarmas.' : 'Sigue en pantalla en gris, sin lecturas ni alarmas.'}
-        textoConfirmar={on ? 'EN SERVICIO' : 'FUERA DE SERVICIO'}
+        textoConfirmar={on ? 'En servicio' : 'Fuera de servicio'}
         onConfirmar={() => { setPedir(false); onCambiar() }} onCancelar={() => setPedir(false)} />
     </>
   )

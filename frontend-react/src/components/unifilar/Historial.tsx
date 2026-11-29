@@ -26,7 +26,7 @@ export default function Historial({ vigente, onVer, onCerrar }: { vigente: strin
           <button onClick={onCerrar} aria-label="Cerrar" className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
         <p className="mb-3 text-xs text-muted-foreground">«Ver» abre esa versión en el editor sin guardarla. Para recuperarla tocá Guardar; para volver, Descartar.</p>
-        {error && <div className="mb-2 text-sm text-destructive">{error}</div>}
+        {error && <div role="alert" className="hlc-error mb-2 text-sm">{error}</div>}
         {!lista && !error && <SkeletonTabla filas={4} />}
         {lista?.length === 0 && <div className="text-sm text-muted-foreground">Todavía no hay guardados en el historial.</div>}
         <ul className="flex flex-col gap-1">

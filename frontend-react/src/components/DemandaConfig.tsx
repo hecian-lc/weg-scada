@@ -6,7 +6,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '.
 
 const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 const API = `${(import.meta.env.VITE_API_BASE as string) || '/api'}/reports/informes/demanda`
-const CTRL = 'inline-flex items-center gap-1 border border-border bg-background px-2 min-h-[28px] text-[11px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-40'
+const CTRL = 'hlc-btn hlc-btn--secundario max-md:[--alto:44px]'  // secundario de la marca HECIAN LC
 const NINGUNO = '__ninguno__'
 
 interface Sec { dibujo: string; nodo: string; nombre: string; dibujoNombre?: string; cerrado: boolean }

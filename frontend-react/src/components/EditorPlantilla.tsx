@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 export interface PlantillaForm { id?: string; nombre: string; periodo: string; bloques: string[] }
 
 export const PERIODO_TXT: Record<string, string> = { hoy: 'Hoy', ayer: 'Ayer', '7d': 'Últimos 7 días', mes: 'Mes en curso', mes_anterior: 'Mes anterior' }
-const CTRL = 'inline-flex items-center gap-1 border border-border bg-background px-2 min-h-[28px] text-[11px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-40'
+const CTRL = 'hlc-btn hlc-btn--secundario max-md:[--alto:44px]'  // secundario de la marca HECIAN LC
 
 // Ventana para crear o editar una plantilla propia: nombre, período sugerido y
 // bloques en orden (se agregan de la lista de abajo, se ordenan con ▲▼, se sacan con ✕)
@@ -41,7 +41,7 @@ export default function EditorPlantilla({ inicial, catalogo, onGuardar, onCerrar
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <label className="flex flex-col gap-1 text-[11px] tracking-widest text-muted-foreground">NOMBRE
             <input value={f.nombre} maxLength={60} onChange={e => setF({ ...f, nombre: e.target.value })} placeholder="Ej.: Informe mensual para el cliente"
-              className="border border-border bg-background px-2 min-h-[34px] text-sm text-foreground tracking-normal" autoFocus />
+              className="hlc-desplegable w-auto max-md:min-h-[44px]" autoFocus />
           </label>
           <label className="flex flex-col gap-1 text-[11px] tracking-widest text-muted-foreground">PERÍODO SUGERIDO
             <select value={f.periodo} onChange={e => setF({ ...f, periodo: e.target.value })} className="border border-border bg-background px-2 min-h-[34px] text-sm text-foreground tracking-normal">
@@ -77,7 +77,7 @@ export default function EditorPlantilla({ inicial, catalogo, onGuardar, onCerrar
         {error && <div role="alert" className="border px-3 py-2 text-sm" style={{ borderColor: 'var(--p1)', boxShadow: 'inset 4px 0 0 var(--p1)', color: 'var(--p1-text)' }}>{error}</div>}
 
         <DialogFooter className="gap-2">
-          <button type="button" onClick={onCerrar} className={`${CTRL} min-h-[32px] px-3`}>CANCELAR</button>
+          <button type="button" onClick={onCerrar} className={`${CTRL} min-h-[32px] px-3`}>Cancelar</button>
           <button type="button" onClick={guardar} disabled={guardando}
             className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[32px] text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50">
             {guardando && <Loader2 className="h-3.5 w-3.5 animate-spin" />}GUARDAR

@@ -214,8 +214,8 @@ export default function OpcionesDialog({ item, sitios, onAplicar, onCancelar }: 
           {cuerpo}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onCancelar}>CANCELAR</Button>
-          <Button onClick={() => onAplicar(o)}>APLICAR</Button>
+          <Button variant="outline" onClick={onCancelar}>Cancelar</Button>
+          <Button onClick={() => onAplicar(o)}>Aplicar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,16 +1,12 @@
 import * as React from 'react'
 import * as LabelPrimitive from '@radix-ui/react-label'
-import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
-const labelVariants = cva(
-  'text-[11px] font-semibold uppercase leading-none tracking-wider text-muted-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
-)
-
+// Etiqueta de la marca (.hlc-etiqueta): 12 px, peso 500, en oración normal, encima del campo.
 export const Label = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & VariantProps<typeof labelVariants>
+  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
 >(({ className, ...props }, ref) => (
-  <LabelPrimitive.Root ref={ref} className={cn(labelVariants(), className)} {...props} />
+  <LabelPrimitive.Root ref={ref} className={cn('hlc-etiqueta leading-tight peer-disabled:cursor-not-allowed', className)} {...props} />
 ))
 Label.displayName = LabelPrimitive.Root.displayName

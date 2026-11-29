@@ -63,7 +63,7 @@ export function EscaneoPlc({ gw, onUsar }: { gw: GatewayConfig; onUsar: (slots: 
             <Button size="sm" variant="outline" onClick={() => {
               onUsar(detectados.map(s => ({ id: s.slot, regOffset: s.regOffset, statusOffset: s.statusOffset })))
               setDetectados(null)
-            }}>USAR ESTOS SLOTS</Button>
+            }}>Usar estos slots</Button>
           )}
           <BotonEscanear cargando={cargando} onClick={barrer} />
         </div>
@@ -118,7 +118,7 @@ export function EscaneoAdam({ gw, bloqueado, pedir }: { gw: GatewayConfig; bloqu
     pedir({
       titulo: `¿Crear ${plural(nuevas, 'bomba')}?`,
       mensaje: `Se agregan ${plural(nuevas, 'drive')} SSW900 en ${gw.name}, uno por Unit ID detectado.`,
-      textoConfirmar: 'CREAR',
+      textoConfirmar: 'Crear',
       accion: async () => {
         if (await store.guardar(c => {
           exigir(c.gateways, gw.name)

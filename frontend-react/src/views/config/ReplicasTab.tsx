@@ -51,7 +51,7 @@ export default function ReplicasTab() {
   }
 
   const pedirRevocar = (r: Replica) => setPedido({
-    titulo: `¿Revocar ${r.name}?`, textoConfirmar: 'REVOCAR', peligro: true,
+    titulo: `¿Revocar ${r.name}?`, textoConfirmar: 'Revocar', peligro: true,
     mensaje: 'Deja de poder bajar el histórico y la configuración de la planta al instante. Ojo: los datos en vivo (MQTT) no requieren token y los sigue viendo mientras llegue a la planta por la red.',
     accion: async () => {
       try { await apiJson(`/replicas/${r.id}`, { method: 'DELETE' }); toast.success('Réplica revocada'); load() }
@@ -64,7 +64,7 @@ export default function ReplicasTab() {
   return (
     <div className="space-y-2">
       <SeccionConfig titulo="RÉPLICAS" ayuda="Servidores de solo lectura que copian los datos de esta planta."
-        acciones={<Button size="sm" onClick={openNew}><Plus className="h-4 w-4" />AGREGAR RÉPLICA</Button>}>
+        acciones={<Button size="sm" onClick={openNew}><Plus className="h-4 w-4" />Agregar réplica</Button>}>
         {rows.length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay réplicas.</p> : (
           <Table>
             <TableHeader>
@@ -79,7 +79,7 @@ export default function ReplicasTab() {
                   <TableCell><Badge variant={r.status === 'revocada' ? 'outline' : 'secondary'}>{r.status}</Badge></TableCell>
                   <TableCell className="text-right">
                     {!r.legacy && r.status !== 'revocada' && (
-                      <Button size="sm" variant="destructive" onClick={() => pedirRevocar(r)}><Ban className="h-4 w-4" />REVOCAR</Button>
+                      <Button size="sm" variant="destructive" onClick={() => pedirRevocar(r)}><Ban className="h-4 w-4" />Revocar</Button>
                     )}
                   </TableCell>
                 </TableRow>
@@ -106,8 +106,8 @@ export default function ReplicasTab() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{code ? 'CERRAR' : 'CANCELAR'}</Button>
             {!code
-              ? <Button disabled={busy || !name.trim() || !plantUrl.trim()} onClick={create}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}GENERAR CÓDIGO</Button>
-              : <Button onClick={() => { copyText(code).then(() => toast.success('Código copiado'), () => toast.error('No se pudo copiar: seleccioná el código y copialo a mano')) }}><Copy className="h-4 w-4" />COPIAR CÓDIGO</Button>}
+              ? <Button disabled={busy || !name.trim() || !plantUrl.trim()} onClick={create}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Generar código</Button>
+              : <Button onClick={() => { copyText(code).then(() => toast.success('Código copiado'), () => toast.error('No se pudo copiar: seleccioná el código y copialo a mano')) }}><Copy className="h-4 w-4" />Copiar código</Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>

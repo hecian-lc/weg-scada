@@ -37,7 +37,7 @@ function ElegirArchivo({ onElegir, etiqueta }: { onElegir: (e: React.ChangeEvent
   const ref = useRef<HTMLInputElement>(null)
   return (
     <>
-      <Button size="sm" variant="outline" aria-label={etiqueta} onClick={() => ref.current?.click()}><Upload className="h-4 w-4" />ELEGIR ARCHIVO</Button>
+      <Button size="sm" variant="outline" aria-label={etiqueta} onClick={() => ref.current?.click()}><Upload className="h-4 w-4" />Elegir archivo</Button>
       <input ref={ref} type="file" accept="image/png,image/jpeg" className="hidden" onChange={onElegir} />
     </>
   )
@@ -110,7 +110,7 @@ export default function BrandingTab() {
     <div className="max-w-3xl">
       <SeccionConfig titulo="MARCA"
         ayuda="Logo, ícono de la pestaña (favicon) y textos del login, del encabezado, del pie de página y de los reportes PDF. Solo afecta a este servidor."
-        acciones={<Button size="sm" variant="outline" disabled={guardando} onClick={() => setRestaurar(true)}><RotateCcw className="h-4 w-4" />RESTAURAR POR DEFECTO</Button>}>
+        acciones={<Button size="sm" variant="outline" disabled={guardando} onClick={() => setRestaurar(true)}><RotateCcw className="h-4 w-4" />Restaurar por defecto</Button>}>
         <Campo etiqueta="Nombre" htmlFor="marca-nombre">
           <Input id="marca-nombre" value={v.name} maxLength={60} onChange={e => patch({ name: e.target.value })} placeholder={DEFAULT_BRANDING.name} />
         </Campo>
@@ -142,8 +142,8 @@ export default function BrandingTab() {
             <div className="flex items-center gap-3 flex-wrap">
               <input type="color" aria-label="Color principal del portal" value={v.colorPortal ?? '#1F3A68'} onChange={e => patch({ colorPortal: e.target.value })} className="h-8 w-12 cursor-pointer rounded-sm border bg-transparent p-0.5" />
               <div className="text-sm"><div className="font-medium">Portal</div><div className="text-xs text-muted-foreground">Botones, menú, pestañas y enlaces{v.colorPortal ? ` · ${v.colorPortal}` : ' · original'}</div></div>
-              <Button size="sm" className="ml-auto" tabIndex={-1}>ASÍ SE VE UN BOTÓN</Button>
-              {v.colorPortal && <Button size="sm" variant="outline" onClick={() => patch({ colorPortal: null })}>VOLVER AL ORIGINAL</Button>}
+              <Button size="sm" className="ml-auto" tabIndex={-1}>Así se ve un botón</Button>
+              {v.colorPortal && <Button size="sm" variant="outline" onClick={() => patch({ colorPortal: null })}>Volver al original</Button>}
             </div>
             <div className="flex items-center gap-3 flex-wrap">
               <input type="color" aria-label="Color del informe PDF" value={v.colorInforme} onChange={e => patch({ colorInforme: e.target.value })} className="h-8 w-12 cursor-pointer rounded-sm border bg-transparent p-0.5" />
@@ -155,7 +155,7 @@ export default function BrandingTab() {
                 <div className="mt-1.5 h-2.5 rounded-sm" style={{ background: v.colorInforme }} />
                 <div className="mt-0.5 h-1.5 rounded-sm bg-gray-100" /><div className="mt-0.5 h-1.5 rounded-sm bg-gray-200" />
               </div>
-              {v.colorInforme.toLowerCase() !== DEFAULT_BRANDING.colorInforme.toLowerCase() && <Button size="sm" variant="outline" onClick={() => patch({ colorInforme: DEFAULT_BRANDING.colorInforme })}>VOLVER AL ORIGINAL</Button>}
+              {v.colorInforme.toLowerCase() !== DEFAULT_BRANDING.colorInforme.toLowerCase() && <Button size="sm" variant="outline" onClick={() => patch({ colorInforme: DEFAULT_BRANDING.colorInforme })}>Volver al original</Button>}
             </div>
           </div>
         </Campo>
@@ -175,14 +175,14 @@ export default function BrandingTab() {
                 </LineChart>
               </ResponsiveContainer>
             </div>
-            <Button size="sm" variant="outline" onClick={() => setPaleta(() => ({}))}>RESTAURAR COLORES DE GRÁFICOS</Button>
+            <Button size="sm" variant="outline" onClick={() => setPaleta(() => ({}))}>Restaurar colores de gráficos</Button>
           </div>
         </Campo>
         <BarraGuardado sucio={sucio} guardando={guardando} onDescartar={descartar} onGuardar={guardar} />
       </SeccionConfig>
       <ConfirmarDialog open={restaurar} titulo="¿Restaurar la marca por defecto?"
         mensaje="Vuelven el nombre, subtítulo, pie, logo, favicon y colores originales. No se puede deshacer."
-        textoConfirmar="RESTAURAR" peligro
+        textoConfirmar="Restaurar" peligro
         onConfirmar={() => { setRestaurar(false); void restore() }} onCancelar={() => setRestaurar(false)} />
     </div>
   )

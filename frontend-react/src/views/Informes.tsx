@@ -72,7 +72,7 @@ const num = (v: Celda, d = 0) => (v == null || v === '' ? '—' : typeof v === '
 const fFecha = (iso: string) => new Date(iso).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
 // "Informe Cliente (copia)" → "informe-cliente-copia" para el nombre del archivo
 const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'informe'
-const CTRL = 'inline-flex items-center gap-1.5 border border-border bg-background px-2.5 min-h-[30px] text-[11px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-50'
+const CTRL = 'hlc-btn hlc-btn--secundario max-md:[--alto:44px]'  // secundario de la marca HECIAN LC
 
 // Demo sin backend: un informe de muestra con la misma estructura
 function informeDemo(p: Plantilla, desde: string, hasta: string): Informe {
@@ -265,18 +265,18 @@ export default function Informes() {
         {plantillas.map(p => (
           <button key={p.id} type="button" onClick={() => elegir(p.id)} aria-pressed={sel === p.id}
             title={DESCRIPCION[p.id] ?? p.bloques.map(b => catalogo[b] ?? b).join(' · ')}
-            className={`px-4 min-h-[44px] text-xs font-semibold tracking-widest uppercase whitespace-nowrap border-b-[3px] transition-colors ${sel === p.id ? 'border-foreground text-foreground bg-muted' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+            className={`hlc-sel hlc-sel--pestana min-h-[44px] shrink-0 ${sel === p.id ? 'is-sel' : ''}`}>
             {p.nombre}
           </button>
         ))}
         {isAdmin && (
           <div className="ml-auto flex items-center gap-1.5 px-2 py-1.5">
             {plantilla && !plantilla.fabrica && <>
-              <button type="button" onClick={() => setForm({ id: plantilla.id, nombre: plantilla.nombre, periodo: plantilla.periodo, bloques: plantilla.bloques })} className={CTRL}><Pencil className="h-3.5 w-3.5" />EDITAR</button>
-              <button type="button" onClick={() => borrarPlantilla(plantilla)} className={CTRL}><Trash2 className="h-3.5 w-3.5" />BORRAR</button>
+              <button type="button" onClick={() => setForm({ id: plantilla.id, nombre: plantilla.nombre, periodo: plantilla.periodo, bloques: plantilla.bloques })} className={CTRL}><Pencil className="h-3.5 w-3.5" />Editar</button>
+              <button type="button" onClick={() => borrarPlantilla(plantilla)} className={CTRL}><Trash2 className="h-3.5 w-3.5" />Borrar</button>
             </>}
-            {plantilla && <button type="button" onClick={() => setForm({ nombre: `${plantilla.nombre} (copia)`, periodo: plantilla.periodo, bloques: plantilla.bloques.length ? plantilla.bloques : ['indicadores'] })} className={CTRL} title="Crear una plantilla propia a partir de esta"><Copy className="h-3.5 w-3.5" />DUPLICAR</button>}
-            <button type="button" onClick={() => setForm({ nombre: '', periodo: 'mes', bloques: ['indicadores'] })} className={CTRL}><Plus className="h-3.5 w-3.5" />NUEVA</button>
+            {plantilla && <button type="button" onClick={() => setForm({ nombre: `${plantilla.nombre} (copia)`, periodo: plantilla.periodo, bloques: plantilla.bloques.length ? plantilla.bloques : ['indicadores'] })} className={CTRL} title="Crear una plantilla propia a partir de esta"><Copy className="h-3.5 w-3.5" />Duplicar</button>}
+            <button type="button" onClick={() => setForm({ nombre: '', periodo: 'mes', bloques: ['indicadores'] })} className={CTRL}><Plus className="h-3.5 w-3.5" />Nueva</button>
           </div>
         )}
       </nav>
@@ -286,12 +286,12 @@ export default function Informes() {
       <div className="flex flex-wrap items-center gap-2 bg-card border px-3 min-h-[44px] py-1.5">
         <span className="text-[11px] tracking-widest text-muted-foreground">PERÍODO</span>
         {PERIODOS.map(([k, l]) => <button key={k} type="button" onClick={() => { setRango(periodo(k)); setInf(null) }} className={CTRL}>{l}</button>)}
-        <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">DESDE
-          <input type="date" value={desde} onChange={e => { setRango([e.target.value, hasta]); setInf(null) }} className="border border-border bg-background px-2 min-h-[30px] text-xs font-mono text-foreground" />
+        <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">Desde
+          <input type="date" value={desde} onChange={e => { setRango([e.target.value, hasta]); setInf(null) }} className="hlc-entrada w-auto font-mono max-md:min-h-[44px]" />
         </label>
-        <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">HASTA
+        <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">Hasta
           <input type="date" value={ultimoDia} min={desde} onChange={e => { const d = new Date(`${e.target.value}T00:00:00`); d.setDate(d.getDate() + 1); setRango([desde, aInput(d)]); setInf(null) }}
-            className="border border-border bg-background px-2 min-h-[30px] text-xs font-mono text-foreground" />
+            className="hlc-entrada w-auto font-mono max-md:min-h-[44px]" />
         </label>
         <div className="ml-auto flex items-center gap-2">
           <button type="button" onClick={generar} disabled={cargando}

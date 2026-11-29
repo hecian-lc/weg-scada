@@ -1,0 +1,283 @@
+/* HECIAN LC · componentes de interfaz · v0.6.0
+   Completa a hecian-botones.css (cargar primero tokens/colores.css, después hecian-botones.css y este archivo).
+   Mismas reglas: tokens --hlc-*, tema claro y oscuro (prefers-color-scheme o data-theme en <html>), radio de 3 px,
+   foco visible de 2 px separado 2 px, alturas 24 / 32 / 44 px.
+   Nunca usa colores de estado (alarmas): esos van con estados/hecian-estados.css. Los errores de la aplicación
+   (formulario inválido, fallo de red) van en texto con borde e ícono, sin rojo (guía HMI industrial).
+
+   Índice
+     1. Superficies y texto (tokens)
+     2. Panel y tarjeta
+     3. Campos: etiqueta, texto, selector nativo, área de texto, ayuda y error
+     4. Casilla, opción e interruptor
+     5. Selectores: pestaña, chip, segmentado, ítem de lista, plano
+     6. Tabla
+     7. Diálogo
+     8. Aviso (en línea y flotante)
+     9. Menú desplegable
+    10. Insignia (contador o etiqueta neutra)
+*/
+
+/* ── 1. Superficies y texto ─────────────────────────────────────────────── */
+:root {
+  --hlc-fondo: #F4F7FA;          /* fondo de la app */
+  --hlc-panel: #FFFFFF;          /* paneles, tarjetas, diálogos, campos */
+  --hlc-panel-2: #EEF1F4;        /* encabezado de tabla, fila resaltada, banda */
+  --hlc-texto: #23272B;
+  --hlc-texto-2: #5D636A;        /* secundario (5,9:1 sobre panel) */
+  --hlc-linea: #D8DBDE;          /* divisores */
+  --hlc-linea-campo: #8A9097;    /* borde de campos (3,3:1, WCAG 1.4.11) */
+  --hlc-sel-fondo: #E3E9F2;      /* seleccionado: fondo */
+  --hlc-sombra: 0 6px 24px rgba(18, 20, 23, .16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hlc-fondo: #121417; --hlc-panel: #1A1D21; --hlc-panel-2: #23272B;
+    --hlc-texto: #F4F7FA; --hlc-texto-2: #A3AAB1;
+    --hlc-linea: #2E3338; --hlc-linea-campo: #6E757C;
+    --hlc-sel-fondo: #1E2B30; --hlc-sombra: 0 6px 24px rgba(0, 0, 0, .5);
+  }
+}
+:root[data-theme="dark"] {
+  --hlc-fondo: #121417; --hlc-panel: #1A1D21; --hlc-panel-2: #23272B;
+  --hlc-texto: #F4F7FA; --hlc-texto-2: #A3AAB1;
+  --hlc-linea: #2E3338; --hlc-linea-campo: #6E757C;
+  --hlc-sel-fondo: #1E2B30; --hlc-sombra: 0 6px 24px rgba(0, 0, 0, .5);
+}
+
+.hlc-app { background: var(--hlc-fondo); color: var(--hlc-texto); font: 400 14px/1.5 var(--hlc-fuente, 'Inter', system-ui, sans-serif); }
+.hlc-num { font-family: var(--hlc-fuente-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; }
+.hlc-rotulo { font: 600 11px/1.2 var(--hlc-fuente-titulos, 'Barlow Condensed', sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--hlc-texto-2); }
+
+/* ── 2. Panel y tarjeta ─────────────────────────────────────────────────── */
+/* Panel: bloque de trabajo con banda de título de 28 px (versalitas) y, opcional, una acción a la derecha.
+   <section class="hlc-panel"><header class="hlc-panel__banda"><h2>Tendencia del día</h2><a href="…">Ver más</a></header>
+     <div class="hlc-panel__cuerpo">…</div></section> */
+.hlc-panel { background: var(--hlc-panel); border: 1px solid var(--hlc-linea); border-radius: 3px; color: var(--hlc-texto); }
+.hlc-panel__banda {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 28px; padding: 0 12px; border-bottom: 1px solid var(--hlc-linea);
+}
+.hlc-panel__banda > :first-child { margin: 0; font: 600 11px/1 var(--hlc-fuente-titulos, 'Barlow Condensed', sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--hlc-texto-2); }
+.hlc-panel__banda a, .hlc-panel__banda .hlc-panel__nota { font-size: 12px; color: var(--hlc-texto-2); }
+.hlc-panel__cuerpo { padding: 12px; }
+.hlc-panel__pie { padding: 8px 12px; border-top: 1px solid var(--hlc-linea); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Tarjeta: para piezas de vista general o comerciales (no para KPI de colores). Radio hasta 6 px, sin sombra. */
+.hlc-tarjeta { background: var(--hlc-panel); border: 1px solid var(--hlc-linea); border-radius: 6px; padding: 16px; color: var(--hlc-texto); }
+.hlc-tarjeta__titulo { margin: 0 0 4px; font: 600 18px/1.2 var(--hlc-fuente-titulos, 'Barlow Condensed', sans-serif); }
+.hlc-tarjeta__texto { margin: 0; color: var(--hlc-texto-2); font-size: 13px; }
+
+/* ── 3. Campos ──────────────────────────────────────────────────────────── */
+/* <div class="hlc-campo">
+     <label for="c1">Consigna <span class="unidad">°C</span></label>
+     <input id="c1" class="hlc-entrada hlc-num" value="-18,0" aria-describedby="c1-ayuda">
+     <p id="c1-ayuda" class="hlc-ayuda">Entre −25 y −10 °C.</p>
+   </div>
+   Error: agregar .hlc-campo--error al contenedor, aria-invalid="true" a la entrada y el mensaje en .hlc-error. */
+.hlc-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hlc-campo > label, .hlc-etiqueta { font-size: 12px; font-weight: 500; color: var(--hlc-texto); }
+.hlc-campo .unidad { text-transform: none; color: var(--hlc-texto-2); font-weight: 400; }
+.hlc-entrada, .hlc-desplegable, .hlc-area {
+  box-sizing: border-box; width: 100%; min-height: 32px; margin: 0;
+  padding: 0 10px; border: 1px solid var(--hlc-linea-campo); border-radius: 3px;
+  background: var(--hlc-panel); color: var(--hlc-texto);
+  font: 400 14px/1.4 var(--hlc-fuente, 'Inter', system-ui, sans-serif);
+  transition: border-color .12s;
+}
+.hlc-entrada.hlc-num { font-family: var(--hlc-fuente-mono, 'JetBrains Mono', monospace); text-align: right; }
+.hlc-area { min-height: 72px; padding: 6px 10px; resize: vertical; }
+.hlc-entrada::placeholder, .hlc-area::placeholder { color: var(--hlc-texto-2); opacity: 1; }
+.hlc-entrada:hover, .hlc-desplegable:hover, .hlc-area:hover { border-color: var(--hlc-texto-2); }
+.hlc-entrada:focus-visible, .hlc-desplegable:focus-visible, .hlc-area:focus-visible { outline: 2px solid var(--hlc-foco); outline-offset: 1px; border-color: var(--hlc-accion); }
+.hlc-entrada:disabled, .hlc-desplegable:disabled, .hlc-area:disabled { border-style: dashed; border-color: var(--hlc-off-borde); color: var(--hlc-off-texto); background: transparent; cursor: not-allowed; }
+.hlc-entrada[readonly], .hlc-area[readonly] { background: var(--hlc-panel-2); border-color: var(--hlc-linea); }
+.hlc-desplegable {
+  appearance: none; padding-right: 30px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7177' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 16px;
+}
+.hlc-campo--compacto .hlc-entrada, .hlc-campo--compacto .hlc-desplegable { min-height: 24px; font-size: 13px; padding: 0 8px; }
+.hlc-campo--tactil .hlc-entrada, .hlc-campo--tactil .hlc-desplegable { min-height: 44px; font-size: 16px; }
+.hlc-ayuda { margin: 0; font-size: 12px; color: var(--hlc-texto-2); }
+/* Error de la app: sin rojo. Borde de 2 px en el color de texto + mensaje con ícono «!». */
+.hlc-campo--error .hlc-entrada, .hlc-campo--error .hlc-desplegable, .hlc-campo--error .hlc-area,
+.hlc-entrada[aria-invalid="true"], .hlc-desplegable[aria-invalid="true"], .hlc-area[aria-invalid="true"] { border: 2px solid var(--hlc-texto); }
+.hlc-error { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 12px; font-weight: 500; color: var(--hlc-texto); }
+.hlc-error::before {
+  content: "!"; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; margin-top: 1px; border-radius: 50%;
+  background: var(--hlc-texto); color: var(--hlc-panel); font: 700 10px/1 var(--hlc-fuente, 'Inter', sans-serif);
+}
+/* Grupo de campos en fila (se apilan solos en pantallas angostas). */
+.hlc-fila-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; }
+
+/* ── 4. Casilla, opción e interruptor ───────────────────────────────────── */
+/* <label class="hlc-marca"><input type="checkbox" class="hlc-casilla"> Avisar por correo</label>
+   <label class="hlc-marca"><input type="radio" name="v" class="hlc-opcion"> Vista técnica</label>
+   <label class="hlc-marca"><input type="checkbox" role="switch" class="hlc-interruptor"> Sonido de alarmas</label> */
+.hlc-marca { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: 14px; color: var(--hlc-texto); cursor: pointer; }
+.hlc-marca:has(input:disabled) { color: var(--hlc-off-texto); cursor: not-allowed; }
+.hlc-casilla, .hlc-opcion, .hlc-interruptor {
+  appearance: none; flex: none; margin: 0; cursor: inherit;
+  border: 1px solid var(--hlc-linea-campo); background: var(--hlc-panel);
+  transition: background-color .12s, border-color .12s;
+}
+.hlc-casilla { width: 16px; height: 16px; border-radius: 3px; display: inline-grid; place-content: center; }
+.hlc-opcion { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-content: center; }
+.hlc-casilla::after {
+  content: ""; width: 10px; height: 10px; transform: scale(0); transition: transform .1s;
+  background: var(--hlc-accion-texto);
+  clip-path: polygon(14% 48%, 0 62%, 38% 100%, 100% 22%, 86% 8%, 38% 72%);
+}
+.hlc-casilla:indeterminate::after { clip-path: inset(40% 10% 40% 10%); transform: scale(1); }
+.hlc-opcion::after { content: ""; width: 8px; height: 8px; border-radius: 50%; transform: scale(0); transition: transform .1s; background: var(--hlc-accion-texto); }
+.hlc-casilla:checked, .hlc-casilla:indeterminate, .hlc-opcion:checked { background: var(--hlc-accion); border-color: var(--hlc-accion); }
+.hlc-casilla:checked::after, .hlc-opcion:checked::after { transform: scale(1); }
+.hlc-interruptor { position: relative; width: 32px; height: 18px; border-radius: 9px; }
+.hlc-interruptor::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--hlc-linea-campo); transition: transform .12s, background-color .12s;
+}
+.hlc-interruptor:checked { background: var(--hlc-accion); border-color: var(--hlc-accion); }
+.hlc-interruptor:checked::after { transform: translateX(14px); background: var(--hlc-accion-texto); }
+.hlc-casilla:focus-visible, .hlc-opcion:focus-visible, .hlc-interruptor:focus-visible { outline: 2px solid var(--hlc-foco); outline-offset: 2px; }
+.hlc-casilla:disabled, .hlc-opcion:disabled, .hlc-interruptor:disabled { border-style: dashed; border-color: var(--hlc-off-borde); background: transparent; }
+.hlc-casilla:disabled::after, .hlc-opcion:disabled::after { background: var(--hlc-off-texto); }
+
+/* ── 5. Selectores ──────────────────────────────────────────────────────── */
+/* Lo que ELIGE algo y no ejecuta una acción. Las acciones van con .hlc-btn.
+   El seleccionado se marca con .is-sel, aria-pressed="true", aria-selected="true" o aria-current.
+     <div role="tablist" class="hlc-pestanas"><button role="tab" class="hlc-sel hlc-sel--pestana" aria-selected="true">Resumen</button>…</div>
+     <button class="hlc-sel hlc-sel--chip" aria-pressed="true">Alta</button>
+     <div class="hlc-segmentado"><button class="hlc-sel" aria-pressed="true">Día</button><button class="hlc-sel">Semana</button></div>
+     <a class="hlc-sel hlc-sel--item" aria-current="page">Usuarios</a>
+   Si un selector lleva el color de una alarma o de una serie, ese color va en un hijo (punto, muestra), no en el selector. */
+.hlc-sel {
+  box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 24px; min-width: 24px; margin: 0; padding: 0 10px;
+  border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--hlc-texto-2);
+  font: 500 13px/1.2 var(--hlc-fuente, 'Inter', system-ui, sans-serif); text-decoration: none;
+  white-space: nowrap; cursor: pointer; transition: background-color .12s, border-color .12s, color .12s;
+}
+.hlc-sel:hover:not(:disabled) { background: var(--hlc-sec-hover); color: var(--hlc-texto); }
+.hlc-sel:focus-visible { outline: 2px solid var(--hlc-foco); outline-offset: 2px; }
+.hlc-sel:disabled { color: var(--hlc-off-texto); cursor: not-allowed; }
+.hlc-sel svg { width: 16px; height: 16px; flex: none; }
+.hlc-sel.is-sel, .hlc-sel[aria-pressed="true"], .hlc-sel[aria-selected="true"], .hlc-sel[aria-current]:not([aria-current="false"]) {
+  background: var(--hlc-sel-fondo); border-color: var(--hlc-accion); color: var(--hlc-terc-texto);
+}
+.hlc-sel--chip { min-height: 28px; border-color: var(--hlc-sec-borde); background: var(--hlc-sec-fondo); color: var(--hlc-sec-texto); border-radius: 14px; padding: 0 12px; }
+.hlc-pestanas { display: flex; gap: 2px; border-bottom: 1px solid var(--hlc-linea); overflow-x: auto; }
+.hlc-sel--pestana { min-height: 36px; padding: 0 14px; border: 0; border-radius: 0; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+.hlc-sel--pestana.is-sel, .hlc-sel--pestana[aria-selected="true"], .hlc-sel--pestana[aria-current]:not([aria-current="false"]) {
+  background: transparent; border-color: transparent; border-bottom-color: var(--hlc-accion); color: var(--hlc-texto); font-weight: 600;
+}
+.hlc-segmentado { display: inline-flex; border: 1px solid var(--hlc-sec-borde); border-radius: 3px; overflow: hidden; }
+.hlc-segmentado .hlc-sel { border-radius: 0; border: 0; min-height: 28px; }
+.hlc-segmentado .hlc-sel + .hlc-sel { border-left: 1px solid var(--hlc-linea); }
+.hlc-segmentado .hlc-sel.is-sel, .hlc-segmentado .hlc-sel[aria-pressed="true"] { background: var(--hlc-accion); color: var(--hlc-accion-texto); }
+.hlc-sel--item { justify-content: flex-start; width: 100%; min-height: 32px; padding: 6px 12px; text-align: left; white-space: normal; color: var(--hlc-texto); }
+.hlc-sel--item.is-sel, .hlc-sel--item[aria-selected="true"], .hlc-sel--item[aria-current]:not([aria-current="false"]) {
+  border-color: transparent; box-shadow: inset 3px 0 0 var(--hlc-accion); color: var(--hlc-texto); font-weight: 600;
+}
+.hlc-sel--plano { padding: 0 4px; }
+
+/* ── 6. Tabla ───────────────────────────────────────────────────────────── */
+/* <div class="hlc-tabla-marco"><table class="hlc-tabla">…</table></div>  (el marco desplaza en horizontal, nunca la página)
+   Cifras: <td class="hlc-num">, alineadas a la derecha. Fila seleccionada: aria-selected="true" o .is-sel. */
+.hlc-tabla-marco { overflow-x: auto; border: 1px solid var(--hlc-linea); border-radius: 3px; background: var(--hlc-panel); }
+.hlc-tabla { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--hlc-texto); }
+.hlc-tabla th {
+  position: sticky; top: 0; z-index: 1; background: var(--hlc-panel-2); text-align: left; white-space: nowrap;
+  padding: 7px 12px; border-bottom: 1px solid var(--hlc-linea);
+  font: 600 11px/1.2 var(--hlc-fuente-titulos, 'Barlow Condensed', sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--hlc-texto-2);
+}
+.hlc-tabla th .unidad { text-transform: none; }
+.hlc-tabla td { padding: 7px 12px; border-bottom: 1px solid var(--hlc-linea); vertical-align: middle; }
+.hlc-tabla tbody tr:last-child td { border-bottom: 0; }
+.hlc-tabla tbody tr:hover { background: var(--hlc-panel-2); }
+.hlc-tabla tr.is-sel, .hlc-tabla tr[aria-selected="true"] { background: var(--hlc-sel-fondo); box-shadow: inset 3px 0 0 var(--hlc-accion); }
+.hlc-tabla .hlc-num, .hlc-tabla th.hlc-num { text-align: right; }
+.hlc-tabla--compacta td, .hlc-tabla--compacta th { padding: 4px 10px; }
+.hlc-tabla__vacia { padding: 24px 12px; text-align: center; color: var(--hlc-texto-2); }
+
+/* ── 7. Diálogo ─────────────────────────────────────────────────────────── */
+/* <dialog class="hlc-dialogo" aria-labelledby="d1-t"><header class="hlc-dialogo__cabeza"><h2 id="d1-t">Borrar equipo</h2></header>
+     <div class="hlc-dialogo__cuerpo">…</div><footer class="hlc-dialogo__pie"><button class="hlc-btn hlc-btn--secundario">Cancelar</button>
+     <button class="hlc-btn hlc-btn--destructivo">Borrar</button></footer></dialog>
+   Abrir con dialog.showModal(). Acción principal a la derecha; en destructivos, el botón dice qué hace («Borrar equipo»). */
+.hlc-dialogo {
+  width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0;
+  border: 1px solid var(--hlc-linea); border-radius: 6px; background: var(--hlc-panel); color: var(--hlc-texto);
+  box-shadow: var(--hlc-sombra);
+}
+.hlc-dialogo::backdrop { background: rgba(18, 20, 23, .55); }
+.hlc-dialogo__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 0; }
+.hlc-dialogo__cabeza h2 { margin: 0; font: 600 20px/1.2 var(--hlc-fuente-titulos, 'Barlow Condensed', sans-serif); }
+.hlc-dialogo__cuerpo { padding: 10px 18px 16px; font-size: 14px; color: var(--hlc-texto); }
+.hlc-dialogo__cuerpo p { margin: 0 0 8px; }
+.hlc-dialogo__pie { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--hlc-linea); }
+
+/* ── 8. Aviso ───────────────────────────────────────────────────────────── */
+/* Mensajes de la aplicación (guardado, sin conexión, error de formulario). NO son alarmas del proceso.
+   <div class="hlc-aviso" role="status"><svg>…</svg><div><b>Cambios guardados</b><p>La consigna se envió al PLC.</p></div></div>
+   Variantes: --destacado (barra en el color de acción, para información importante) · --error (borde de 2 px, para fallos de la app, sin rojo).
+   Flotante (toast): agregar .hlc-aviso--flotante; abajo a la derecha, se va solo a los 5 s salvo --error, que queda hasta cerrarlo. */
+.hlc-aviso {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
+  background: var(--hlc-panel); color: var(--hlc-texto); border: 1px solid var(--hlc-linea); border-radius: 3px; font-size: 13px;
+}
+.hlc-aviso > svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--hlc-texto-2); }
+.hlc-aviso b { display: block; font-weight: 600; }
+.hlc-aviso p { margin: 2px 0 0; color: var(--hlc-texto-2); }
+.hlc-aviso--destacado { border-left: 3px solid var(--hlc-accion); }
+.hlc-aviso--destacado > svg { color: var(--hlc-terc-texto); }
+.hlc-aviso--error { border: 2px solid var(--hlc-texto); }
+.hlc-aviso--error > svg { color: var(--hlc-texto); }
+.hlc-aviso--flotante { position: fixed; right: 16px; bottom: 16px; z-index: 50; max-width: min(380px, calc(100vw - 32px)); box-shadow: var(--hlc-sombra); }
+.hlc-aviso__cerrar { margin-left: auto; }
+
+/* ── 9. Menú desplegable ────────────────────────────────────────────────── */
+/* <div class="hlc-menu" role="menu"><button role="menuitem" class="hlc-menu__item">Editar</button>
+     <hr class="hlc-menu__div"><button role="menuitem" class="hlc-menu__item hlc-menu__item--destructivo">Borrar</button></div> */
+.hlc-menu {
+  min-width: 180px; padding: 4px; background: var(--hlc-panel); color: var(--hlc-texto);
+  border: 1px solid var(--hlc-linea); border-radius: 3px; box-shadow: var(--hlc-sombra);
+}
+.hlc-menu__item {
+  box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0 10px; margin: 0;
+  border: 0; border-radius: 3px; background: transparent; color: var(--hlc-texto); text-align: left; text-decoration: none;
+  font: 400 14px/1.2 var(--hlc-fuente, 'Inter', system-ui, sans-serif); cursor: pointer;
+}
+.hlc-menu__item svg { width: 16px; height: 16px; color: var(--hlc-texto-2); }
+.hlc-menu__item:hover, .hlc-menu__item:focus-visible { background: var(--hlc-sec-hover); outline: none; }
+.hlc-menu__item:focus-visible { box-shadow: inset 0 0 0 2px var(--hlc-foco); }
+.hlc-menu__item--destructivo, .hlc-menu__item--destructivo svg { color: var(--hlc-destr); }
+.hlc-menu__item:disabled { color: var(--hlc-off-texto); cursor: not-allowed; background: transparent; }
+.hlc-menu__div { height: 1px; margin: 4px 0; border: 0; background: var(--hlc-linea); }
+.hlc-menu__rotulo { padding: 6px 10px 2px; }
+
+/* ── 10. Insignia ───────────────────────────────────────────────────────── */
+/* Contador o etiqueta neutra («3», «Borrador», «PLC M241»). Nunca para estados de alarma ni de equipo: para eso,
+   los símbolos de estados/. */
+.hlc-insignia {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 18px; padding: 0 6px;
+  border: 1px solid var(--hlc-linea-campo); border-radius: 9px; color: var(--hlc-texto-2);
+  font: 500 11px/1 var(--hlc-fuente, 'Inter', system-ui, sans-serif); white-space: nowrap;
+}
+.hlc-insignia--num { font-family: var(--hlc-fuente-mono, 'JetBrains Mono', monospace); }
+.hlc-insignia--accion { border-color: var(--hlc-accion); background: var(--hlc-accion); color: var(--hlc-accion-texto); }
+
+/* Pantallas táctiles: objetivos de 44 px (guía HMI). */
+@media (pointer: coarse) {
+  .hlc-entrada, .hlc-desplegable { min-height: 44px; font-size: 16px; }
+  .hlc-sel, .hlc-menu__item, .hlc-marca { min-height: 44px; }
+  .hlc-sel--pestana { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hlc-entrada, .hlc-desplegable, .hlc-area, .hlc-casilla, .hlc-opcion, .hlc-interruptor, .hlc-interruptor::after,
+  .hlc-casilla::after, .hlc-opcion::after, .hlc-sel { transition: none; }
+}

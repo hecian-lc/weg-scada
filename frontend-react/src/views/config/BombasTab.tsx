@@ -86,10 +86,10 @@ export default function BombasTab() {
       <SeccionConfig titulo="BOMBAS" acciones={
           <Dialog open={showAdd} onOpenChange={setShowAdd}>
             <DialogTrigger asChild>
-              <Button size="sm" disabled={fullB} title={fullB ? limitMsg : undefined}><Plus className="h-4 w-4" />AGREGAR BOMBA</Button>
+              <Button size="sm" disabled={fullB} title={fullB ? limitMsg : undefined}><Plus className="h-4 w-4" />Agregar bomba</Button>
             </DialogTrigger>
             <DialogContent className="max-h-[90vh] overflow-y-auto">
-              <DialogHeader><DialogTitle>Agregar Dispositivo</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>Agregar dispositivo</DialogTitle></DialogHeader>
               <div className="space-y-3">
                 <div><Label>Nombre</Label><Input value={newDev.name} onChange={(e) => setNewDev({ ...newDev, name: e.target.value })} placeholder="SAER X" /></div>
                 <div>
@@ -110,7 +110,7 @@ export default function BombasTab() {
                 {/* Gateway selector para SSW900 */}
                 {useGateway && cfg.gateways.length > 0 && (
                   <div className="border bg-muted/40 p-3 space-y-2">
-                    <Label className="text-[11px] font-bold tracking-widest">GATEWAY</Label>
+                    <Label className="text-[11px] font-bold tracking-widest">Gateway</Label>
                     <Select
                       value={`${newDev.ip}:${newDev.port}`}
                       onValueChange={(v) => {
@@ -227,8 +227,8 @@ export default function BombasTab() {
                 })()}
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => { setShowAdd(false); setUseGateway(false) }}>CANCELAR</Button>
-                <Button onClick={() => correr(addDevice)} disabled={guardando}>AGREGAR</Button>
+                <Button variant="outline" onClick={() => { setShowAdd(false); setUseGateway(false) }}>Cancelar</Button>
+                <Button onClick={() => correr(addDevice)} disabled={guardando}>Agregar</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -331,7 +331,7 @@ export default function BombasTab() {
                       <FueraServicioBtn on={!!d.fueraServicio} nombre={d.name} disabled={guardando}
                         onCambiar={() => { const fs = !d.fueraServicio; void correr(() => conDevice(d.name, x => ({ ...x, fueraServicio: fs || undefined }))) }} />
                       <Button size="sm" variant="ghost" aria-label={`Editar ${d.name}`} onClick={() => { setEditOrig(d.name); setEditDev({ ...d }) }}><Pencil className="h-3 w-3" /></Button>
-                      <Button size="sm" variant="ghost" aria-label={`Borrar ${d.name}`} className="text-destructive hover:text-destructive" disabled={guardando} onClick={() => pedirBorrar(d.name)}><Trash2 className="h-3 w-3" /></Button>
+                      <Button size="sm" variant="ghost" aria-label={`Borrar ${d.name}`} className="text-(--hlc-destr) hover:text-(--hlc-destr)" disabled={guardando} onClick={() => pedirBorrar(d.name)}><Trash2 className="h-3 w-3" /></Button>
                     </TableCell>
                   </>
                 )}

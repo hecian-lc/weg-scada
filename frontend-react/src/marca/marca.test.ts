@@ -100,3 +100,43 @@ describe('marca HECIAN LC', () => {
     }
   })
 })
+
+// Componentes de interfaz v0.6.0 (css/hecian-componentes.css del repo de marca)
+describe('componentes de interfaz HECIAN LC v0.6.0', () => {
+  it('la copia es la v0.6.0 y se carga después de los botones', () => {
+    expect(leer('./hecian-componentes.css')).toContain('HECIAN LC · componentes de interfaz · v0.6.0')
+    const index = leer('../index.css')
+    const botones = index.indexOf("@import './marca/hecian-botones.css'")
+    const componentes = index.indexOf("@import './marca/hecian-componentes.css' layer(components)")
+    expect(botones).toBeGreaterThan(-1)
+    expect(componentes).toBeGreaterThan(botones)
+  })
+
+  it('las superficies de los componentes salen del tema del portal', () => {
+    const index = leer('../index.css')
+    for (const v of ['--hlc-fondo: hsl(var(--background))', '--hlc-panel: hsl(var(--card))', '--hlc-texto: hsl(var(--foreground))', '--hlc-linea: hsl(var(--border))']) {
+      expect(index).toContain(v)
+    }
+  })
+
+  it('las primitivas de components/ui usan las clases de la marca', () => {
+    const esperado: Record<string, string> = {
+      'input.tsx': 'hlc-entrada', 'textarea.tsx': 'hlc-area', 'label.tsx': 'hlc-etiqueta', 'checkbox.tsx': 'hlc-casilla',
+      'switch.tsx': 'hlc-interruptor', 'select.tsx': 'hlc-desplegable', 'tabs.tsx': 'hlc-sel--pestana', 'table.tsx': 'hlc-tabla',
+      'dialog.tsx': 'hlc-dialogo', 'badge.tsx': 'hlc-insignia', 'card.tsx': 'hlc-panel',
+    }
+    for (const [f, clase] of Object.entries(esperado)) expect(leer(`../components/ui/${f}`), f).toContain(clase)
+    // Botones en oración normal, como la marca (2026-11-29)
+    expect(leer('../components/ui/button.tsx')).not.toMatch(/'hlc-btn[^']*uppercase/)
+  })
+
+  it('los errores de la app no van en rojo y los avisos usan .hlc-aviso', () => {
+    const main = leer('../main.tsx')
+    expect(main).not.toContain('richColors')
+    expect(main).toContain('hlc-aviso--error')
+    for (const f of ['../views/config/ConexionTab.tsx', '../views/config/BackupsTab.tsx', '../views/config/LicenciaTab.tsx',
+      '../views/Alarmas.tsx', '../views/Unifilar.tsx', '../components/unifilar/Editor.tsx', '../App.tsx']) {
+      expect(leer(f), f).not.toContain('text-destructive')
+    }
+  })
+})

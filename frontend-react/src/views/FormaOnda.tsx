@@ -12,7 +12,6 @@ import { colorFase, faseDeIndice } from '@/lib/paleta'
 
 const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 // Botones de la barra: mismo alto y letra que el resto del portal
-const CTRL = 'inline-flex items-center gap-1.5 px-2.5 min-h-[30px] text-xs font-semibold tracking-wider border-border'
 const API_BASE = (import.meta.env.VITE_API_BASE as string) || '/api'
 
 const SAMPLES_PER_CYCLE = 200
@@ -398,7 +397,7 @@ export default function FormaOnda({ meter }: { meter?: string }) {
         <h2 className="text-lg font-bold">Formas de Onda</h2>
 
         <select
-          className="h-9 rounded-md border bg-background px-3 text-sm"
+          className="hlc-desplegable w-auto max-md:min-h-[44px]"
           value={selected}
           onChange={(e) => { setData(null); setSelected(e.target.value) }}
         >
@@ -412,23 +411,23 @@ export default function FormaOnda({ meter }: { meter?: string }) {
         </>}
 
         {/* Vista: selector de dos posiciones (se ve cuál está activa) */}
-        <div role="group" aria-label="Vista" className="inline-flex border border-border">
-          {([[false, 'ONDA', Waves], [true, 'ESPECTRO', BarChart3]] as const).map(([v, txt, Icon]) => (
+        <div role="group" aria-label="Vista" className="hlc-segmentado">
+          {([[false, 'Onda', Waves], [true, 'Espectro', BarChart3]] as const).map(([v, txt, Icon]) => (
             <button key={txt} type="button" aria-pressed={spectrum === v} onClick={() => setSpectrum(v)}
-              className={`${CTRL} border-0 ${spectrum === v ? 'bg-foreground text-background' : 'bg-background text-muted-foreground hover:text-foreground hover:bg-accent'}`}>
+              className="hlc-sel max-md:min-h-[44px]">
               <Icon className="h-3.5 w-3.5" />{txt}
             </button>
           ))}
         </div>
 
         <button type="button" onClick={() => fetchWaveform(selected)} disabled={loading || !selected}
-          className={`${CTRL} border bg-background text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-50`}>
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />{loading ? 'LEYENDO…' : 'LEER AHORA'}
+          className="hlc-btn hlc-btn--secundario max-md:[--alto:44px]">
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />{loading ? 'Leyendo…' : 'Leer ahora'}
         </button>
 
         <button type="button" aria-pressed={auto} onClick={() => setAuto(a => !a)} title="Leer el medidor cada 5 segundos"
-          className={`${CTRL} border ${auto ? 'border-foreground text-foreground bg-accent' : 'bg-background text-muted-foreground hover:text-foreground hover:bg-accent'}`}>
-          <span className="h-2 w-2 border border-current" style={auto ? { background: 'currentColor' } : undefined} />AUTO 5 s
+          className="hlc-sel hlc-sel--chip max-md:min-h-[44px]">
+          Auto 5 s
         </button>
 
         <div className="ml-auto flex items-baseline gap-3 font-mono text-sm tabular-nums">

@@ -513,7 +513,7 @@ export default function Historicos() {
             <select
               value={bucket}
               onChange={e => setBucket(e.target.value)}
-              className="text-xs rounded-md border border-input bg-background px-2 py-1.5 text-foreground"
+              className="hlc-desplegable w-auto max-md:min-h-[44px]"
               title="Fuente: datos vivos o un archivo restaurado"
             >
               {buckets.map(b => (
@@ -529,7 +529,7 @@ export default function Historicos() {
             {histLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Database className="h-3.5 w-3.5" />}
             {DATA_MODE === 'live' ? 'InfluxDB' : 'Buffer 3 min'}
           </span>
-          {histError && <span className="text-xs text-destructive" title={histError}>error</span>}
+          {histError && <span className="hlc-error text-xs" title={histError}>error</span>}
 
           {!connected && <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--st-com)' }}><WifiOff className="h-3.5 w-3.5" />SIN CONEXIÓN</span>}
         </div>
@@ -553,14 +553,14 @@ export default function Historicos() {
       </section>
 
       {/* Pestañas Drives / Medidores */}
-      <nav aria-label="Grupo de gráficos" className="flex overflow-x-auto overflow-y-hidden scrollbar-none bg-card border">
+      <nav aria-label="Grupo de gráficos" className="hlc-pestanas overflow-y-hidden scrollbar-none bg-card border border-b-(--hlc-linea)">
         {([['drives', `Bombas (${allNames.length})`], ['medidores', `Medidores (${finalMeterSections.length})`], ['potencias', 'Potencias'], ['perdida', 'Pérdida'], ...(hasCaudales ? [['caudales', 'Caudales'] as const] : []), ...(hasUnifilar && nRecos > 0 ? [['recos', `Reconectadores (${nRecos})`] as const] : []), ...(hasUnifilar && nRegs > 0 ? [['regs', `Reguladores (${nRegs})`] as const] : []), ...(hasGeneradores && nGens > 0 ? [['gens', `Generadores (${nGens})`] as const] : []), ['mios', '+ Mis gráficos']] as const).map(([k, lbl]) => (
           <button
             key={k}
             onClick={() => setChartTab(k)}
             className={cn(
-              'flex items-center gap-2 px-4 min-h-[44px] text-xs font-semibold tracking-widest uppercase whitespace-nowrap border-b-[3px] transition-colors',
-              chartTab === k ? 'border-foreground text-foreground bg-muted' : 'border-transparent text-muted-foreground hover:text-foreground'
+              'hlc-sel hlc-sel--pestana min-h-[44px] shrink-0',
+              chartTab === k && 'is-sel'
             )}
           >
             {lbl}

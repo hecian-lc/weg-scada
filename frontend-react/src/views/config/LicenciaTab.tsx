@@ -112,7 +112,7 @@ export default function LicenciaTab() {
         <SeccionConfig titulo="CARGAR LICENCIA" ayuda="Pegá el texto de la licencia que te enviaron. Reemplaza a la vigente.">
           <Textarea value={text} onChange={e => setText(e.target.value)} rows={6} spellCheck={false}
             aria-label="Texto de la licencia" placeholder="Pegá acá el texto de la licencia" />
-          {error && <div className="text-sm text-destructive">{error}</div>}
+          {error && <div role="alert" className="hlc-error text-sm">{error}</div>}
           <div className="flex justify-end">
             <Button size="sm" disabled={saving || !text.trim()} onClick={submit}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}GUARDAR LICENCIA

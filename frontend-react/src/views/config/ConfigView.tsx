@@ -50,7 +50,7 @@ export default function ConfigView() {
 
   // Con config ya cargada (falló una recarga tras un guardado) no se desmontan las pestañas ni lo editado
   if (store.error && !store.config) {
-    return <div className="text-center text-destructive py-16">Error al cargar configuración: {store.error}</div>
+    return <div role="alert" className="hlc-error justify-center py-16">Error al cargar configuración: {store.error}</div>
   }
 
   if (!store.config) {

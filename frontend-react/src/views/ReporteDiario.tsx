@@ -119,7 +119,7 @@ function shiftDay(s: string, delta: number) {
   const r = `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`
   return r > todayStr() ? todayStr() : r
 }
-const CTRL = 'inline-flex items-center gap-1.5 border border-border bg-background px-2.5 min-h-[30px] text-[11px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent'
+const CTRL = 'hlc-btn hlc-btn--secundario max-md:[--alto:44px]'  // secundario de la marca HECIAN LC
 function fmtHM(iso: string) {
   return new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })
 }
@@ -412,12 +412,12 @@ export default function DailyReport() {
       {/* Toolbar: selector de día */}
       <div className="flex items-center gap-2 flex-wrap bg-card border px-3 min-h-[44px] py-1.5">
         {/* Día: anterior / fecha / siguiente / hoy (00:00 → 24:00) */}
-        <span className="text-[11px] tracking-widest text-muted-foreground" title="Resumen del día (00:00 → 24:00): energía, horas de marcha, pérdida y estadísticas">DÍA</span>
+        <span className="text-[11px] tracking-widest text-muted-foreground" title="Resumen del día (00:00 → 24:00): energía, horas de marcha, pérdida y estadísticas">Día</span>
         <button onClick={() => setDate(d => shiftDay(d, -1))} title="Día anterior" aria-label="Día anterior" className={`${CTRL} px-1.5`}><ChevronLeft className="h-4 w-4" /></button>
         <input type="date" value={date} max={todayStr()} onChange={e => setDate(e.target.value)} aria-label="Día"
-          className="border border-border bg-background px-2 min-h-[30px] text-xs font-mono text-foreground" />
+          className="hlc-entrada w-auto font-mono max-md:min-h-[44px]" />
         <button onClick={() => setDate(d => shiftDay(d, 1))} disabled={date >= todayStr()} title="Día siguiente" aria-label="Día siguiente" className={`${CTRL} px-1.5 disabled:opacity-40`}><ChevronRight className="h-4 w-4" /></button>
-        <button onClick={() => setDate(todayStr())} disabled={date === todayStr()} className={`${CTRL} disabled:opacity-40`}>HOY</button>
+        <button onClick={() => setDate(todayStr())} disabled={date === todayStr()} className={`${CTRL} disabled:opacity-40`}>Hoy</button>
         <button onClick={loadSummary} title="Actualizar" aria-label="Actualizar" className={`${CTRL} px-1.5`}>
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
         </button>
@@ -434,7 +434,7 @@ export default function DailyReport() {
         </div>
       </div>
 
-      {error && <Card className="p-3 text-sm text-destructive">Error al cargar el resumen: {error}</Card>}
+      {error && <Card role="alert" className="hlc-aviso hlc-aviso--error text-sm">Error al cargar el resumen: {error}</Card>}
 
       {/* Datos cargados a mano del día */}
       <ManualCard date={date} isAdmin={isAdmin} />

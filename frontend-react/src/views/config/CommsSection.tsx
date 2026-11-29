@@ -122,7 +122,7 @@ export function CommsSection() {
               <TableCell className="text-center">{stateBadge(c, live.get(c.name))}</TableCell>
               <TableCell className="text-right whitespace-nowrap">
                 <Button size="sm" variant="ghost" aria-label={`Editar ${c.name}`} onClick={() => { setOrig(c.name); setForm({ ...EMPTY, ...c }) }}><Pencil className="h-3 w-3" /></Button>
-                <Button size="sm" variant="ghost" aria-label={`Borrar ${c.name}`} className="text-destructive hover:text-destructive" disabled={guardando} onClick={() => pedirBorrar(c.name)}><Trash2 className="h-3 w-3" /></Button>
+                <Button size="sm" variant="ghost" aria-label={`Borrar ${c.name}`} className="text-(--hlc-destr) hover:text-(--hlc-destr)" disabled={guardando} onClick={() => pedirBorrar(c.name)}><Trash2 className="h-3 w-3" /></Button>
               </TableCell>
             </TableRow>
           ))}
@@ -157,8 +157,8 @@ export function CommsSection() {
             </div>
           </div>}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setForm(null)}>CANCELAR</Button>
-            <Button onClick={() => correr(saveForm)} disabled={guardando}><Save className="h-4 w-4" />GUARDAR</Button>
+            <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
+            <Button onClick={() => correr(saveForm)} disabled={guardando}><Save className="h-4 w-4" />Guardar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

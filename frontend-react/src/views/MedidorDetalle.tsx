@@ -30,7 +30,7 @@ export default function MedidorDetalle() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-card border px-4 py-3">
-        <Link to="/equipos?tab=medidores" className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[32px] text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent"><ChevronLeft className="h-4 w-4" />EQUIPOS</Link>
+        <Link to="/equipos?tab=medidores" className="hlc-btn hlc-btn--secundario max-md:[--alto:44px]"><ChevronLeft className="h-4 w-4" />Equipos</Link>
         <h1 className="text-[22px] font-bold tracking-wide">{titulo}</h1>
         {cfg?.type && <span className="text-[11px] font-mono text-muted-foreground uppercase">Medidor · {cfg.type}</span>}
       </div>

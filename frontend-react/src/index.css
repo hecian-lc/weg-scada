@@ -4,6 +4,9 @@
 @import './marca/fuentes.css';
 @import './marca/colores.css';
 @import './marca/hecian-botones.css' layer(components);
+/* Componentes de interfaz v0.6.0 (paneles, campos, casilla e interruptor, selectores, tabla, diálogo, aviso, menú,
+   insignia): copia sin cambios del repo de marca, css/. También en «components» para que las utilidades ajusten. */
+@import './marca/hecian-componentes.css' layer(components);
 /* Símbolos y colores de estado unificados (alarmas y calidad del dato): copia sin cambios del repo de marca,
    estados/. El tema lo elige data-theme en <html> (lib/theme.tsx), igual que los botones. */
 @import './marca/hecian-estados.css';
@@ -218,6 +221,15 @@
 :root {
   --hlc-sec-fondo: hsl(var(--card));
   --hlc-fuente: var(--font-sans);
+  /* Componentes (src/marca/hecian-componentes.css): superficies y texto del tema del portal, en claro y en oscuro.
+     El borde de los campos (--hlc-linea-campo) y el fondo de lo seleccionado quedan los de la marca: el --input del
+     portal no llega al contraste 3:1 que pide WCAG 1.4.11 para el borde de un control. */
+  --hlc-fondo: hsl(var(--background));
+  --hlc-panel: hsl(var(--card));
+  --hlc-panel-2: hsl(var(--muted));
+  --hlc-texto: hsl(var(--foreground));
+  --hlc-texto-2: hsl(var(--muted-foreground));
+  --hlc-linea: hsl(var(--border));
 }
 
 /* Títulos en Barlow Condensed (marca): a 12 px y en negrita la condensada queda apretada, así que los títulos

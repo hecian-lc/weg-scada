@@ -9,7 +9,10 @@ import { bornes, ladoPorDefecto } from '../../lib/bornes'
 import type { AppConfig, CampoConfig } from '../../types'
 import { FIJAS } from './Mediciones'
 
-const inp = 'w-full rounded border bg-background px-2 py-1 text-sm'
+// Campos de la marca HECIAN LC (src/marca/hecian-componentes.css)
+const inp = 'hlc-entrada'
+const desp = 'hlc-desplegable'
+const area = 'hlc-area'
 
 function Fila({ t, children }: { t: string; children: ReactNode }) {
   return <label className="mb-2 block"><span className="mb-0.5 block text-xs text-muted-foreground">{t}</span>{children}</label>
@@ -40,7 +43,7 @@ function SelReg({ valor, cfg, onChange }: { valor: string; cfg: AppConfig; onCha
   const sueltos = nombres(cfg.reguladores)
   const hay = valor === '' || (valor[0] === 'b' ? bancos : sueltos).includes(valor.slice(2))
   return (
-    <select className={inp} value={valor} onChange={e => onChange(e.target.value)}>
+    <select className={desp} value={valor} onChange={e => onChange(e.target.value)}>
       {valor === '' && <option value="">— elegir —</option>}
       {!hay && <option value={valor}>{valor.slice(2)} (no encontrado)</option>}
       <optgroup label="Reguladores">{sueltos.map(n => <option key={n} value={`r:${n}`}>{n}</option>)}</optgroup>
@@ -52,7 +55,7 @@ function SelReg({ valor, cfg, onChange }: { valor: string; cfg: AppConfig; onCha
 function SelNombre({ valor, lista, onChange }: { valor: string; lista: string[]; onChange: (v: string) => void }) {
   const hay = valor === '' || lista.includes(valor)
   return (
-    <select className={inp} value={valor} onChange={e => onChange(e.target.value)}>
+    <select className={desp} value={valor} onChange={e => onChange(e.target.value)}>
       {valor === '' && <option value="">— elegir —</option>}
       {!hay && <option value={valor}>{valor} (no encontrado)</option>}
       {lista.map(n => <option key={n} value={n}>{n}</option>)}
@@ -98,7 +101,7 @@ function Vinculos({ nodo, cfg, generales, esSitio, cambiar }: {
     <div className="mt-3 border-t pt-2">
       <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Estado de la fuente</div>
       <Fila t="Origen">
-        <select className={inp} value={modo} onChange={e => {
+        <select className={desp} value={modo} onChange={e => {
           const m = e.target.value
           if (m === 'ninguno') poner(undefined)
           else if (m === 'desde') poner({ desde: generales[0]?.id ?? '' })
@@ -111,7 +114,7 @@ function Vinculos({ nodo, cfg, generales, esSitio, cambiar }: {
       </Fila>
       {v && 'desde' in v && (
         <Fila t="Nodo del general">
-          <select className={inp} value={v.desde} onChange={e => poner({ desde: e.target.value })}>
+          <select className={desp} value={v.desde} onChange={e => poner({ desde: e.target.value })}>
             {!generales.some(g => g.id === v.desde) && <option value={v.desde}>{v.desde} (no encontrado)</option>}
             {generales.map(g => <option key={g.id} value={g.id}>{g.tipo} · {g.nombre || g.ref || g.banco || '—'} ({g.id})</option>)}
           </select>
@@ -119,7 +122,7 @@ function Vinculos({ nodo, cfg, generales, esSitio, cambiar }: {
       )}
       {eq && <>
         <Fila t="Tipo de equipo">
-          <select className={inp} value={eq.kind} onChange={e => {
+          <select className={desp} value={eq.kind} onChange={e => {
             const kind = e.target.value as 'medidor' | 'reg'
             poner({ kind, ref: kind === 'medidor' ? nombres(cfg.meters)[0] ?? '' : nombres(cfg.reguladores)[0] ?? '', nominal: eq.nominal, umbralPct: eq.umbralPct })
           }}>
@@ -134,7 +137,7 @@ function Vinculos({ nodo, cfg, generales, esSitio, cambiar }: {
         </Fila>
         {eq.kind === 'reg' && (
           <Fila t="Medición de tensión">
-            <select className={inp} value={eq.med ?? ''} onChange={e => {
+            <select className={desp} value={eq.med ?? ''} onChange={e => {
               const { med: _m, ...r } = eq
               poner(e.target.value ? { ...r, med: e.target.value } : r as Vinculo)
             }}>
@@ -171,7 +174,7 @@ const TIENE_NOMBRE = ['fuente', 'trafo', 'seccionador', 'fusible', 'carga', 'tc'
 export function SelLetra({ valor, onChange }: { valor: number | ''; onChange: (pt: number) => void }) {
   const pts = valor === '' || PTS_LETRA.includes(valor) ? PTS_LETRA : [...PTS_LETRA, valor].sort((a, b) => a - b)
   return (
-    <select className={inp} value={valor} onChange={e => onChange(+e.target.value)}>
+    <select className={desp} value={valor} onChange={e => onChange(+e.target.value)}>
       {valor === '' && <option value="">— distintos —</option>}
       {pts.map(p => <option key={p} value={p}>{p} pt{p === 8 ? ' (normal)' : ''}</option>)}
     </select>
@@ -213,38 +216,38 @@ export default function Propiedades({ nodo, dibujo, general, cfg, sitios, cambia
       {TIENE_NOMBRE.includes(t) && <Fila t="Nombre"><input className={inp} maxLength={80} value={nodo.nombre ?? ''} onChange={e => set({ nombre: e.target.value }, 'nombre')} /></Fila>}
       {(t === 'tc' || t === 'tp') && <Fila t="Relación"><input className={inp} maxLength={40} placeholder={t === 'tc' ? '200/5 A' : '13200/110 V'} value={nodo.relacion ?? ''} onChange={e => set({ relacion: e.target.value }, 'relacion')} /></Fila>}
       {(t === 'seccionador' || t === 'fusible') && (
-        <label className="mb-2 flex items-center gap-2"><input type="checkbox" checked={!!nodo.cerrado} onChange={e => set({ cerrado: e.target.checked }, 'cerrado')} />Cerrado</label>
+        <label className="mb-2 flex items-center gap-2"><input type="checkbox" className="hlc-casilla" checked={!!nodo.cerrado} onChange={e => set({ cerrado: e.target.checked }, 'cerrado')} />Cerrado</label>
       )}
       {t === 'barra' && <Fila t="Largo (múltiplo de 10, 40–2000)"><Num value={nodo.largo} min={40} max={2000} step={10} onChange={largo => set({ largo }, 'largo')} /></Fila>}
       {t !== 'barra' && bornes(nodo).length > 0 && <Fila t="Bornes">
         <div className="flex flex-col gap-1">{bornes(nodo).map(b => (
           <label key={b.id} className="flex items-center justify-between gap-2 text-xs"><span>{NOMBRE_BORNE[b.id] ?? b.id}</span>
-            <select className={inp + ' w-28'} value={b.lado} onChange={e => cambiar(n => conLado(n, b.id, e.target.value as Lado), `${nodo.id}:lados`)}>
+            <select className={desp + ' w-28'} value={b.lado} onChange={e => cambiar(n => conLado(n, b.id, e.target.value as Lado), `${nodo.id}:lados`)}>
               {LADOS.map(l => <option key={l} value={l}>{l[0].toUpperCase() + l.slice(1)}</option>)}
             </select>
           </label>
         ))}</div>
       </Fila>}
       {escalable(t) && <Fila t="Tamaño (%)">
-        <select className={inp} value={(nodo.escala ?? 1) * 100}
+        <select className={desp} value={(nodo.escala ?? 1) * 100}
           onChange={e => cambiar(n => { const { escala: _e, ...r } = n; const v = +e.target.value / 100; return v === 1 ? r : { ...r, escala: v } }, `${nodo.id}:escala`)}>
           {TAMANOS.map(p => <option key={p} value={p}>{p} %</option>)}
         </select>
       </Fila>}
       {conLetra(t) && <Fila t="Tamaño de letra"><SelLetra valor={ptLetra(nodo.letra)} onChange={v => cambiar(n => ponerLetra(n, v), `${nodo.id}:letra`)} /></Fila>}
       {!['texto', 'recuadro', 'sitio'].includes(t) && <Fila t="Posición del texto">
-        <select className={inp} value={typeof nodo.posTexto === 'object' ? 'libre' : nodo.posTexto ?? 'abajo'}
+        <select className={desp} value={typeof nodo.posTexto === 'object' ? 'libre' : nodo.posTexto ?? 'abajo'}
           onChange={e => cambiar(n => { const { posTexto: _p, ...r } = n; const v = e.target.value; return v === 'abajo' ? r : { ...r, posTexto: v === 'libre' ? { dx: 30, dy: 30 } : v as Lado } }, `${nodo.id}:posTexto`)}>
           <option value="abajo">Abajo</option><option value="arriba">Arriba</option><option value="izquierda">Izquierda</option><option value="derecha">Derecha</option><option value="libre">Libre (arrastrar en el dibujo)</option>
         </select>
       </Fila>}
       {t === 'texto' && <>
-        <Fila t="Texto"><textarea className={inp} rows={3} maxLength={200} value={nodo.texto ?? ''} onChange={e => set({ texto: e.target.value }, 'texto')} /></Fila>
+        <Fila t="Texto"><textarea className={area} rows={3} maxLength={200} value={nodo.texto ?? ''} onChange={e => set({ texto: e.target.value }, 'texto')} /></Fila>
         <Fila t="Tamaño">
           {(() => {
             const pt = pxAPt(nodo.tam ?? 16)
             const pts = PTS_TEXTO.includes(pt) ? PTS_TEXTO : [...PTS_TEXTO, pt].sort((a, b) => a - b)
-            return <select className={inp} value={pt} onChange={e => set({ tam: ptAPx(+e.target.value) }, 'tam')}>
+            return <select className={desp} value={pt} onChange={e => set({ tam: ptAPx(+e.target.value) }, 'tam')}>
               {pts.map(p => <option key={p} value={p}>{p} pt</option>)}
             </select>
           })()}
@@ -257,7 +260,7 @@ export default function Propiedades({ nodo, dibujo, general, cfg, sitios, cambia
       </>}
       {t === 'sitio' && (
         <Fila t="Dibujo de sitio">
-          <select className={inp} value={nodo.dibujo ?? ''} onChange={e => set({ dibujo: e.target.value }, 'dibujo')}>
+          <select className={desp} value={nodo.dibujo ?? ''} onChange={e => set({ dibujo: e.target.value }, 'dibujo')}>
             {!sitios.some(s => s.id === nodo.dibujo) && <option value={nodo.dibujo ?? ''}>— elegir —</option>}
             {sitios.map(s => <option key={s.id} value={s.id}>{s.nombre}</option>)}
           </select>
@@ -265,7 +268,7 @@ export default function Propiedades({ nodo, dibujo, general, cfg, sitios, cambia
       )}
       {!['texto', 'recuadro', 'sitio', 'comm', 'caudalimetro'].includes(t) && (
         <Fila t="Rotación">
-          <select className={inp} value={nodo.rot ?? 0} onChange={e => set({ rot: +e.target.value as Rot }, 'rot')}>
+          <select className={desp} value={nodo.rot ?? 0} onChange={e => set({ rot: +e.target.value as Rot }, 'rot')}>
             {ROTS.map(r => <option key={r} value={r}>{r}°</option>)}
           </select>
         </Fila>
@@ -274,13 +277,13 @@ export default function Propiedades({ nodo, dibujo, general, cfg, sitios, cambia
         <div className="mt-3 border-t pt-2">
           <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Mostrar junto al símbolo</div>
           {Object.entries(fijas).map(([k, [etiqueta, unidad]]) => (
-            <label key={k} className="flex items-center gap-2 py-0.5"><input type="checkbox" checked={tieneMostrar(nodo, k)} onChange={() => alt(k)} />{etiqueta}{unidad && <span className="text-muted-foreground">({unidad})</span>}</label>
+            <label key={k} className="flex items-center gap-2 py-0.5"><input type="checkbox" className="hlc-casilla" checked={tieneMostrar(nodo, k)} onChange={() => alt(k)} />{etiqueta}{unidad && <span className="text-muted-foreground">({unidad})</span>}</label>
           ))}
           {L.meds.map(([n, u]) => (
-            <label key={'m' + n} className="flex items-center gap-2 py-0.5"><input type="checkbox" checked={tieneMostrar(nodo, { med: n })} onChange={() => alt({ med: n })} />{n}{u && <span className="text-muted-foreground">({u})</span>}</label>
+            <label key={'m' + n} className="flex items-center gap-2 py-0.5"><input type="checkbox" className="hlc-casilla" checked={tieneMostrar(nodo, { med: n })} onChange={() => alt({ med: n })} />{n}{u && <span className="text-muted-foreground">({u})</span>}</label>
           ))}
           {L.senales.map(n => (
-            <label key={'s' + n} className="flex items-center gap-2 py-0.5"><input type="checkbox" checked={tieneMostrar(nodo, { senal: n })} onChange={() => alt({ senal: n })} /><span className="h-2 w-2 bg-foreground" />{n}</label>
+            <label key={'s' + n} className="flex items-center gap-2 py-0.5"><input type="checkbox" className="hlc-casilla" checked={tieneMostrar(nodo, { senal: n })} onChange={() => alt({ senal: n })} /><span className="h-2 w-2 bg-foreground" />{n}</label>
           ))}
         </div>
       )}

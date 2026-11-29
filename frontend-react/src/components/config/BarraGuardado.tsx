@@ -7,8 +7,8 @@ export function BarraGuardado({ sucio, guardando, onDescartar, onGuardar }: {
   return (
     <div className="flex items-center justify-end gap-2 border-t pt-3">
       <span className="mr-auto text-[11px] font-semibold tracking-wider text-(--p3-text)">CAMBIOS SIN GUARDAR</span>
-      <Button variant="outline" size="sm" onClick={onDescartar} disabled={guardando}>DESCARTAR</Button>
-      <Button size="sm" onClick={onGuardar} disabled={guardando}>GUARDAR</Button>
+      <Button variant="outline" size="sm" onClick={onDescartar} disabled={guardando}>Descartar</Button>
+      <Button size="sm" onClick={onGuardar} disabled={guardando}>Guardar</Button>
     </div>
   )
 }

@@ -72,13 +72,13 @@ export default function Equipos() {
 
   return (
     <div className="flex flex-col gap-2">
-      <nav aria-label="Tipo de equipo" className="flex overflow-x-auto bg-card border">
+      <nav aria-label="Tipo de equipo" className="hlc-pestanas overflow-y-hidden bg-card border border-b-(--hlc-linea)">
         {tabs.map(t => (
           <button key={t.key} type="button" onClick={() => setParams({ tab: t.key }, { replace: true })}
             aria-current={tab === t.key ? 'page' : undefined}
             className={cn(
-              'flex items-center gap-2 px-4 min-h-[44px] text-xs font-semibold tracking-widest uppercase whitespace-nowrap border-b-[3px] transition-colors',
-              tab === t.key ? 'border-foreground text-foreground bg-muted' : 'border-transparent text-muted-foreground hover:text-foreground'
+              'hlc-sel hlc-sel--pestana min-h-[44px] shrink-0',
+              tab === t.key && 'is-sel'
             )}>
             <t.Icono className="h-4 w-4 shrink-0" />
             {t.label}

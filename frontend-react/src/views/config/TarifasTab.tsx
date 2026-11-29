@@ -102,7 +102,7 @@ function TarifasSeccion({ archivo, onGuardado }: { archivo: ArchivoTarifas; onGu
   return (
     <SeccionConfig titulo="Tarifas eléctricas"
       ayuda="Tipos de tarifa (Pliego de ANDE) con su historial de precios, y qué tarifa y medidor de demanda usa cada sitio."
-      acciones={<Button size="sm" variant="outline" disabled={a.tarifas.length >= 20} onClick={agregar}><Plus className="h-4 w-4" />AGREGAR TARIFA</Button>}>
+      acciones={<Button size="sm" variant="outline" disabled={a.tarifas.length >= 20} onClick={agregar}><Plus className="h-4 w-4" />Agregar tarifa</Button>}>
       <div className="space-y-2">
         <Label>Tarifas</Label>
         {a.tarifas.length === 0 ? (
@@ -129,7 +129,7 @@ function TarifasSeccion({ archivo, onGuardado }: { archivo: ArchivoTarifas; onGu
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
                       <Button size="sm" variant="ghost" aria-label={`Editar ${t.nombre}`} onClick={() => setEditId(t.id)}><Pencil className="h-3 w-3" /></Button>
-                      <Button size="sm" variant="ghost" aria-label={`Borrar ${t.nombre}`} className="text-destructive hover:text-destructive"
+                      <Button size="sm" variant="ghost" aria-label={`Borrar ${t.nombre}`} className="text-(--hlc-destr) hover:text-(--hlc-destr)"
                         onClick={() => confirmar('Borrar tarifa', `Se borra «${t.nombre}» con todas sus versiones; los sitios que la usan quedan sin tarifa.`, 'Borrar',
                           () => { ed.set(x => borrarTarifa(x, t.id)); if (editId === t.id) setEditId(null) })}>
                         <Trash2 className="h-3 w-3" />
@@ -193,7 +193,7 @@ function TarifasSeccion({ archivo, onGuardado }: { archivo: ArchivoTarifas; onGu
                       </Select>
                     </TableCell>
                     <TableCell className="text-right">
-                      {huerfano && <Button size="sm" variant="destructive" onClick={() => quitar(s)}>QUITAR</Button>}
+                      {huerfano && <Button size="sm" variant="destructive" onClick={() => quitar(s)}>Quitar</Button>}
                     </TableCell>
                   </TableRow>
                 )

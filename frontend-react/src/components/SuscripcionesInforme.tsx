@@ -19,7 +19,7 @@ export interface Suscripcion {
 type Form = Omit<Suscripcion, 'id' | 'destinatarios'> & { id?: string; destinatarios: string }
 
 const DIAS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
-const CTRL = 'inline-flex items-center gap-1 border border-border bg-background px-2 min-h-[28px] text-[11px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-40'
+const CTRL = 'hlc-btn hlc-btn--secundario max-md:[--alto:44px]'  // secundario de la marca HECIAN LC
 const fFecha = (v?: string | number | null) => v ? new Date(v).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '—'
 const fDia = (v: number) => new Date(v).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' })
 const cuando = (s: Pick<Suscripcion, 'frecuencia' | 'dia' | 'hora'>) =>
@@ -167,7 +167,7 @@ export default function SuscripcionesInforme({ plantilla, nombre }: { plantilla:
               <div className="flex flex-wrap gap-3">
                 {form.frecuencia === 'semanal' && (
                   <label className="flex flex-col gap-1 text-[11px] tracking-widest text-muted-foreground">DÍA
-                    <select value={form.dia || 1} onChange={e => setForm({ ...form, dia: Number(e.target.value) })} className="border border-border bg-background px-2 min-h-[34px] text-sm text-foreground tracking-normal">
+                    <select value={form.dia || 1} onChange={e => setForm({ ...form, dia: Number(e.target.value) })} className="hlc-desplegable w-auto max-md:min-h-[44px]">
                       {DIAS.slice(1).map((d, i) => <option key={d} value={i + 1}>{d}</option>)}
                     </select>
                   </label>
@@ -204,15 +204,15 @@ export default function SuscripcionesInforme({ plantilla, nombre }: { plantilla:
               )}
               <label className="flex flex-col gap-1 text-[11px] tracking-widest text-muted-foreground">DESTINATARIOS
                 <textarea value={form.destinatarios} onChange={e => setForm({ ...form, destinatarios: e.target.value })} rows={3} placeholder="correo@empresa.com, otro@empresa.com"
-                  className="border border-border bg-background px-2 py-1.5 text-sm text-foreground tracking-normal" />
+                  className="hlc-area" />
                 <span className="tracking-normal">Separados por coma o espacio; hasta 20. También se pueden agregar correos de fuera del sistema.</span>
               </label>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.activa} onChange={e => setForm({ ...form, activa: e.target.checked })} />Activa</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="hlc-casilla" checked={form.activa} onChange={e => setForm({ ...form, activa: e.target.checked })} />Activa</label>
               {error && <div role="alert" className="border px-3 py-2 text-sm" style={{ borderColor: 'var(--p1)', boxShadow: 'inset 4px 0 0 var(--p1)', color: 'var(--p1-text)' }}>{error}</div>}
             </div>
           )}
           <DialogFooter className="gap-2">
-            <button type="button" onClick={() => setForm(null)} className={`${CTRL} min-h-[32px] px-3`}>CANCELAR</button>
+            <button type="button" onClick={() => setForm(null)} className={`${CTRL} min-h-[32px] px-3`}>Cancelar</button>
             <button type="button" onClick={guardar} disabled={ocupado === 'form'}
               className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[32px] text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50">
               {ocupado === 'form' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}GUARDAR

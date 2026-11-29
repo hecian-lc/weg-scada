@@ -139,7 +139,7 @@ export default function MotorDetalle() {
     <div className="flex flex-col gap-2">
       {/* Encabezado del equipo */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-card border px-4 py-3" style={e.tile}>
-        <Link to={desde || '/'} className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[32px] text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent"><ChevronLeft className="h-4 w-4" />{desde?.startsWith('/equipos') ? 'EQUIPOS' : 'RESUMEN'}</Link>
+        <Link to={desde || '/'} className="hlc-btn hlc-btn--secundario max-md:[--alto:44px]"><ChevronLeft className="h-4 w-4" />{desde?.startsWith('/equipos') ? 'Equipos' : 'Resumen'}</Link>
         <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label={`Motor ${d.displayName || d.name}: ${e.txt}`}>
           <circle cx="20" cy="20" r="17" style={{ fill: e.symFill, stroke: e.sym, strokeWidth: 2, strokeDasharray: e.dash }} />
           <text x="20" y="22" textAnchor="middle" style={{ fill: e.letra, font: "700 14px 'Inter', sans-serif" }}>M</text>

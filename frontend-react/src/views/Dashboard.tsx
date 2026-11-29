@@ -43,9 +43,9 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 type Confirmacion = 'restablecer' | 'defecto' | 'quitarDefecto'
 const CONFIRMAR: Record<Confirmacion, { titulo: string; mensaje: string; textoConfirmar: string; peligro?: boolean }> = {
-  restablecer: { titulo: 'Restablecer', mensaje: '¿Volver al Dashboard predeterminado? Se borra tu personalización.', textoConfirmar: 'RESTABLECER', peligro: true },
-  defecto: { titulo: 'Guardar como predeterminado', mensaje: 'Lo verán los usuarios que no personalizaron su Dashboard. Los gadgets de Mis gráficos no se incluyen porque son personales.', textoConfirmar: 'GUARDAR' },
-  quitarDefecto: { titulo: 'Quitar predeterminado', mensaje: 'Los usuarios que no personalizaron su Dashboard vuelven al de fábrica.', textoConfirmar: 'QUITAR', peligro: true },
+  restablecer: { titulo: 'Restablecer', mensaje: '¿Volver al Dashboard predeterminado? Se borra tu personalización.', textoConfirmar: 'Restablecer', peligro: true },
+  defecto: { titulo: 'Guardar como predeterminado', mensaje: 'Lo verán los usuarios que no personalizaron su Dashboard. Los gadgets de Mis gráficos no se incluyen porque son personales.', textoConfirmar: 'Guardar' },
+  quitarDefecto: { titulo: 'Quitar predeterminado', mensaje: 'Los usuarios que no personalizaron su Dashboard vuelven al de fábrica.', textoConfirmar: 'Quitar', peligro: true },
 }
 
 // Vista general de sala de control armada con gadgets según el layout del usuario
@@ -181,13 +181,13 @@ export default function Dashboard() {
       <div className="space-y-2">
         {editando && (
           <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setCatalogo(true)}>AGREGAR GADGET</Button>
-              <Button variant="outline" size="sm" disabled={dashboard === null || guardando} onClick={() => setConfirmar('restablecer')}>RESTABLECER</Button>
-              {isAdmin && <Button variant="outline" size="sm" disabled={guardando} onClick={() => setConfirmar('defecto')}>GUARDAR COMO PREDETERMINADO</Button>}
-              {isAdmin && defecto && <Button variant="outline" size="sm" disabled={guardando} onClick={() => setConfirmar('quitarDefecto')}>QUITAR PREDETERMINADO</Button>}
+              <Button variant="outline" size="sm" onClick={() => setCatalogo(true)}>Agregar gadget</Button>
+              <Button variant="outline" size="sm" disabled={dashboard === null || guardando} onClick={() => setConfirmar('restablecer')}>Restablecer</Button>
+              {isAdmin && <Button variant="outline" size="sm" disabled={guardando} onClick={() => setConfirmar('defecto')}>Guardar como predeterminado</Button>}
+              {isAdmin && defecto && <Button variant="outline" size="sm" disabled={guardando} onClick={() => setConfirmar('quitarDefecto')}>Quitar predeterminado</Button>}
               {/* con cambios no sale: primero GUARDAR o DESCARTAR en la barra */}
               <span className="inline-flex" title={ed.sucio ? 'Guardá o descartá los cambios' : undefined}>
-                <Button size="sm" disabled={ed.sucio} onClick={() => setEditando(false)}>LISTO</Button>
+                <Button size="sm" disabled={ed.sucio} onClick={() => setEditando(false)}>Listo</Button>
               </span>
           </div>
         )}

@@ -45,7 +45,7 @@ export default function Maniobra({ nodo, dibujo, nombre, onClose }: { nodo: Nodo
           Es solo para la visualización: cambia qué tramos se dibujan con tensión, no maniobra el equipo. Lo ven todos y queda en el historial del unifilar.
         </p>
         <DialogFooter className="gap-2">
-          <button type="button" onClick={onClose} className="inline-flex items-center border border-border bg-background px-3 min-h-[32px] text-[11px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent">CANCELAR</button>
+          <button type="button" onClick={onClose} className="hlc-btn hlc-btn--secundario max-md:[--alto:44px]">Cancelar</button>
           <button type="button" onClick={confirmar} disabled={guardando}
             className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[32px] text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50">
             {guardando && <Loader2 className="h-3.5 w-3.5 animate-spin" />}MARCAR {nuevo}

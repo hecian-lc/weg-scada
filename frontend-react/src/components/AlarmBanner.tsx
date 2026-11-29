@@ -29,7 +29,7 @@ export default function AlarmBanner({ drives }: { drives: Drive[] }) {
       </Estado>
       <span className="text-sm truncate min-w-0">{top.txt}</span>
       <Link to="/alarmas" className="ml-auto flex items-center min-h-[32px] px-3.5 border border-foreground/40 text-xs font-semibold tracking-wider text-foreground hover:bg-muted">
-        VER ALARMAS ({total})
+        Ver alarmas ({total})
       </Link>
     </div>
   )
