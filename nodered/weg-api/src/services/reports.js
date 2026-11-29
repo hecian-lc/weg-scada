@@ -298,21 +298,23 @@ async function generateSeries(options) {
 // Sin map sobre los datos crudos (impedía que Influx agregue en el almacenamiento: un mes
 // pasaba los 25 s): por bomba y ventana, «hay datos» vale 0 y «hubo running» vale 1; la suma
 // es la cantidad en marcha y las ventanas con datos pero sin ninguna en marcha quedan en 0.
+// La suma se hace con una segunda ventana sobre una sola tabla: agrupar por _time armaba una tabla
+// por ventana (un mes: 6 s; así 0,25 s). La primera marca el inicio de la ventana para que la
+// segunda caiga en la misma (con el fin, pasaba a la siguiente).
 async function runningCount(start, stop, windowSec, bucket, timeoutMs) {
   const safeBucket = /^[A-Za-z0-9_-]{1,64}$/.test(bucket) ? bucket : 'weg_drives';
   const base = `from(bucket: "${safeBucket}")
   |> range(start: ${start}, stop: ${stop})
   |> filter(fn: (r) => r._measurement == "drive_data" and r._field == "running"`;
   const q = `todos = ${base})
-  |> aggregateWindow(every: ${windowSec}s, fn: count, createEmpty: false)
-  |> map(fn: (r) => ({ r with _value: 0.0 }))
+  |> aggregateWindow(every: ${windowSec}s, fn: count, createEmpty: false, timeSrc: "_start")
+  |> map(fn: (r) => ({ _start: r._start, _stop: r._stop, _time: r._time, _value: 0.0 }))
 marcha = ${base} and r._value == true)
-  |> aggregateWindow(every: ${windowSec}s, fn: count, createEmpty: false)
-  |> map(fn: (r) => ({ r with _value: 1.0 }))
+  |> aggregateWindow(every: ${windowSec}s, fn: count, createEmpty: false, timeSrc: "_start")
+  |> map(fn: (r) => ({ _start: r._start, _stop: r._stop, _time: r._time, _value: 1.0 }))
 union(tables: [todos, marcha])
-  |> group(columns: ["_time"])
-  |> sum()
   |> group()
+  |> aggregateWindow(every: ${windowSec}s, fn: sum, createEmpty: false)
   |> keep(columns: ["_time", "_value"])
   |> sort(columns: ["_time"])`;
   const rows = await queryInflux(q, timeoutMs);
@@ -631,14 +633,18 @@ function flowVolumes({ drivesIntegral = {}, flowCounters = {}, flowIntegral = {}
 
 // ─── Reconectadores / reguladores (campo_data) ──────────────────────
 // Cantidad de ventanas de 1 min con datos por equipo -> { name: n }
+// Primero por serie (barato) y después los minutos distintos de cada equipo: reagrupar los datos
+// crudos por equipo antes de agregar tardaba 16 s con un mes y se cortaba (así 0,6 s, mismo resultado).
 async function windowsBy(start, stop, bucket) {
   const q = `from(bucket: "${bucket}")
   |> range(start: ${start}, stop: ${stop})
   |> filter(fn: (r) => r._measurement == "campo_data")
-  |> map(fn: (r) => ({ _time: r._time, _start: r._start, _stop: r._stop, name: r.name, _value: 1 }))
-  |> group(columns: ["name"])
   |> aggregateWindow(every: 1m, fn: count, createEmpty: false)
-  |> count()`;
+  |> keep(columns: ["_time", "name"])
+  |> group(columns: ["name"])
+  |> unique(column: "_time")
+  |> map(fn: (r) => ({ name: r.name, _value: 1 }))
+  |> sum()`;
   const out = {};
   for (const r of await queryInflux(q)) { if (r.name != null) out[r.name] = Number(r._value); }
   return out;
