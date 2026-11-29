@@ -34,7 +34,7 @@ function DestinoResultado({ nombre, valor }: { nombre: string; valor: string }) 
   const label = DESTINO_LABEL[nombre] || nombre
   if (valor === 'ok') return <span className="text-foreground">✓ {label}</span>
   if (valor === 'omitido') return <span className="text-muted-foreground">– {label} (omitido)</span>
-  return <span className="text-destructive">✗ {label}: {valor.replace(/^error\s*/, '')}</span>
+  return <span className="hlc-error inline-flex">{label}: {valor.replace(/^error\s*/, '')}</span>
 }
 
 export default function BackupsTab() {
@@ -56,7 +56,7 @@ export default function BackupsTab() {
   useEffect(() => { if (enCurso) setPedido(3) }, [!!enCurso])
 
   if (!fresco) return <SkeletonTabla filas={3} />
-  if (!info) return <div className="text-sm text-destructive py-8 text-center">No se pudo cargar la configuración de backup.</div>
+  if (!info) return <div role="alert" className="hlc-error justify-center text-sm py-8">No se pudo cargar la configuración de backup.</div>
   if (!info.modulo) return <div className="text-sm text-muted-foreground py-8 text-center">La licencia no incluye el módulo backup.</div>
 
   async function ahora(partes: BackupParte[]) {
@@ -82,7 +82,7 @@ export default function BackupsTab() {
                     <>
                       <div className="text-muted-foreground">Último: {fmtFecha(r.inicio)} · {fmtBytes(r.bytes)}</div>
                       <div className="flex flex-col">{Object.entries(r.destinos).map(([k, v]) => <DestinoResultado key={k} nombre={k} valor={v} />)}</div>
-                      {r.error && <div className="text-destructive">{r.error}</div>}
+                      {r.error && <div className="hlc-error">{r.error}</div>}
                     </>
                   ) : <div className="text-muted-foreground">Todavía no hay backups</div>}
                   <div className="text-muted-foreground">Próximo: {estado?.proxima?.[p] ? fmtFecha(estado.proxima[p]) : 'Desactivado'}</div>
@@ -96,9 +96,9 @@ export default function BackupsTab() {
             ) : (
               <>
                 <span className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mr-1">Hacer backup ahora</span>
-                <Button size="sm" variant="outline" disabled={!!pedido} onClick={() => ahora(['config'])}><Play className="h-4 w-4" />CONFIGURACIÓN</Button>
-                <Button size="sm" variant="outline" disabled={!!pedido} onClick={() => ahora(['historico'])}><Play className="h-4 w-4" />HISTÓRICO</Button>
-                <Button size="sm" variant="outline" disabled={!!pedido} onClick={() => ahora(['config', 'historico'])}><Play className="h-4 w-4" />TODO</Button>
+                <Button size="sm" variant="outline" disabled={!!pedido} onClick={() => ahora(['config'])}><Play className="h-4 w-4" />Configuración</Button>
+                <Button size="sm" variant="outline" disabled={!!pedido} onClick={() => ahora(['historico'])}><Play className="h-4 w-4" />Histórico</Button>
+                <Button size="sm" variant="outline" disabled={!!pedido} onClick={() => ahora(['config', 'historico'])}><Play className="h-4 w-4" />Todo</Button>
                 {!!pedido && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
               </>
             )}
@@ -124,7 +124,7 @@ export default function BackupsTab() {
                   <TableCell className="whitespace-nowrap">{fmtBytes(r.bytes)}</TableCell>
                   <TableCell className="whitespace-nowrap">{fmtDuracion(r)}</TableCell>
                   <TableCell className="text-xs"><div className="flex flex-col">{Object.entries(r.destinos || {}).map(([k, v]) => <DestinoResultado key={k} nombre={k} valor={v} />)}</div></TableCell>
-                  <TableCell className="text-xs text-destructive">{r.error || ''}</TableCell>
+                  <TableCell className="text-xs">{r.error || ''}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -202,8 +202,8 @@ function Cifrado({ configurada, onSaved }: { configurada: boolean; onSaved: () =
         <Campo etiqueta="Repetir frase"><Input type="password" autoComplete="new-password" value={b} onChange={e => setB(e.target.value)} /></Campo>
       </div>
       <div className="flex items-center justify-end gap-3">
-        {err && <span className="text-sm text-destructive">{err}</span>}
-        <Button size="sm" disabled={busy || !a || !!err || a !== b} onClick={save}><KeyRound className="h-4 w-4" />{configurada ? 'CAMBIAR FRASE' : 'GUARDAR FRASE'}</Button>
+        {err && <span role="alert" className="hlc-error text-sm">{err}</span>}
+        <Button size="sm" disabled={busy || !a || !!err || a !== b} onClick={save}><KeyRound className="h-4 w-4" />{configurada ? 'Cambiar frase' : 'Guardar frase'}</Button>
       </div>
     </SeccionConfig>
   )

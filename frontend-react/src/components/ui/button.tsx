@@ -3,8 +3,8 @@ import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
-// Botones de la marca HECIAN LC v0.2.0 (src/marca/hecian-botones.css, clases .hlc-btn) con el texto de la guía
-// industrial del portal (docs/diseno-industrial.md): mayúsculas de 12 px, peso 600 y tracking.
+// Botones de la marca HECIAN LC (src/marca/hecian-botones.css, clases .hlc-btn): texto en oración normal, como
+// en el resto de las apps de la marca (2026-11-29; antes iban en mayúsculas de 12 px).
 // - default (primario): azul profundo en claro, cian con texto negro mate en oscuro. Una por sección o diálogo.
 // - outline / secondary: secundario neutro con borde gris medio. ghost / link: terciario, solo texto.
 // - destructive y destructiveSolid: texto y borde burdeos, NUNCA relleno (marca, 2026-11-26) y siempre con
@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 // - Deshabilitado: contorno punteado y texto gris (lo pone .hlc-btn:disabled).
 // - Radio 3 px y foco de 2 px separado 2 px: los da .hlc-btn.
 const buttonVariants = cva(
-  'hlc-btn text-xs font-semibold uppercase tracking-wider disabled:pointer-events-none',
+  'hlc-btn disabled:pointer-events-none',
   {
     variants: {
       variant: {

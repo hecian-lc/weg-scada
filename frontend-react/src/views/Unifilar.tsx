@@ -148,7 +148,7 @@ export default function Unifilar() {
     if (n && CLICABLES.includes(n.tipo)) setSel(n.id)
   }, [enfoque, id, dibujo])
 
-  if (error) return <div className="text-center text-destructive text-sm py-16">No se pudo cargar el unifilar: {error}</div>
+  if (error) return <div role="alert" className="hlc-error justify-center text-sm py-16">No se pudo cargar el unifilar: {error}</div>
   if (!data || !vivos) return <SkeletonVista tarjetas={3} />
   if (!dibujo || !res) return <div className="text-center text-muted-foreground text-sm py-16">No existe el dibujo «{id}». <Link to="/unifilar" className="text-primary underline">Ir a la red general</Link></div>
 
@@ -174,10 +174,10 @@ export default function Unifilar() {
         <div className="ml-auto flex items-center gap-1.5">
           {dibujo.nodos.length > 0 && <Exportar area={area} rf={rf} titulo={dibujo.nombre} planta={planta} />}
           <button type="button" onClick={() => navigate(`/unifilar/${dibujo.id}?sala=1`)} title="Pantalla para dejar fija en un monitor"
-            className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[30px] text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent"><Monitor className="h-3.5 w-3.5" />SALA DE CONTROL</button>
+            className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[30px] text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent"><Monitor className="h-3.5 w-3.5" />Sala de control</button>
           {puedeEditar && (
             <button type="button" onClick={() => setEditando(true)}
-              className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[30px] text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent"><Pencil className="h-3.5 w-3.5" />EDITAR</button>
+              className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[30px] text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent"><Pencil className="h-3.5 w-3.5" />Editar</button>
           )}
         </div>
       </div>}

@@ -136,7 +136,7 @@ function DriveCard({ info, reload }: { info: BackupInfo; reload: () => void }) {
           <Button size="sm" variant="outline" onClick={() => setConfirmar(true)}><Unlink className="h-3.5 w-3.5 mr-1" />Desconectar</Button>
         </div>
       )}
-      {prueba.res && !prueba.res.ok && <p className="text-sm text-destructive">{prueba.res.error || 'La prueba falló'}</p>}
+      {prueba.res && !prueba.res.ok && <p role="alert" className="hlc-error text-sm">{prueba.res.error || 'La prueba falló'}</p>}
     </Card>
   )
 }
@@ -183,7 +183,7 @@ function SftpCard({ info, reload }: { info: BackupInfo; reload: () => void }) {
         <div className="text-sm font-medium">Clave pública</div>
         {clave ? (
           <>
-            <textarea readOnly value={clave} rows={3} onFocus={e => e.currentTarget.select()} className="w-full rounded-md border border-input bg-muted px-3 py-2 text-xs font-mono break-all" />
+            <textarea readOnly value={clave} rows={3} onFocus={e => e.currentTarget.select()} className="hlc-area font-mono text-xs break-all" />
             <div className="flex items-center gap-2">
               <Button size="sm" variant="outline" onClick={() => copyText(clave).then(() => toast.success('Clave copiada'), () => toast.error('No se pudo copiar: seleccioná la clave y copiala a mano'))}><Copy className="h-3.5 w-3.5 mr-1" />Copiar</Button>
               <span className="text-xs text-muted-foreground">Agregá esta línea al archivo ~/.ssh/authorized_keys del usuario en el equipo destino</span>
@@ -203,7 +203,7 @@ function SftpCard({ info, reload }: { info: BackupInfo; reload: () => void }) {
             <Button size="sm" onClick={() => aceptarHuella(r.huella!)}><ShieldCheck className="h-3.5 w-3.5 mr-1" />Aceptar huella</Button>
           </div>
         )}
-        {r && !r.ok && !r.huella && <p className="text-sm text-destructive">{r.error || 'La prueba falló'}</p>}
+        {r && !r.ok && !r.huella && <p role="alert" className="hlc-error text-sm">{r.error || 'La prueba falló'}</p>}
       </div>
     </Card>
   )

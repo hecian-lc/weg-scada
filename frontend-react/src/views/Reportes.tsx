@@ -523,7 +523,7 @@ ${pie ? `<p style="margin-top:24px; font-size:9px; color:#888;">Powered by ${pie
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-bold tracking-widest uppercase">Bombas</p>
               <button type="button" onClick={() => setSelDrives(new Set())} disabled={selDrives.size === 0 || !selTipos.has('bombas')}
-                className="border border-border bg-background px-2 min-h-[24px] text-[10px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-40">TODAS</button>
+                className="border border-border bg-background px-2 min-h-[24px] text-[10px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-40">Todas</button>
             </div>
             <div className="flex flex-col gap-1">
               {driveList.map(d => (

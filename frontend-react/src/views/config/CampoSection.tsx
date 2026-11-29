@@ -121,12 +121,12 @@ export function CampoSection({ kind }: { kind: CampoKind }) {
     if (JSON.stringify(form.mapa) === JSON.stringify(defMapa(form.modelo))) { setForm(conModelo(form, modelo)); return }
     setPedido({
       titulo: '¿Reemplazar el mapa?', mensaje: 'El mapa fue modificado. Se reemplaza por el del nuevo modelo.',
-      textoConfirmar: 'REEMPLAZAR', accion: async () => setForm(f => f && conModelo(f, modelo)),
+      textoConfirmar: 'Reemplazar', accion: async () => setForm(f => f && conModelo(f, modelo)),
     })
   }
   const pedirRestaurar = () => setPedido({
     titulo: '¿Restaurar el mapa por defecto?', mensaje: 'Se vuelve al mapa del modelo y se pierden los cambios.',
-    textoConfirmar: 'RESTAURAR', accion: async () => setForm(f => f && { ...f, mapa: defMapa(f.modelo) }),
+    textoConfirmar: 'Restaurar', accion: async () => setForm(f => f && { ...f, mapa: defMapa(f.modelo) }),
   })
 
   const bancos = [...new Set(list.map(c => c.banco).filter((b): b is string => !!b))]
@@ -161,7 +161,7 @@ export function CampoSection({ kind }: { kind: CampoKind }) {
               <TableCell className="text-right whitespace-nowrap">
                 <FueraServicioBtn on={!!c.fueraServicio} nombre={c.name} disabled={guardando} onCambiar={() => toggleFS(c)} />
                 <Button size="sm" variant="ghost" aria-label={`Editar ${c.name}`} onClick={() => { setOrig(c.name); setForm(structuredClone(c)) }}><Pencil className="h-3 w-3" /></Button>
-                <Button size="sm" variant="ghost" aria-label={`Borrar ${c.name}`} className="text-destructive hover:text-destructive" disabled={guardando} onClick={() => pedirBorrar(c.name)}><Trash2 className="h-3 w-3" /></Button>
+                <Button size="sm" variant="ghost" aria-label={`Borrar ${c.name}`} className="text-(--hlc-destr) hover:text-(--hlc-destr)" disabled={guardando} onClick={() => pedirBorrar(c.name)}><Trash2 className="h-3 w-3" /></Button>
               </TableCell>
             </TableRow>
           ))}
@@ -217,8 +217,8 @@ export function CampoSection({ kind }: { kind: CampoKind }) {
               onChange={(mapa) => setForm({ ...form, mapa })} onRestore={pedirRestaurar} />
           </div>}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setForm(null)}>CANCELAR</Button>
-            <Button onClick={() => correr(saveForm)} disabled={guardando}><Save className="h-4 w-4" />GUARDAR</Button>
+            <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
+            <Button onClick={() => correr(saveForm)} disabled={guardando}><Save className="h-4 w-4" />Guardar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

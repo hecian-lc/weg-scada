@@ -23,7 +23,7 @@ export default function CatalogoDialog({ open, disponibles, onAgregar, onCerrar 
           ))}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onCerrar}>CANCELAR</Button>
+          <Button variant="outline" onClick={onCerrar}>Cancelar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

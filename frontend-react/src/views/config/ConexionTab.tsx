@@ -15,14 +15,15 @@ import { PedidoDialog, type Pedido } from './filas'
 
 type TsStatus = { state: string; tailnet: string | null; user: string | null; ip: string | null; hostname: string | null; authUrl: string | null }
 
-const TS_LABEL: Record<string, { text: string; cls: string }> = {
-  Running: { text: 'Conectado', cls: 'border text-foreground' },
-  NeedsLogin: { text: 'Esperando login', cls: 'border border-(--p3) text-(--p3-text)' },
+// Estado de la conexión: insignia neutra de la marca (es un estado de la app, no una alarma del proceso)
+const TS_LABEL: Record<string, { text: string }> = {
+  Running: { text: 'Conectado' },
+  NeedsLogin: { text: 'Esperando login' },
   // El tailnet exige que un administrador apruebe el equipo en la consola de Tailscale
-  NeedsMachineAuth: { text: 'Esperando aprobación del administrador de Tailscale', cls: 'border border-(--p3) text-(--p3-text)' },
-  Stopped: { text: 'Detenido', cls: 'bg-muted text-muted-foreground' },
-  NoState: { text: 'Iniciando', cls: 'bg-muted text-muted-foreground' },
-  Unavailable: { text: 'No disponible', cls: 'bg-muted text-muted-foreground' },
+  NeedsMachineAuth: { text: 'Esperando aprobación del administrador de Tailscale' },
+  Stopped: { text: 'Detenido' },
+  NoState: { text: 'Iniciando' },
+  Unavailable: { text: 'No disponible' },
 }
 
 function TailscaleCard({ replica }: { replica: boolean }) {
@@ -69,12 +70,12 @@ function TailscaleCard({ replica }: { replica: boolean }) {
     finally { setBusy(false) }
   }
 
-  const label = TS_LABEL[st?.state || ''] || { text: st?.state || '…', cls: 'bg-muted text-muted-foreground' }
+  const label = TS_LABEL[st?.state || ''] || { text: st?.state || '…' }
 
   return (
     <SeccionConfig titulo="CONEXIÓN" ayuda="Acceso remoto a este servidor por Tailscale."
-      acciones={<span className={`rounded-sm px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${label.cls}`}>{label.text}</span>}>
-      {err && <div className="text-sm text-destructive">{err}</div>}
+      acciones={<span className="hlc-insignia">{label.text}</span>}>
+      {err && <div role="alert" className="hlc-error text-sm">{err}</div>}
       {st?.state === 'Running' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
           <div><span className="text-muted-foreground">Tailnet: </span><strong className="font-mono">{st.tailnet || '—'}</strong></div>
@@ -88,7 +89,7 @@ function TailscaleCard({ replica }: { replica: boolean }) {
           {!st.authUrl && (
             <div className="flex items-end gap-2">
               <div className="flex-1"><Campo etiqueta="Nombre del equipo en Tailscale" htmlFor="ts-hostname"><Input id="ts-hostname" value={hostname} onChange={e => setHostname(e.target.value)} placeholder={replica ? 'weg-replica' : 'weg-planta'} className="font-mono" /></Campo></div>
-              <Button size="sm" disabled={busy} onClick={connect}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}CONECTAR</Button>
+              <Button size="sm" disabled={busy} onClick={connect}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}Conectar</Button>
             </div>
           )}
           {st.authUrl && (
@@ -105,14 +106,14 @@ function TailscaleCard({ replica }: { replica: boolean }) {
       )}
       {st?.state === 'Unavailable' && <p className="text-sm text-muted-foreground">Tailscale no está instalado en este servidor.</p>}
       {st?.state === 'Running' && (
-        <div className="flex justify-end"><Button size="sm" variant="destructive" disabled={busy} onClick={() => setPaso(1)}><Unlink className="h-4 w-4" />DESCONECTAR</Button></div>
+        <div className="flex justify-end"><Button size="sm" variant="destructive" disabled={busy} onClick={() => setPaso(1)}><Unlink className="h-4 w-4" />Desconectar</Button></div>
       )}
       <ConfirmarDialog open={paso > 0} peligro
         titulo={paso === 1 ? '¿Desconectar este servidor de Tailscale?' : 'Confirmá de nuevo'}
         mensaje={paso === 1
           ? `Se corta el acceso remoto por Tailscale.${replica ? '' : ' Esto corta las réplicas y el acceso remoto a la planta.'}`
           : 'Se desconecta de Tailscale.'}
-        textoConfirmar={paso === 1 ? 'CONTINUAR' : 'DESCONECTAR'}
+        textoConfirmar={paso === 1 ? 'Continuar' : 'Desconectar'}
         onConfirmar={() => { if (paso === 1) setPaso(2); else { setPaso(0); void disconnect() } }}
         onCancelar={() => setPaso(0)} />
     </SeccionConfig>
@@ -159,7 +160,7 @@ function PlantLinkCard() {
   function pedirGuardar() {
     if (!(link?.configured && test?.source && link.source !== test.source)) { void save(); return }
     setPedido({
-      titulo: '¿Conectar con otra planta?', textoConfirmar: 'CONECTAR', peligro: true, accion: save,
+      titulo: '¿Conectar con otra planta?', textoConfirmar: 'Conectar', peligro: true, accion: save,
       mensaje: `Este código es de otra planta (${test.source}). El histórico nuevo se va a mezclar con el anterior.`,
     })
   }
@@ -175,7 +176,7 @@ function PlantLinkCard() {
   }
 
   const pedirDesvincular = () => setPedido({
-    titulo: '¿Desvincular de planta?', textoConfirmar: 'DESVINCULAR', peligro: true, accion: unlink,
+    titulo: '¿Desvincular de planta?', textoConfirmar: 'Desvincular', peligro: true, accion: unlink,
     mensaje: 'Se corta la sincronización; el histórico copiado queda.',
   })
 
@@ -197,7 +198,7 @@ function PlantLinkCard() {
           <div><span className="text-muted-foreground">En vivo: </span>{sync?.live ? 'conectado' : 'desconectado'}</div>
           <div><span className="text-muted-foreground">Última sync: </span>{ago == null ? '—' : `hace ${fmtLag(ago)}`}</div>
           <div><span className="text-muted-foreground">Atraso: </span>{fmtLag(sync?.lagSec ?? null)}</div>
-          {sync?.error && <div className="sm:col-span-2 text-destructive">Último error: {sync.error}</div>}
+          {sync?.error && <div className="hlc-error sm:col-span-2">Último error: {sync.error}</div>}
         </div>
       )}
       <div className="space-y-2">
@@ -207,14 +208,14 @@ function PlantLinkCard() {
         </Campo>
         {test && (test.ok
           ? <div className="text-sm text-foreground">OK: {test.name} · {test.source} · histórico desde {test.oldest ? new Date(test.oldest).toLocaleDateString() : '—'}</div>
-          : <div className="text-sm text-destructive">{test.error}</div>)}
+          : <div role="alert" className="hlc-error text-sm">{test.error}</div>)}
         <div className="flex justify-between">
           {link?.configured && !link.fromEnv
-            ? <Button size="sm" variant="destructive" onClick={pedirDesvincular}><Unlink className="h-4 w-4" />DESVINCULAR</Button>
+            ? <Button size="sm" variant="destructive" onClick={pedirDesvincular}><Unlink className="h-4 w-4" />Desvincular</Button>
             : <span />}
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={busy || !code.trim()} onClick={doTest}>PROBAR CONEXIÓN</Button>
-            <Button size="sm" disabled={busy || !test?.ok} onClick={pedirGuardar}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}GUARDAR Y CONECTAR</Button>
+            <Button size="sm" variant="outline" disabled={busy || !code.trim()} onClick={doTest}>Probar conexión</Button>
+            <Button size="sm" disabled={busy || !test?.ok} onClick={pedirGuardar}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Guardar y conectar</Button>
           </div>
         </div>
       </div>

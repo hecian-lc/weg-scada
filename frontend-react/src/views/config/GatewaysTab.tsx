@@ -46,7 +46,7 @@ export default function GatewaysTab() {
         acciones={
           <Dialog open={showAdd} onOpenChange={setShowAdd}>
             <DialogTrigger asChild>
-              <Button size="sm"><Plus className="h-4 w-4" />AGREGAR GATEWAY</Button>
+              <Button size="sm"><Plus className="h-4 w-4" />Agregar gateway</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader><DialogTitle>Agregar gateway</DialogTitle></DialogHeader>
@@ -69,8 +69,8 @@ export default function GatewaysTab() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setShowAdd(false)}>CANCELAR</Button>
-                <Button onClick={() => correr(agregar)} disabled={guardando}>AGREGAR</Button>
+                <Button variant="outline" onClick={() => setShowAdd(false)}>Cancelar</Button>
+                <Button onClick={() => correr(agregar)} disabled={guardando}>Agregar</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -101,7 +101,7 @@ function GatewayEditor({ gw }: { gw: GatewayConfig }) {
     const usado = store.config!.devices.filter(d => d.gateway === gw.name).map(d => d.name)
     if (usado.length) { toast.error(`No se puede eliminar: lo usan ${usado.join(', ')}`); return }
     setPedido({
-      titulo: `¿Borrar ${gw.name}?`, textoConfirmar: 'BORRAR', peligro: true,
+      titulo: `¿Borrar ${gw.name}?`, textoConfirmar: 'Borrar', peligro: true,
       mensaje: 'Se quita el gateway de la configuración junto con su mapa de slots. No se puede deshacer.',
       accion: async () => {
         if (await store.guardar(c => ({ ...c, gateways: c.gateways.filter(x => x.name !== gw.name) }))) toast.success(`${gw.name} eliminado`)
@@ -114,7 +114,7 @@ function GatewayEditor({ gw }: { gw: GatewayConfig }) {
       <>
         <span className="font-mono text-xs text-muted-foreground">{gw.ip}:{gw.port}</span>
         {gw.site && <Badge variant="secondary">{gw.site}</Badge>}
-        <Button size="sm" variant="destructive" disabled={guardando} onClick={pedirBorrar}><Trash2 className="h-4 w-4" />BORRAR</Button>
+        <Button size="sm" variant="destructive" disabled={guardando} onClick={pedirBorrar}><Trash2 className="h-4 w-4" />Borrar</Button>
       </>
     }>
       <div className="grid max-w-3xl gap-3 sm:grid-cols-2">

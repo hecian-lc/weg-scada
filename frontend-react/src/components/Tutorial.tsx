@@ -81,10 +81,10 @@ export default function Tutorial({ user, onClose }: { user: string; onClose: () 
         <p className="text-sm text-muted-foreground leading-relaxed">{paso.texto}</p>
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-mono text-muted-foreground flex-1">{i + 1} / {pasos.length}</span>
-          {!ultimo && <button type="button" onClick={cerrar} className="text-xs text-muted-foreground hover:text-foreground px-2 min-h-[32px]">Saltar</button>}
-          {i > 0 && <button type="button" onClick={() => setI(i - 1)} className="text-xs border border-border bg-background px-3 min-h-[32px]">Anterior</button>}
+          {!ultimo && <button type="button" onClick={cerrar} className="hlc-btn hlc-btn--terciario max-md:[--alto:44px]">Saltar</button>}
+          {i > 0 && <button type="button" onClick={() => setI(i - 1)} className="hlc-btn hlc-btn--secundario max-md:[--alto:44px]">Anterior</button>}
           <button type="button" autoFocus onClick={() => (ultimo ? cerrar() : setI(i + 1))}
-            className="text-xs font-semibold px-3 min-h-[32px] bg-foreground text-background">{ultimo ? 'Terminar' : 'Siguiente'}</button>
+            className="hlc-btn hlc-btn--primario max-md:[--alto:44px]">{ultimo ? 'Terminar' : 'Siguiente'}</button>
         </div>
       </div>
     </div>

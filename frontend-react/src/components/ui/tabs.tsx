@@ -2,20 +2,15 @@ import * as React from 'react'
 import * as TabsPrimitive from '@radix-ui/react-tabs'
 import { cn } from '@/lib/utils'
 
+// Pestañas de la marca HECIAN LC (.hlc-pestanas + .hlc-sel--pestana): eligen una vista hermana; subrayado de 2 px
+// en el color de acción, en oración normal; 44 px en el celular y en pantallas táctiles.
 export const Tabs = TabsPrimitive.Root
 
 export const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({ className, ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    className={cn(
-      'flex flex-wrap border-b text-muted-foreground',
-      className
-    )}
-    {...props}
-  />
+  <TabsPrimitive.List ref={ref} className={cn('hlc-pestanas overflow-y-hidden', className)} {...props} />
 ))
 TabsList.displayName = TabsPrimitive.List.displayName
 
@@ -23,14 +18,7 @@ export const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
 >(({ className, ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      '-mb-px inline-flex items-center justify-center whitespace-nowrap px-4 min-h-[44px] border-b-2 border-transparent text-xs font-semibold tracking-wider uppercase ring-offset-background transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-primary data-[state=active]:text-foreground',
-      className
-    )}
-    {...props}
-  />
+  <TabsPrimitive.Trigger ref={ref} className={cn('hlc-sel hlc-sel--pestana shrink-0 max-md:min-h-[44px]', className)} {...props} />
 ))
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
 
@@ -40,10 +28,7 @@ export const TabsContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
-    className={cn(
-      'mt-2 ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-      className
-    )}
+    className={cn('mt-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--hlc-foco)', className)}
     {...props}
   />
 ))

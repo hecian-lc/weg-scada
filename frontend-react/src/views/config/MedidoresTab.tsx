@@ -107,7 +107,7 @@ export default function MedidoresTab() {
       <SeccionConfig titulo="MEDIDORES" acciones={
         <Dialog open={showAddMeter} onOpenChange={setShowAddMeter}>
           <DialogTrigger asChild>
-            <Button size="sm" disabled={fullMed || !hasMedidores} title={!hasMedidores ? 'La licencia no incluye medidores' : fullMed ? limitMsgMed : undefined}><Plus className="h-4 w-4" />AGREGAR MEDIDOR</Button>
+            <Button size="sm" disabled={fullMed || !hasMedidores} title={!hasMedidores ? 'La licencia no incluye medidores' : fullMed ? limitMsgMed : undefined}><Plus className="h-4 w-4" />Agregar medidor</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Agregar Medidor</DialogTitle></DialogHeader>
@@ -133,8 +133,8 @@ export default function MedidoresTab() {
               <p className="text-xs text-muted-foreground">Se usa el mapa de registros estándar PM (V 3026, I 3010, P 3060, FP 3150, frec 3110). Editable luego en el archivo si el medidor usa otro mapa.</p>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowAddMeter(false)}>CANCELAR</Button>
-              <Button onClick={() => correr(addMeter)} disabled={guardando}>AGREGAR</Button>
+              <Button variant="outline" onClick={() => setShowAddMeter(false)}>Cancelar</Button>
+              <Button onClick={() => correr(addMeter)} disabled={guardando}>Agregar</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -175,7 +175,7 @@ export default function MedidoresTab() {
                     <TableCell className="text-xs font-mono whitespace-nowrap">{m.ip}:{m.port} · unit {m.unitId}</TableCell>
                     <TableCell className="text-right whitespace-nowrap">
                       <Button size="sm" variant="ghost" aria-label={`Editar ${m.name}`} onClick={() => setEditMeter({ ...m })}><Pencil className="h-3 w-3" /></Button>
-                      <Button size="sm" variant="ghost" aria-label={`Borrar ${m.name}`} className="text-destructive hover:text-destructive" disabled={guardando} onClick={() => pedirBorrar(m)}><Trash2 className="h-3 w-3" /></Button>
+                      <Button size="sm" variant="ghost" aria-label={`Borrar ${m.name}`} className="text-(--hlc-destr) hover:text-(--hlc-destr)" disabled={guardando} onClick={() => pedirBorrar(m)}><Trash2 className="h-3 w-3" /></Button>
                     </TableCell>
                   </>
                 )}

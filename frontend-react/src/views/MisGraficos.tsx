@@ -71,7 +71,7 @@ function MisGraficosDe({ data, since, until, fetchRange }: PropsMG) {
     const g: Grafico = { id: Date.now().toString(36), titulo: '', trazas: equipos[src][0] ? [{ src, name: equipos[src][0].name, field: VARIABLES[src][0].field, color: colorNuevo(0) }] : [] }
     setGraficos(gs => [...gs, g]); setEditando(g.id)
   }
-  const sel = 'border border-border bg-background px-2 min-h-[30px] text-sm'
+  const sel = 'hlc-desplegable w-auto max-md:min-h-[44px]'
 
   return (
     <div className="flex flex-col gap-2">
@@ -117,7 +117,7 @@ function MisGraficosDe({ data, since, until, fetchRange }: PropsMG) {
                     </div>
                   )
                 })}
-                <button type="button" className="self-start border border-dashed border-border px-2.5 min-h-[28px] text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+                <button type="button" className="hlc-btn hlc-btn--terciario self-start max-md:[--alto:44px]"
                   onClick={() => cambiar(g.id, x => { const u = x.trazas[x.trazas.length - 1]; const src = u?.src ?? 'drive'
                     return { ...x, trazas: [...x.trazas, { src, name: u?.name ?? equipos[src][0]?.name ?? '', field: u?.field ?? VARIABLES[src][0].field, color: colorNuevo(x.trazas.length) }] } })}>
                   <Plus className="h-3.5 w-3.5" />Agregar variable
@@ -129,7 +129,7 @@ function MisGraficosDe({ data, since, until, fetchRange }: PropsMG) {
         )
       })}
       <button type="button" onClick={nuevo} disabled={estado === 'error'}
-        className="disabled:opacity-50 disabled:pointer-events-none self-start flex items-center gap-2 border border-dashed border-border bg-card px-4 min-h-[44px] text-xs font-semibold tracking-widest uppercase text-muted-foreground hover:text-foreground">
+        className="hlc-btn hlc-btn--secundario max-md:[--alto:44px] self-start">
         <Plus className="h-4 w-4" />Agregar gráfico
       </button>
     </div>

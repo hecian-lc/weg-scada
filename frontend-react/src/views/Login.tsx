@@ -79,7 +79,7 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1.5">
-              <Label htmlFor="username" className="text-[11px] tracking-widest text-muted-foreground">USUARIO O CORREO</Label>
+              <Label htmlFor="username">Usuario o correo</Label>
               <div className="relative">
                 <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <Input
@@ -88,14 +88,14 @@ export default function Login() {
                   value={user}
                   onChange={e => { setUser(e.target.value); setError('') }}
                   autoComplete="username"
-                  className={`h-12 text-base pl-10 ${error ? 'border-destructive' : ''}`}
+                  className="h-12 text-base pl-10" aria-invalid={!!error} aria-describedby={error ? 'login-error' : undefined}
                   placeholder="usuario o correo"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-[11px] tracking-widest text-muted-foreground">CONTRASEÑA</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <Input
@@ -104,7 +104,7 @@ export default function Login() {
                   value={pass}
                   onChange={e => { setPass(e.target.value); setError('') }}
                   autoComplete="current-password"
-                  className={`h-12 text-base pl-10 pr-10 ${error ? 'border-destructive' : ''}`}
+                  className="h-12 text-base pl-10 pr-10" aria-invalid={!!error} aria-describedby={error ? 'login-error' : undefined}
                   placeholder="••••••••"
                 />
                 <button type="button" onClick={() => setShowPass(v => !v)} tabIndex={-1}
@@ -116,11 +116,11 @@ export default function Login() {
             </div>
 
             {error && (
-              <p role="alert" className="border bg-card px-3 py-2 text-sm" style={{ borderColor: 'var(--p1)', boxShadow: 'inset 4px 0 0 var(--p1)', color: 'var(--p1-text)' }}>{error}</p>
+              <p id="login-error" role="alert" className="hlc-error text-sm">{error}</p>
             )}
 
             <Button type="submit" size="lg" className="w-full text-sm tracking-widest" disabled={!user || !pass || loading}>
-              {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Ingresando…</> : 'INGRESAR'}
+              {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Ingresando…</> : 'Ingresar'}
             </Button>
           </form>
         </div>

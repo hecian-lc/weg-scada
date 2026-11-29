@@ -51,7 +51,7 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { error: Err
     if (this.state.error) {
       const msg = (this.state.error as Error).message
       return (
-        <div className="flex flex-col items-center justify-center h-full gap-3 text-destructive py-16">
+        <div className="flex flex-col items-center justify-center h-full gap-3 py-16">
           <div className="text-lg font-bold">Error al cargar la vista</div>
           <pre className="text-xs bg-muted p-3 rounded-sm max-w-xl overflow-auto">{msg}</pre>
           <Button variant="outline" onClick={() => this.setState({ error: null })}>Reintentar</Button>
@@ -214,7 +214,7 @@ export default function App() {
               <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium mr-1" title={`Sesión: ${user} (${role})`}>
                 {isAdmin ? <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground" /> : <Eye className="h-3.5 w-3.5 text-muted-foreground" />}
                 <span className="text-foreground">{user}</span>
-                <span className="text-[10px] text-muted-foreground border border-border px-1.5 py-0.5 tracking-wider uppercase">{ROLE_LABEL[role] || 'Operador'}</span>
+                <span className="hlc-insignia">{ROLE_LABEL[role] || 'Operador'}</span>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setTutorial(true)} title="Ayuda: ver el tutorial" aria-label="Ayuda" data-tour="ayuda">
                 <HelpCircle className="h-4 w-4" />
@@ -231,7 +231,7 @@ export default function App() {
             </div>
           </div>
         </div>
-        <nav className="flex overflow-x-auto px-2 border-t border-border" aria-label="Navegación principal">
+        <nav className="flex overflow-x-auto overflow-y-hidden px-2 border-t border-border" aria-label="Navegación principal">
           {visibleNav.map((item) => (
             <NavLink
               key={item.to}
@@ -242,10 +242,8 @@ export default function App() {
               onFocus={() => precargar(item.pre)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-2 px-4 min-h-[44px] text-xs font-semibold tracking-widest uppercase whitespace-nowrap border-b-[3px] transition-colors',
-                  isActive
-                    ? 'border-foreground text-foreground bg-muted'
-                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                  'hlc-sel hlc-sel--pestana min-h-[44px] shrink-0',
+                  isActive && 'is-sel'
                 )
               }
             >

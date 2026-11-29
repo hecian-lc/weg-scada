@@ -131,7 +131,7 @@ export default function Alarmas() {
     ]))
 
   const cuenta = (p: Prio) => active.filter(a => prio(a.type) === p).length
-  const ctrl = 'border border-border bg-background px-2 min-h-[30px] text-xs text-foreground'
+  const ctrl = 'hlc-entrada w-auto max-md:min-h-[44px]'
   const th = 'text-left font-medium px-3 py-2 border-b'
 
   return (
@@ -190,7 +190,7 @@ export default function Alarmas() {
           <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">HASTA
             <input type="date" value={to} min={from} max={today} onChange={e => setTo(e.target.value)} className={ctrl} />
           </label>
-          <select value={device} onChange={e => setDevice(e.target.value)} className={ctrl} aria-label="Equipo">
+          <select value={device} onChange={e => setDevice(e.target.value)} className="hlc-desplegable w-auto max-md:min-h-[44px]" aria-label="Equipo">
             <option value="">Todos los equipos</option>
             {equipos.map(d => <option key={d.name} value={d.name}>{d.label}</option>)}
           </select>
@@ -202,7 +202,7 @@ export default function Alarmas() {
           </button>
         </header>
 
-        {error && <div className="px-3 pt-3 text-sm text-destructive">Error al cargar el historial: {error}</div>}
+        {error && <div role="alert" className="hlc-error px-3 pt-3 text-sm">Error al cargar el historial: {error}</div>}
         {truncated && <div className="px-3 pt-3 text-xs text-muted-foreground">Se muestran las 5000 más recientes; acotá el rango para ver el resto.</div>}
 
         {!error && !loading && history === historyNuevo && history.length === 0 ? (

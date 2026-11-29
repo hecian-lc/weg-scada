@@ -16,7 +16,7 @@ const OBJS = ['bi', 'bo', 'ctr', 'ai', 'ao'] as const
 const TIPOS = ['u16', 's16', 'u32', 's32', 'f32', 'bool']
 const ROLES = ['angulo', 'fp', 'kw', 'kvar']
 const ETIQUETA: Record<string, string> = { comOk: 'comOk (comunicación del equipo de campo)', med: 'med (medición libre)', senal: 'senal (señal sí/no)' }
-const SEL = 'h-8 w-full rounded-md border border-input bg-background px-1 text-sm'
+const SEL = 'hlc-desplegable'
 const IN = 'h-8 px-2 text-sm'
 
 export function MapaEditor({ kind, protocolo, mapa, onChange, live, onRestore }: {
@@ -112,12 +112,12 @@ export function MapaEditor({ kind, protocolo, mapa, onChange, live, onRestore }:
                   {libre(p) && inicial.has(idx(p)) && p.nombre !== inicial.get(idx(p)) && <div className="text-xs text-(--p3-text)">el histórico sigue con el nombre anterior</div>}</td>
                 <td className="p-1 w-16">{p.key === 'med' && <Input className={IN} maxLength={10} value={p.unidad ?? ''} onChange={(e) => optLibre(i, 'unidad', e.target.value)} />}</td>
                 <td className="p-1 w-16">{p.key === 'med' && <Input className={IN} type="number" min={0} max={3} step={1} value={p.decimales ?? ''} onChange={(e) => optLibre(i, 'decimales', e.target.value)} />}</td>
-                <td className="p-1 w-16 text-center">{libre(p) && <input type="checkbox" checked={!!p.principal} onChange={(e) => optLibre(i, 'principal', e.target.checked)} />}</td>
+                <td className="p-1 w-16 text-center">{libre(p) && <input type="checkbox" className="hlc-casilla" checked={!!p.principal} onChange={(e) => optLibre(i, 'principal', e.target.checked)} />}</td>
                 <td className="p-1 w-24">{p.key === 'med' && <select className={SEL} value={p.rol ?? ''} onChange={(e) => optLibre(i, 'rol', e.target.value)}>
                   <option value="">—</option>{ROLES.map(r => <option key={r} value={r}>{r}</option>)}</select>}</td>
                 <td className="p-1 min-w-28"><Input className={IN} value={p.texto ?? ''} onChange={(e) => { const { texto: _t, ...rest } = p; onChange(mapa.map((x, j) => j === i ? (e.target.value ? { ...rest, texto: e.target.value } : rest) : x)) }} /></td>
                 <td className="p-1 tabular-nums whitespace-nowrap">{vivo(p, i)}</td>
-                <td className="p-1"><Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => onChange(mapa.filter((_, j) => j !== i))}><Trash2 className="h-3 w-3" /></Button></td>
+                <td className="p-1"><Button size="sm" variant="ghost" className="text-(--hlc-destr) hover:text-(--hlc-destr)" onClick={() => onChange(mapa.filter((_, j) => j !== i))}><Trash2 className="h-3 w-3" /></Button></td>
               </tr>
             ))}
           </tbody>

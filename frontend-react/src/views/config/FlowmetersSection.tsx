@@ -107,7 +107,7 @@ export function FlowmetersSection() {
                 <TableCell className="text-right font-mono tabular-nums">{ok ? `${fmtFlow(st!.flow)} ${UNIDAD_CAUDAL}` : '—'}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">
                   <Button size="sm" variant="ghost" aria-label={`Editar ${f.name}`} onClick={() => { setOrig(f.name); setForm({ ...EMPTY, ...f, bombas: [...f.bombas] }) }}><Pencil className="h-3 w-3" /></Button>
-                  <Button size="sm" variant="ghost" aria-label={`Borrar ${f.name}`} className="text-destructive hover:text-destructive" disabled={guardando} onClick={() => pedirBorrar(f.name)}><Trash2 className="h-3 w-3" /></Button>
+                  <Button size="sm" variant="ghost" aria-label={`Borrar ${f.name}`} className="text-(--hlc-destr) hover:text-(--hlc-destr)" disabled={guardando} onClick={() => pedirBorrar(f.name)}><Trash2 className="h-3 w-3" /></Button>
                 </TableCell>
               </TableRow>
             )
@@ -159,8 +159,8 @@ export function FlowmetersSection() {
             </div>
           </div>}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setForm(null)}>CANCELAR</Button>
-            <Button onClick={() => correr(saveForm)} disabled={guardando}><Save className="h-4 w-4" />GUARDAR</Button>
+            <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
+            <Button onClick={() => correr(saveForm)} disabled={guardando}><Save className="h-4 w-4" />Guardar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -96,7 +96,7 @@ export default function UsuariosTab() {
 
   const pedirBorrar = (u: UserInfo) => setPedido({
     titulo: `¿Borrar el usuario ${u.user}?`, mensaje: 'Se cierran sus sesiones abiertas. No se puede deshacer.',
-    textoConfirmar: 'BORRAR', peligro: true, accion: () => remove(u),
+    textoConfirmar: 'Borrar', peligro: true, accion: () => remove(u),
   })
 
   async function remove(u: UserInfo) {
@@ -136,7 +136,7 @@ export default function UsuariosTab() {
                 <TableCell className="break-all">{u.email || <span className="text-xs text-muted-foreground">—</span>}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1.5">
-                    <Badge variant={u.role === 'operador' ? 'secondary' : 'default'} className="uppercase">{ROLE_LABEL[u.role]}</Badge>
+                    <Badge variant={u.role === 'operador' ? 'secondary' : 'default'} >{ROLE_LABEL[u.role]}</Badge>
                     {u.role === 'superadmin' && <span title="No se puede eliminar; solo lo modifica el superadmin"><Lock className="h-3.5 w-3.5 text-muted-foreground" /></span>}
                   </div>
                 </TableCell>
@@ -153,7 +153,7 @@ export default function UsuariosTab() {
                   )}
                   {canDelete(u) && (
                     <Button variant="ghost" size="icon" title="Borrar" aria-label={`Borrar ${u.user}`} onClick={() => pedirBorrar(u)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 className="h-4 w-4 text-(--hlc-destr)" />
                     </Button>
                   )}
                 </TableCell>
@@ -208,7 +208,7 @@ export default function UsuariosTab() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setForm(null)}>CANCELAR</Button>
+            <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
             <Button disabled={saving} onClick={save}>{form?.original === null ? 'AGREGAR' : 'GUARDAR'}</Button>
           </DialogFooter>
         </DialogContent>

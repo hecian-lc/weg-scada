@@ -49,14 +49,14 @@ export function GatewaySlots({ valor, set, guardado, bloqueado, pedir }: {
     const aplicar = async () => set(g => generarSlots(g, n, despues))
     if (!slots.length) { void aplicar(); return }
     pedir({
-      titulo: '¿Reemplazar los slots?', textoConfirmar: 'REEMPLAZAR', accion: aplicar,
+      titulo: '¿Reemplazar los slots?', textoConfirmar: 'Reemplazar', accion: aplicar,
       mensaje: `Se reemplazan los ${slots.length} slots actuales por ${n} generados. Queda pendiente hasta guardar el gateway.`,
     })
   }
 
   function pedirCrear() {
     pedir({
-      titulo: `¿Crear ${plural(pendientes, 'bomba')}?`, textoConfirmar: 'CREAR',
+      titulo: `¿Crear ${plural(pendientes, 'bomba')}?`, textoConfirmar: 'Crear',
       mensaje: `Se agrega un drive SSW900 por cada slot de ${guardado.name} que todavía no tiene bomba.`,
       accion: async () => {
         const ok = await store.guardar(c => {
@@ -94,7 +94,7 @@ export function GatewaySlots({ valor, set, guardado, bloqueado, pedir }: {
             <Label htmlFor={id('despues')}>Estado después de los datos</Label>
           </div>
           <div className="ml-auto flex gap-2">
-            <Button size="sm" variant="outline" onClick={generar}><ScanSearch className="h-4 w-4" />GENERAR {n} SLOTS</Button>
+            <Button size="sm" variant="outline" onClick={generar}><ScanSearch className="h-4 w-4" />Generar {n} slots</Button>
             <Button size="sm" variant="outline" disabled={fullB || bloqueado || pendientes === 0}
               title={fullB ? limitMsg : bloqueado ? 'Guardá el gateway antes de crear las bombas' : undefined} onClick={pedirCrear}>
               <Plus className="h-4 w-4" />CREAR {plural(pendientes, 'BOMBA')}
@@ -111,7 +111,7 @@ export function GatewaySlots({ valor, set, guardado, bloqueado, pedir }: {
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h3 className={subtitulo}>Slots: id → offsets del PLC</h3>
-          <Button size="sm" variant="outline" onClick={() => setSlots(s => [...s, slotNuevo(s)])}><Plus className="h-4 w-4" />AGREGAR SLOT</Button>
+          <Button size="sm" variant="outline" onClick={() => setSlots(s => [...s, slotNuevo(s)])}><Plus className="h-4 w-4" />Agregar slot</Button>
         </div>
         {slots.length === 0
           ? <p className="text-xs text-muted-foreground">Todavía no hay slots. Escaneá el gateway, generá el mapa o agregalos a mano.</p>
@@ -128,7 +128,7 @@ export function GatewaySlots({ valor, set, guardado, bloqueado, pedir }: {
                     <TableCell><Input type="number" aria-label="Status offset" value={s.statusOffset} onChange={e => setSlot(i, { statusOffset: +e.target.value })} className="h-7 w-20 font-mono" /></TableCell>
                     <TableCell><Input aria-label="Etiqueta" value={s.label ?? ''} onChange={e => setSlot(i, { label: e.target.value })} className="h-7 w-32" placeholder="opcional" /></TableCell>
                     <TableCell className="text-right">
-                      <Button size="sm" variant="ghost" aria-label={`Quitar slot ${s.id}`} className="text-destructive hover:text-destructive"
+                      <Button size="sm" variant="ghost" aria-label={`Quitar slot ${s.id}`} className="text-(--hlc-destr) hover:text-(--hlc-destr)"
                         onClick={() => setSlots(x => x.filter((_, j) => j !== i))}><Trash2 className="h-3 w-3" /></Button>
                     </TableCell>
                   </TableRow>

@@ -58,7 +58,7 @@ function FechaVersion({ desde, ocupadas, onChange }: { desde: string; ocupadas: 
         value={txt ?? desde}
         onChange={e => { const s = e.target.value; setTxt(s); if (!error(s) && s !== desde) onChange(s) }}
         onBlur={() => { if (!err) setTxt(null) }} />
-      {err && <p className="text-xs text-destructive">{err}</p>}
+      {err && <p role="alert" className="hlc-error text-xs">{err}</p>}
     </Campo>
   )
 }
@@ -112,7 +112,7 @@ export function TarifaEditor({ archivo, id, mutar, confirmar, onCerrar }: {
               onChange={e => { const nombre = e.target.value; mutar(a => ({ ...a, tarifas: a.tarifas.map(x => x.id === id ? { ...x, nombre } : x) })) }} />
           </Campo>
         </div>
-        <Button variant="outline" onClick={onCerrar}>CERRAR</Button>
+        <Button variant="outline" onClick={onCerrar}>Cerrar</Button>
       </div>
 
       <div className="flex items-end gap-3 flex-wrap">
@@ -124,10 +124,10 @@ export function TarifaEditor({ archivo, id, mutar, confirmar, onCerrar }: {
         </Campo>
         <FechaVersion key={`${id}:${idx}`} desde={v.desde} ocupadas={t.versiones.map(x => x.desde)}
           onChange={d => { ev(x => ({ ...x, desde: d })); setSel(d) }} />
-        <Button variant="outline" onClick={nueva}><Plus className="h-4 w-4" />NUEVA VERSIÓN</Button>
+        <Button variant="outline" onClick={nueva}><Plus className="h-4 w-4" />Nueva versión</Button>
         <Button variant="destructive" disabled={t.versiones.length <= 1}
           onClick={() => confirmar('Borrar versión', `Se borra la versión vigente desde ${v.desde}.`, 'Borrar', () => { mutar(a => borrarVersion(a, id, v.desde)); setSel(null) })}>
-          BORRAR VERSIÓN
+          Borrar versión
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">Cada día se costea con la versión que regía ese día. Nueva versión copia la última con fecha de hoy.</p>
@@ -139,7 +139,7 @@ export function TarifaEditor({ archivo, id, mutar, confirmar, onCerrar }: {
             onClick={() => v.franjas.length
               ? confirmar('Precargar ANDE', 'Se reemplazan las franjas por Punta (lunes a sábado, 18 a 22 h). El precio fuera de punta se conserva.', 'Precargar', () => ev(precargarAnde))
               : ev(precargarAnde)}>
-            PRECARGAR ANDE
+            Precargar ANDE
           </Button>
         </div>
         {v.franjas.length === 0 && <p className="text-xs text-muted-foreground">Sin franjas: tarifa monómica, todo se cobra al precio del resto.</p>}
@@ -148,7 +148,7 @@ export function TarifaEditor({ archivo, id, mutar, confirmar, onCerrar }: {
             <div className="flex items-end gap-3 flex-wrap">
               <div className="flex-1 min-w-40"><Campo etiqueta="Nombre"><Input value={f.nombre} maxLength={30} onChange={e => { const nombre = e.target.value; setF(i, x => ({ ...x, nombre })) }} /></Campo></div>
               <div className="w-40"><Campo etiqueta={`Precio (${m}/kWh)`}><Num value={f.precioKwh} onChange={n => setF(i, x => ({ ...x, precioKwh: n }))} /></Campo></div>
-              <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive" aria-label={`Quitar franja ${f.nombre}`}
+              <Button size="icon" variant="ghost" className="text-(--hlc-destr) hover:text-(--hlc-destr)" aria-label={`Quitar franja ${f.nombre}`}
                 onClick={() => ev(x => ({ ...x, franjas: x.franjas.filter((_, j) => j !== i) }))}><Trash2 className="h-4 w-4" /></Button>
             </div>
             {f.tramos.map((tr, k) => (
@@ -167,7 +167,7 @@ export function TarifaEditor({ archivo, id, mutar, confirmar, onCerrar }: {
                 <span className="text-xs text-muted-foreground">a</span>
                 <Hora etiqueta="Hasta (h)" value={tr.hasta} onChange={h => setT(i, k, x => ({ ...x, hasta: h }))} />
                 <span className="text-xs text-muted-foreground">h</span>
-                <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive" aria-label="Quitar tramo"
+                <Button size="icon" variant="ghost" className="text-(--hlc-destr) hover:text-(--hlc-destr)" aria-label="Quitar tramo"
                   onClick={() => setF(i, x => ({ ...x, tramos: x.tramos.filter((_, j) => j !== k) }))}><Trash2 className="h-4 w-4" /></Button>
               </div>
             ))}

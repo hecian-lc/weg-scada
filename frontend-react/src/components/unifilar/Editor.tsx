@@ -365,7 +365,7 @@ function EditorInterno({ vivos, dibujoInicial, onSalir }: { vivos: Vivos; dibujo
         <button type="button" className={bt} onClick={() => mover(1)} title="Bajar"><ArrowDown className="h-3.5 w-3.5" /></button>
         <button type="button" className={bt} onClick={borrarDibujo} disabled={dibujo.tipo === 'general'} title={dibujo.tipo === 'general' ? 'La red general no se borra' : 'Borrar dibujo'}><Trash2 className="h-3.5 w-3.5" />Dibujo</button>
         <label className="ml-2 flex items-center gap-1 text-xs">Colores
-          <select className="rounded border bg-background px-1 py-1" value={colores}
+          <select className="hlc-desplegable w-auto" value={colores}
             onChange={e => mutar(u => ({ ...u, colores: e.target.value as 'portal' | 'ansi' }), 'colores')}>
             <option value="portal">Portal (cerrado = verde)</option>
             <option value="ansi">ANSI (cerrado = rojo)</option>
@@ -401,7 +401,7 @@ function EditorInterno({ vivos, dibujoInicial, onSalir }: { vivos: Vivos; dibujo
         </div>
       )}
       {errores.length > 0 && (
-        <div role="alert" className="max-h-32 overflow-y-auto rounded border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div role="alert" className="hlc-aviso hlc-aviso--error block max-h-32 overflow-y-auto">
           <div className="font-semibold">No se guardó: {errores[0]}</div>
           {errores.slice(1).length > 0 && <ul className="list-disc pl-5">{errores.slice(1).map((m, i) => <li key={i}>{m}</li>)}</ul>}
         </div>

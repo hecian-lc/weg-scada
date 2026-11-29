@@ -282,7 +282,7 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
             <label className="inline-flex items-center gap-1" title="Período de este gráfico">
               <Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
               <select value={ovKey} onChange={(e) => pickRange(e.target.value)} aria-label="Período de este gráfico"
-                className={`text-[11px] font-semibold border px-1.5 min-h-[26px] ${ovKey === 'global' ? 'border-border bg-background text-muted-foreground' : 'border-foreground bg-accent text-foreground'}`}>
+                className={`hlc-desplegable w-auto min-h-[26px] text-xs ${ovKey === 'global' ? 'text-muted-foreground' : 'border-2 border-(--hlc-texto)'}`}>
                 {RANGE_PRESETS.filter(p => p.ms === 0 || p.ms !== periodoPagina).map(p => (
                   <option key={p.key} value={p.key}>{p.key !== 'global' ? `Últ. ${p.label}` : etiquetaGlobal}</option>
                 ))}
@@ -342,7 +342,7 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
           </label>
           <button onClick={applyCustom}
             className="text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground px-3 min-h-[28px] hover:opacity-90">
-            APLICAR
+            Aplicar
           </button>
         </div>
       )}
