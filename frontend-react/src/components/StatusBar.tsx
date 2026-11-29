@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { useDrivesStore, computeStats } from '../store/drives'
 import { useNow } from '../lib/useNow'
-import { cn } from '../lib/utils'
 import { Estado, type Prioridad } from './SimboloEstado'
+import { ContadorAlarma } from './ContadorAlarma'
 
 // Resumen de planta siempre visible en el encabezado: alarmas por prioridad,
 // comunicación y backup. Componente propio para que los mensajes MQTT no
@@ -19,7 +19,7 @@ export default function StatusBar({ backupErr }: { backupErr: boolean }) {
   const total = s.total + meters.size
   const online = s.online + meters.size - metersOff
   // Mismos símbolos que la lista de alarmas: alta = equipos en falla, baja = alarmas por umbral,
-  // dato no válido = equipos sin comunicación. En cero quedan grises, sin símbolo de color.
+  // dato no válido = equipos sin comunicación. La cantidad va en burbuja (ContadorAlarma); en cero, todo gris.
   const p: { k: string; prio: Prioridad; n: number; title: string }[] = [
     { k: 'alta', prio: 'alta', n: s.faults, title: 'Equipos en falla (alta)' },
     { k: 'com', prio: 'invalido', n: s.offline + metersOff, title: 'Equipos sin comunicación' },
@@ -34,10 +34,8 @@ export default function StatusBar({ backupErr }: { backupErr: boolean }) {
           const activo = listo && x.n > 0
           return (
             <Link key={x.k} to="/alarmas" title={`${x.title}: ${listo ? x.n : '—'}`} aria-label={`${x.title}: ${listo ? x.n : '—'}`}
-              className={cn('flex items-center gap-1.5 px-2 py-1 border border-border font-mono text-xs font-bold', activo ? 'text-foreground' : 'text-muted-foreground')}>
-              {activo
-                ? <Estado prioridad={x.prio} blink={x.prio === 'alta'}>{x.n}</Estado>
-                : <span className="opacity-60"><Estado prioridad={x.prio} variante="reconocida">{listo ? x.n : '—'}</Estado></span>}
+              className="flex items-center border border-border py-1.5 pl-2 pr-3.5">
+              <ContadorAlarma prioridad={x.prio} n={listo ? x.n : '—'} activo={activo} blink={x.prio === 'alta'} />
             </Link>
           )
         })}
