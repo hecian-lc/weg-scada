@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{m as t,t as n}from"./vendor-react-iEytZi_I.js";import{t as r}from"./utils-haDqsop7.js";var i=e(t(),1),a=n(),o=i.forwardRef(({className:e,...t},n)=>(0,a.jsx)(`div`,{ref:n,className:r(`hlc-panel`,e),...t}));o.displayName=`Card`;export{o as t};

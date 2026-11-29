@@ -1,0 +1,1 @@
+var e=e=>e===`FALLA`||e===`DISPARO`?`alta`:e===`SIN_COMUNICACION`?`invalido`:e===`ERRORES_COMM`||e===`BLOQUEO`?`media`:`baja`,t={alta:0,media:1,invalido:1,baja:2};export{e as n,t};

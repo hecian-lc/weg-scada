@@ -1,0 +1,1 @@
+function e(e,t=900){let n=[];for(let[t,r]of Object.entries(e))for(let e of r)n.push({key:t,p:e});n.sort((e,t)=>e.p.ts-t.p.ts);let r=[],i=null;for(let{key:e,p:a}of n)(!i||a.ts-i.ts>t)&&(i={ts:a.ts,points:{}},r.push(i)),i.points[e]=a;return r}export{e as t};
