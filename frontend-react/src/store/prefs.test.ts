@@ -11,9 +11,10 @@ import type { Grafico } from '@/lib/misGraficos'
 const g = (id: string): Grafico => ({ id, titulo: '', trazas: [] })
 const local = (v: unknown) => () => (typeof v === 'string' ? v : JSON.stringify(v))
 
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.stubEnv('VITE_DATA_MODE', 'live')  // sin esto corre el modo de prueba (sin servidor)
   usePrefs.setState({ estado: 'cargando', dashboard: null, misGraficos: null, defecto: null })
 })
 
@@ -101,5 +102,16 @@ describe('guardar / borrar', () => {
     usePrefs.setState({ dashboard: l })
     await usePrefs.getState().borrar('dashboard')
     expect(usePrefs.getState().dashboard).toBeNull()
+  })
+})
+
+describe('modo de prueba (sin servidor)', () => {
+  it('carga lista sin pedir nada y guarda en memoria', async () => {
+    vi.stubEnv('VITE_DATA_MODE', 'mock')
+    await usePrefs.getState().cargar('demo')
+    expect(usePrefs.getState().estado).toBe('listo')
+    await usePrefs.getState().guardar('misGraficos', [g('a')])
+    expect(usePrefs.getState().misGraficos).toEqual([g('a')])
+    expect(apiJson).not.toHaveBeenCalled()
   })
 })

@@ -4,6 +4,8 @@ const TOKEN_KEY = 'weg_auth_token'
 const USER_KEY = 'weg_auth_user'
 const ROLE_KEY = 'weg_auth_role'
 const API_BASE = (import.meta.env.VITE_API_BASE as string) || '/api'
+// Modo de prueba (desarrollo y demo público): no hay servidor; cualquier usuario entra como superadmin
+const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 
 export type Role = 'superadmin' | 'admin' | 'operador' | ''
 
@@ -50,6 +52,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   login: async (user, pass) => {
+    if (MODE === 'mock') {
+      const name = user.trim() || 'demo'
+      lsSet(TOKEN_KEY, 'mock'); lsSet(USER_KEY, name); lsSet(ROLE_KEY, 'superadmin')
+      set({ authed: true, user: name, role: 'superadmin', token: 'mock' })
+      return { ok: true }
+    }
     try {
       const r = await fetch(`${API_BASE}/login`, {
         method: 'POST',
@@ -78,7 +86,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     const token = get().token
     try {
-      if (token) {
+      if (token && MODE !== 'mock') {
         await fetch(`${API_BASE}/logout`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` }

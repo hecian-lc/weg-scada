@@ -32,8 +32,9 @@ export default function BombasTab() {
   const [editDev, setEditDev] = useState<DeviceConfig | null>(null)
   const [pedido, setPedido] = useState<Pedido | null>(null)
   const [showAdd, setShowAdd] = useState(false)
+  const sitios = Array.from(new Set([...cfg.devices.map(d => d.site), ...cfg.gateways.map(g => g.site)].filter((x): x is string => !!x)))
   const [newDev, setNewDev] = useState<DeviceConfig>({
-    name: '', type: 'CFW900', site: 'Agriplus', ip: '', port: 502, unitId: 1, enabled: true
+    name: '', type: 'CFW900', site: sitios[0] ?? '', ip: '', port: 502, unitId: 1, enabled: true
   })
   const [useGateway, setUseGateway] = useState(false)
   useAvisoPendiente(editOrig !== null && !!editDev && esSucio(cfg.devices.find(d => d.name === editOrig), editDev))
@@ -51,7 +52,7 @@ export default function BombasTab() {
     if (await store.guardar(c => ({ ...c, devices: [...c.devices, nuevo] }))) {
       toast.success('Dispositivo agregado')
       setShowAdd(false)
-      setNewDev({ name: '', type: 'CFW900', site: 'Agriplus', ip: '', port: 502, unitId: 1, enabled: true })
+      setNewDev({ name: '', type: 'CFW900', site: sitios[0] ?? '', ip: '', port: 502, unitId: 1, enabled: true })
     }
   }
 
@@ -155,10 +156,7 @@ export default function BombasTab() {
                   <Select value={newDev.site} onValueChange={(v) => setNewDev({ ...newDev, site: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {Array.from(new Set([
-                        ...cfg.gateways.map(g => g.site).filter(Boolean),
-                        'Agriplus', 'Agrocaraya'
-                      ])).map(s => (
+                      {sitios.map(s => (
                         <SelectItem key={s} value={s!}>{s}</SelectItem>
                       ))}
                     </SelectContent>

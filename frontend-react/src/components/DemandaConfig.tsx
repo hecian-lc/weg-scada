@@ -16,7 +16,7 @@ interface Vista { config: Config; medidores: { name: string; nombre: string }[];
 
 const DEMO: Vista = {
   config: { medidores: ['PM8000', 'PM8000 #2'], seccionador: { dibujo: 'general', nodo: 's1' } },
-  medidores: [{ name: 'PM8000', nombre: 'BRO7 línea exclusiva' }, { name: 'PM8000 #2', nombre: 'Agrocaraya' }, { name: 'PM8000 #3', nombre: 'Agriplus' }],
+  medidores: [{ name: 'PM8000', nombre: 'Línea exclusiva' }, { name: 'PM8000 #2', nombre: 'Sitio Sur' }, { name: 'PM8000 #3', nombre: 'Sitio Norte' }],
   seccionadores: [{ dibujo: 'general', nodo: 's1', nombre: 'Enlace Pública', cerrado: false }],
   cambios: [
     { id: 'm1', fecha: '2026-10-03T08:00:00.000Z', cerrado: true, usuario: 'admin', origen: 'manual' },
