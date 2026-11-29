@@ -786,7 +786,20 @@ function plantillaDe(body) {
   return p;
 }
 
-async function generarInforme(body = {}) {
+// Informes en fila, de a MAX_INFORMES a la vez: cada uno son decenas de consultas pesadas y varios
+// juntos llenaban la cola de Influx y frenaban las pantallas en vivo (prueba de carga, 2026-11-27).
+const MAX_INFORMES = 2;
+let informesActivos = 0;
+const filaInformes = [];
+async function enFila(fn) {
+  if (informesActivos >= MAX_INFORMES) await new Promise((r) => filaInformes.push(r));
+  informesActivos++;
+  try { return await fn(); } finally { informesActivos--; const sig = filaInformes.shift(); if (sig) sig(); }
+}
+
+function generarInforme(body = {}) { return enFila(() => armarInforme(body)); }
+
+async function armarInforme(body) {
   const plantilla = plantillaDe(body);
   const desde = Date.parse(body.from), hasta = Math.min(Date.parse(body.to), Date.now());
   if (!Number.isFinite(desde) || !Number.isFinite(hasta) || hasta <= desde) throw new Error('Período inválido');
@@ -1065,7 +1078,7 @@ function iniciarSuscripciones() {
 }
 
 module.exports = {
-  BLOQUES, PLANTILLAS, PERIODOS, FRECUENCIAS, generarInforme, aXLSX, aPDF,
+  BLOQUES, PLANTILLAS, PERIODOS, FRECUENCIAS, generarInforme, _enFila: enFila, aXLSX, aPDF,
   listarSuscripciones, guardarSuscripcion, borrarSuscripcion, enviarSuscripcion, marcarEnvio, iniciarSuscripciones,
   slotDe, vencida, proximoEnvio, validarSuscripcion,
   listarPlantillas, guardarPlantilla, borrarPlantilla, validarPlantilla,

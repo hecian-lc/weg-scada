@@ -55,9 +55,18 @@ async function filas(campo, desde, hasta, every, fn) {
   return reports.queryInflux(q);
 }
 
-let cache = null;
-async function tarjetas(ahora = Date.now()) {
-  if (cache && ahora - cache.t < CACHE_MS) return cache.data;
+// Caché de 1 min. Vencido: se devuelve el anterior y se recalcula en segundo plano (un solo cálculo a
+// la vez); solo el primer pedido espera. Antes, al vencer, cada pedido que llegaba recalculaba por su
+// cuenta (con 160 usuarios, esperas de hasta 38 s en la prueba de carga).
+let cache = null, enCurso = null;
+function tarjetas(ahora = Date.now()) {
+  if (cache && ahora - cache.t < CACHE_MS) return Promise.resolve(cache.data);
+  if (!enCurso) enCurso = calcular(ahora).finally(() => { enCurso = null; });
+  if (cache) { enCurso.catch(() => {}); return Promise.resolve(cache.data); }
+  return enCurso;
+}
+
+async function calcular(ahora) {
   const cfg = configService.get() || {};
   const devs = (cfg.devices || []).filter((d) => d && d.enabled !== false && !d.fueraServicio);
   const desde = Math.floor((ahora - VENTANA_MS) / (EVERY * 1000)) * EVERY * 1000;
