@@ -128,10 +128,11 @@
     --brand-foreground: 33 88% 6%;
 
     /* Estados: apuntan a los colores unificados de la marca (src/marca/hecian-estados.css), que ya cambian solos
-       con el tema. Sin verde para «en marcha»: lo normal va en el color del texto, sin color de estado.
+       con el tema. «En marcha» / cerrado en verde, como los pilotos de tablero (IEC 60073; decidido 2026-11-29):
+       verde profundo en claro y verde claro en oscuro, con la letra encima a más de 4,5:1.
        Naranja y amarillo no van como color de texto: --p2-text y --p3-text quedan en el color del texto. */
-    --st-run: hsl(var(--foreground));      /* marcha / cerrado: relleno neutro */
-    --st-run-fg: hsl(var(--background));
+    --st-run: #1E7B34;                     /* marcha / cerrado (IEC 60073) */
+    --st-run-fg: #FFFFFF;
     --st-com: var(--hlc-estado-invalido);  /* sin comunicación / dato viejo (violeta, «?») */
     --st-com-fg: var(--hlc-estado-invalido-num);
     --p1: var(--hlc-estado-alta);          /* falla / prioridad alta */
@@ -195,6 +196,8 @@
     --brand: 27 87% 56%;
     --brand-foreground: 33 88% 6%;
 
+    --st-run: #3FB950;                     /* marcha / cerrado (IEC 60073), legible sobre el grafito */
+    --st-run-fg: #121417;
     --lim: #E8C547;
     --bar-track: #16191C;
     --bar-band: #323A42;

@@ -67,7 +67,7 @@ export function puntosLibres(cfg: CampoConfig) {
 export const fmtMed = (st: CampoState | undefined, p: Punto) =>
   fmt(st?.extras?.[p.nombre!], p.decimales ?? 0, p.unidad ?? '')
 
-// Luz de señal: llena activa, vacía inactiva / sin dato (sin verde: el color queda para estados)
+// Luz de señal: llena activa, vacía inactiva / sin dato (en el color del texto: el verde es solo de marcha / cerrado)
 export function Luz({ on, label }: { on: boolean | null | undefined; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs">
