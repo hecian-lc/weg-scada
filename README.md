@@ -13,6 +13,7 @@
 ![licencia](https://img.shields.io/badge/licencia-propietaria-6B7177?style=flat-square&labelColor=121417)
 
 Sistema de monitoreo industrial para variadores WEG CFW900 y SSW900 via Modbus TCP.  
+Demo con datos de prueba: https://hecian-lc.github.io/weg-scada/demo/ (cualquier usuario y contraseña).  
 Desarrollado para Agriplus / Agrocaraya.
 
 ---

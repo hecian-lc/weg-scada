@@ -32,6 +32,22 @@ export const DEFAULT_BRANDING: Branding = {
   paleta: {},
 }
 
+// Demo público: sin la marca ni el distribuidor de ningún cliente; logo y favicon con el isotipo HECIAN LC
+const DEMO = import.meta.env.VITE_DEMO === '1'
+const BASE = marcaBase()
+function marcaBase(): Branding {
+  if (!DEMO) return DEFAULT_BRANDING
+  const icono = `${import.meta.env.BASE_URL}favicon.svg`
+  return {
+    ...DEFAULT_BRANDING,
+    name: 'Planta demo',
+    subtitle: 'Demostración con datos de prueba: bombas (CFW900 / SSW900) y medición eléctrica.',
+    footer: '',
+    logoUrl: icono,
+    faviconUrl: icono,
+  }
+}
+
 type Result = { ok: boolean; error?: string }
 
 interface BrandingState extends Branding {
@@ -49,14 +65,14 @@ function fromServer(b: Partial<Branding>): Branding {
 
 // La última marca vista queda en el navegador para arrancar con ella: evita
 // que el login muestre un instante el nombre y el logo por defecto.
-const CACHE_KEY = 'weg-branding'
+const CACHE_KEY = DEMO ? 'weg-branding-demo' : 'weg-branding'  // github.io comparte el origen entre proyectos
 
 function cached(): Branding {
   try {
     const raw = localStorage.getItem(CACHE_KEY)
-    if (raw) return { ...DEFAULT_BRANDING, ...JSON.parse(raw) }
+    if (raw) return { ...BASE, ...JSON.parse(raw) }
   } catch { /* sin storage o JSON roto: por defecto */ }
-  return DEFAULT_BRANDING
+  return BASE
 }
 
 // Íconos de index.html: isotipo HECIAN LC (marca v0.2.1), con el apple-touch de fondo carbón. Solo un favicon
@@ -121,7 +137,7 @@ export const useBrandingStore = create<BrandingState>((set, get) => ({
   },
 
   reset: async () => {
-    if (MODE === 'mock') { set(DEFAULT_BRANDING); apply(DEFAULT_BRANDING); return { ok: true } }
+    if (MODE === 'mock') { set(BASE); apply(BASE); return { ok: true } }
     try {
       const r = await authFetch(`${API_BASE}/branding`, { method: 'DELETE' })
       const d = await r.json().catch(() => null)

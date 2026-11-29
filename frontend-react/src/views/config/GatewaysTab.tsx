@@ -65,7 +65,7 @@ export default function GatewaysTab() {
                 <div><Label>IP</Label><Input value={nuevo.ip} onChange={(e) => setNuevo({ ...nuevo, ip: e.target.value })} placeholder="192.168.10.x" className="font-mono" /></div>
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>Puerto</Label><Input type="number" value={nuevo.port} onChange={(e) => setNuevo({ ...nuevo, port: +e.target.value })} className="font-mono" /></div>
-                  <div><Label>Sitio</Label><Input value={nuevo.site} onChange={(e) => setNuevo({ ...nuevo, site: e.target.value })} placeholder="Agriplus..." /></div>
+                  <div><Label>Sitio</Label><Input value={nuevo.site} onChange={(e) => setNuevo({ ...nuevo, site: e.target.value })} placeholder="Sitio Norte…" /></div>
                 </div>
               </div>
               <DialogFooter>

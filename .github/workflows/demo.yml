@@ -1,0 +1,56 @@
+name: Demo
+
+# Demo público del portal con datos de prueba en https://hecian-lc.github.io/weg-scada/demo/
+# Compila el frontend en modo «demo» (frontend-react/.env.demo: sin servidor, marca genérica) y lo copia a la
+# carpeta demo/ de la rama gh-pages. El resto de gh-pages (inicio, privacidad, verificación de Google) no se toca.
+
+on:
+  push:
+    branches: [master]
+    paths: ['frontend-react/**', '.github/workflows/demo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    name: Publicar demo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend-react/package-lock.json
+
+      - name: Compilar el demo
+        working-directory: frontend-react
+        env:
+          APP_VERSION: demo   # se ve en el pie y en «Acerca de»
+        run: |
+          npm ci --ignore-scripts
+          npm run build:demo
+
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Copiar a gh-pages/demo y publicar
+        working-directory: pages
+        run: |
+          rm -rf demo
+          cp -r ../frontend-react/dist-demo demo
+          git add -A demo
+          if git diff --cached --quiet; then echo "El demo no cambió"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Demo: ${GITHUB_SHA::7}"
+          git push

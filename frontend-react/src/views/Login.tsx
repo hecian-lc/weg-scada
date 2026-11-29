@@ -75,6 +75,9 @@ export default function Login() {
           <div className="flex flex-col items-start gap-1.5 mb-6 border-b pb-4">
             <h2 className="text-sm font-bold tracking-widest">INICIAR SESIÓN</h2>
             <p className="text-sm text-muted-foreground">Ingresá tus credenciales para continuar</p>
+            {import.meta.env.VITE_DEMO === '1' && (
+              <p className="hlc-aviso hlc-aviso--destacado mt-2 w-full">Demo con datos de prueba: entrá con cualquier usuario y contraseña.</p>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">

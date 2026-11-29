@@ -21,6 +21,14 @@ login, configuración, setpoints, reportes históricos y forma de onda.
 - `mock` — simulador local sin hardware (`src/mock/drives.ts`), para desarrollo.
 - `live` — MQTT real + API.
 
+### Demo público
+
+`npm run build:demo` compila en modo `demo` (`.env.demo`: datos de prueba, sin servidor, rutas con `#`, sin service
+worker y marca genérica) bajo `/weg-scada/demo/`, y `scripts/preparar-demo.mjs` saca el logo del cliente y deja el
+manifest con rutas relativas. El workflow `.github/workflows/demo.yml` lo publica en la carpeta `demo/` de la rama
+`gh-pages` en cada push a `master`: https://hecian-lc.github.io/weg-scada/demo/ (cualquier usuario y contraseña).
+Los datos de prueba no llevan nombres de clientes (lo vigila `src/demo.test.ts`).
+
 ## Estructura
 
 ```

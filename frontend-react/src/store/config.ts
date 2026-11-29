@@ -9,24 +9,24 @@ const API_BASE = (import.meta.env.VITE_API_BASE as string) || '/api'
 
 const MOCK_CONFIG: AppConfig = {
   devices: [
-    { name: 'SAER 1', type: 'CFW900', site: 'Agriplus', ip: '172.18.0.3', port: 50200, unitId: 1, enabled: true, caudal: { modo: 'manual', nominal: 320 } },
-    { name: 'SAER 2', type: 'CFW900', site: 'Agriplus', ip: '172.18.0.3', port: 50201, unitId: 1, enabled: true, caudal: { modo: 'real', nominal: 0 } },
-    { name: 'SAER 3', type: 'CFW900', site: 'Agriplus', ip: '172.18.0.3', port: 50202, unitId: 1, enabled: true, caudal: { modo: 'manual', nominal: 300 } },
-    { name: 'SAER 4', type: 'CFW900', site: 'Agriplus', ip: '172.18.0.3', port: 50203, unitId: 1, enabled: true, caudal: { modo: 'real', nominal: 0 } },
-    { name: 'SAER 8', type: 'SSW900', site: 'Agriplus', ip: '172.18.0.3', port: 50240, unitId: 1, enabled: true, gateway: 'PLC M241 Agriplus', slot: 0, caudal: { modo: 'real', nominal: 0 } },
-    { name: 'SAER 5', type: 'SSW900', site: 'Agriplus', ip: '172.18.0.3', port: 50240, unitId: 1, enabled: true, gateway: 'PLC M241 Agriplus', slot: 1 },
-    { name: 'SSW900 Agrocaraya', type: 'SSW900', site: 'Agrocaraya', ip: '172.18.0.3', port: 50270, unitId: 4, enabled: true, gateway: 'Gateway Agrocaraya', statusOffset: 679 }
+    { name: 'SAER 1', type: 'CFW900', site: 'Sitio Norte', ip: '172.18.0.3', port: 50200, unitId: 1, enabled: true, caudal: { modo: 'manual', nominal: 320 } },
+    { name: 'SAER 2', type: 'CFW900', site: 'Sitio Norte', ip: '172.18.0.3', port: 50201, unitId: 1, enabled: true, caudal: { modo: 'real', nominal: 0 } },
+    { name: 'SAER 3', type: 'CFW900', site: 'Sitio Norte', ip: '172.18.0.3', port: 50202, unitId: 1, enabled: true, caudal: { modo: 'manual', nominal: 300 } },
+    { name: 'SAER 4', type: 'CFW900', site: 'Sitio Norte', ip: '172.18.0.3', port: 50203, unitId: 1, enabled: true, caudal: { modo: 'real', nominal: 0 } },
+    { name: 'SAER 8', type: 'SSW900', site: 'Sitio Norte', ip: '172.18.0.3', port: 50240, unitId: 1, enabled: true, gateway: 'PLC M241 Sitio Norte', slot: 0, caudal: { modo: 'real', nominal: 0 } },
+    { name: 'SAER 5', type: 'SSW900', site: 'Sitio Norte', ip: '172.18.0.3', port: 50240, unitId: 1, enabled: true, gateway: 'PLC M241 Sitio Norte', slot: 1 },
+    { name: 'SSW900 Sitio Sur', type: 'SSW900', site: 'Sitio Sur', ip: '172.18.0.3', port: 50270, unitId: 4, enabled: true, gateway: 'Gateway Sitio Sur', statusOffset: 679 }
   ],
   gateways: [
-    { name: 'PLC M241 Agriplus', ip: '192.168.10.40', port: 502, site: 'Agriplus', kind: 'plc', slots: [
+    { name: 'PLC M241 Sitio Norte', ip: '192.168.10.40', port: 502, site: 'Sitio Norte', kind: 'plc', slots: [
       { id: 0, regOffset: 0, statusOffset: 140, label: 'SAER 8' },
       { id: 1, regOffset: 70, statusOffset: 152, label: 'SAER 5' },
     ] },
-    { name: 'Gateway Agrocaraya', ip: '192.168.10.70', port: 502, site: 'Agrocaraya', kind: 'adam', enlace: 'RUT Agrocaraya' }
+    { name: 'Gateway Sitio Sur', ip: '192.168.10.70', port: 502, site: 'Sitio Sur', kind: 'adam', enlace: 'RUT Sitio Sur' }
   ],
   comms: [
-    { name: 'PtP Agriplus', tipo: 'airmax', ip: '192.168.10.2', enabled: true },
-    { name: 'RUT Agrocaraya', tipo: 'rut', ip: '192.168.10.71', enabled: true },
+    { name: 'PtP Sitio Norte', tipo: 'airmax', ip: '192.168.10.2', enabled: true },
+    { name: 'RUT Sitio Sur', tipo: 'rut', ip: '192.168.10.71', enabled: true },
     { name: 'RUT Colector Norte', tipo: 'rut', ip: '192.168.10.81', enabled: true },
   ],
   meters: [
@@ -66,7 +66,7 @@ const MOCK_CONFIG: AppConfig = {
     { name: 'Reco Línea Norte', modelo: 'advc', ip: '192.168.20.5', enabled: true, mapa: [
       { key: 'med', addr: 0, nombre: 'Corriente de tierra', unidad: 'A' }, { key: 'med', addr: 1, nombre: 'Vida de contactos', unidad: '%' },
       { key: 'senal', addr: 2, nombre: 'Protección activa' }, { key: 'senal', addr: 3, nombre: 'Reconexión automática' } ] },
-    { name: 'Reco Agrocaraya', modelo: 'advc', ip: '192.168.20.5', enabled: true, mapa: [
+    { name: 'Reco Sitio Sur', modelo: 'advc', ip: '192.168.20.5', enabled: true, mapa: [
       { key: 'med', addr: 0, nombre: 'Corriente de tierra', unidad: 'A' }, { key: 'med', addr: 1, nombre: 'Vida de contactos', unidad: '%' },
       { key: 'senal', addr: 2, nombre: 'Protección activa' }, { key: 'senal', addr: 3, nombre: 'Reconexión automática' } ] },
   ],

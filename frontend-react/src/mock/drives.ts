@@ -13,13 +13,13 @@ interface SeedDrive {
 }
 
 const SEED_DRIVES: SeedDrive[] = [
-  { name: 'SAER 1', type: 'CFW900', site: 'Agriplus', index: 0, baseRPM: 1450, baseI: 78,  baseV: 395 },
-  { name: 'SAER 2', type: 'CFW900', site: 'Agriplus', index: 1, baseRPM: 1380, baseI: 82,  baseV: 392 },
-  { name: 'SAER 3', type: 'CFW900', site: 'Agriplus', index: 2, offline: true },
-  { name: 'SAER 4', type: 'CFW900', site: 'Agriplus', index: 3, baseRPM: 1500, baseI: 75,  baseV: 398 },
-  { name: 'SAER 8', type: 'SSW900', site: 'Agriplus', index: 4, baseI: 480, baseV: 395 },
-  { name: 'SAER 5', type: 'SSW900', site: 'Agriplus', index: 5, fault: true },
-  { name: 'SSW900 Agrocaraya', type: 'SSW900', site: 'Agrocaraya', index: 6, offline: true }
+  { name: 'SAER 1', type: 'CFW900', site: 'Sitio Norte', index: 0, baseRPM: 1450, baseI: 78,  baseV: 395 },
+  { name: 'SAER 2', type: 'CFW900', site: 'Sitio Norte', index: 1, baseRPM: 1380, baseI: 82,  baseV: 392 },
+  { name: 'SAER 3', type: 'CFW900', site: 'Sitio Norte', index: 2, offline: true },
+  { name: 'SAER 4', type: 'CFW900', site: 'Sitio Norte', index: 3, baseRPM: 1500, baseI: 75,  baseV: 398 },
+  { name: 'SAER 8', type: 'SSW900', site: 'Sitio Norte', index: 4, baseI: 480, baseV: 395 },
+  { name: 'SAER 5', type: 'SSW900', site: 'Sitio Norte', index: 5, fault: true },
+  { name: 'SSW900 Sitio Sur', type: 'SSW900', site: 'Sitio Sur', index: 6, offline: true }
 ]
 
 const PM8000_BASE  = { name: 'PM8000',   voltage: 24350, current: 28.4,  power: 1180000, pf: 0.987 }
@@ -265,7 +265,7 @@ export function startMockDrives(opts: {
     METER_SEEDS.forEach(s => onMeter(makeMeter(s)))
     if (onCampo) {
       ['Tapelectro RG1', 'Tapelectro RG2', 'Tapelectro RG3'].forEach((n, k) => onCampo(makeReg(n, k)))
-      onCampo(makeReco('Reco Línea Norte', true)); onCampo(makeReco('Reco Agrocaraya', false))
+      onCampo(makeReco('Reco Línea Norte', true)); onCampo(makeReco('Reco Sitio Sur', false))
       onCampo(makeGen('Grupo Electrógeno 1'))
     }
   }

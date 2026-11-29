@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_DATA_MODE?: string
+  /** «1» en el demo público (GitHub Pages): HashRouter, sin service worker y marca genérica */
+  readonly VITE_DEMO?: string
   readonly VITE_MQTT_URL?: string
   readonly VITE_API_BASE?: string
 }

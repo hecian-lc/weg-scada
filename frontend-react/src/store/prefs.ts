@@ -19,8 +19,12 @@ export function migrarMisGraficos(user: string, servidor: Grafico[] | null, leer
   } catch { return null }
 }
 
+// Modo de prueba (desarrollo y demo público): sin servidor, las preferencias quedan en memoria
+const esMock = () => ((import.meta.env.VITE_DATA_MODE as string) || 'mock') === 'mock'
+
 let carga = 0   // token: una respuesta de una carga vieja (otro usuario) se descarta
-const put = (ruta: string, v: unknown) => apiJson(ruta, { method: 'PUT', body: JSON.stringify(v) })
+const put = (ruta: string, v: unknown) => esMock() ? Promise.resolve() : apiJson(ruta, { method: 'PUT', body: JSON.stringify(v) })
+const del = (ruta: string) => esMock() ? Promise.resolve() : apiJson(ruta, { method: 'DELETE' })
 
 interface PrefsState {
   estado: 'cargando' | 'listo' | 'error'
@@ -40,6 +44,7 @@ export const usePrefs = create<PrefsState>((set) => ({
   async cargar(user) {
     const mia = ++carga
     set({ estado: 'cargando', dashboard: null, misGraficos: null, defecto: null })
+    if (esMock()) { set({ estado: 'listo' }); return }
     try {
       const d = await apiJson<{ dashboard: Layout | null; misGraficos: Grafico[] | null; defecto?: { dashboard: Layout | null } }>('/prefs')
       if (mia !== carga) return
@@ -62,7 +67,7 @@ export const usePrefs = create<PrefsState>((set) => ({
     set({ [clave]: v } as Partial<PrefsState>)
   },
   async borrar(clave) {
-    await apiJson(`/prefs/${clave}`, { method: 'DELETE' })
+    await del(`/prefs/${clave}`)
     set({ [clave]: null } as Partial<PrefsState>)
   },
   async guardarDefecto(l) {
@@ -70,7 +75,7 @@ export const usePrefs = create<PrefsState>((set) => ({
     set({ defecto: l })
   },
   async borrarDefecto() {
-    await apiJson('/prefs/defecto/dashboard', { method: 'DELETE' })
+    await del('/prefs/defecto/dashboard')
     set({ defecto: null })
   },
 }))

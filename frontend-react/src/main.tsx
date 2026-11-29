@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter } from 'react-router'
+import { BrowserRouter, HashRouter } from 'react-router'
 import { ThemeProvider } from './lib/theme'
 import { Toaster } from 'sonner'
 import App from './App'
@@ -8,9 +8,13 @@ import App from './App'
 // la paleta, los botones y los componentes de interfaz (src/marca/)
 import './index.css'
 
+// Demo público en GitHub Pages: rutas con # (Pages no tiene reescritura al index.html) y sin service worker
+const DEMO = import.meta.env.VITE_DEMO === '1'
+const Router = DEMO ? HashRouter : BrowserRouter
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <Router>
       <ThemeProvider>
         <App />
         {/* Avisos de la app con el estilo .hlc-aviso de la marca: sin colores de estado (los errores llevan borde de
@@ -20,12 +24,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           title: 'font-semibold', description: 'text-muted-foreground',
         } }} />
       </ThemeProvider>
-    </BrowserRouter>
+    </Router>
   </React.StrictMode>
 )
 
 // PWA: registrar el service worker (instalable + shell offline)
-if ('serviceWorker' in navigator) {
+if (!DEMO && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => { /* PWA opcional */ })
   })

@@ -21,7 +21,7 @@ export default function CorreoTab() {
     setLoading(true)
     try {
       if (MODE === 'mock') {
-        setCfg({ host: 'smtp.gmail.com', port: 587, user: 'planta@agriplus.com', from: 'planta@agriplus.com', to: 'mantenimiento@agriplus.com', secure: false, hasPassword: true, pass: '' })
+        setCfg({ host: 'smtp.gmail.com', port: 587, user: 'planta@ejemplo.com', from: 'planta@ejemplo.com', to: 'mantenimiento@ejemplo.com', secure: false, hasPassword: true, pass: '' })
       } else {
         const r = await authFetch(`${API_BASE}/settings/smtp`)
         if (!r.ok) throw new Error(`HTTP ${r.status}`)

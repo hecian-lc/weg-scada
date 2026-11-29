@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:demo": "vite build --mode demo --base /weg-scada/demo/ --outDir dist-demo && node scripts/preparar-demo.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 1881",
     "lint": "eslint .",
     "test": "vitest run"
