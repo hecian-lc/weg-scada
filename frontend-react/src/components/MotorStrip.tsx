@@ -12,7 +12,7 @@ import { fmtDuracion } from '@/lib/duracion'
 import { Estado as EstadoSimbolo, SimboloEstado, type Prioridad } from './SimboloEstado'
 
 // prioridad: símbolo de estado unificado HECIAN LC que acompaña al texto. Marcha y detenido no llevan símbolo
-// (no son alarmas: lo normal no se pinta); marcha se distingue por el motor relleno en el color del texto.
+// (no son alarmas); marcha se distingue por el motor relleno en verde (IEC 60073, --st-run).
 type Estado = { txt: string; bg: string; fg: string; bd: string; sym: string; symFill: string; letra: string; dash?: string; tile?: React.CSSProperties; dim?: boolean; prioridad?: Prioridad }
 
 const RUN: Estado = { txt: 'MARCHA', bg: 'transparent', fg: 'hsl(var(--foreground))', bd: 'hsl(var(--border))', sym: 'var(--st-run)', symFill: 'var(--st-run)', letra: 'var(--st-run-fg)' }

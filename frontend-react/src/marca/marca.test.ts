@@ -71,14 +71,16 @@ describe('marca HECIAN LC', () => {
     }
   })
 
-  it('el CSS de estados se importa una vez y los tokens viejos apuntan a la marca, sin verde para la marcha', () => {
+  it('el CSS de estados se importa una vez y los tokens viejos apuntan a la marca y la marcha va en el verde de IEC 60073', () => {
     const index = leer('../index.css')
     expect(index.match(/@import '\.\/marca\/hecian-estados\.css'/g)).toHaveLength(1)
     expect(index).toMatch(/--p1: var\(--hlc-estado-alta\)/)
     expect(index).toMatch(/--p2: var\(--hlc-estado-media\)/)
     expect(index).toMatch(/--p3: var\(--hlc-estado-baja\)/)
     expect(index).toMatch(/--st-com: var\(--hlc-estado-invalido\)/)
-    expect(index).not.toMatch(/--st-run: #/)
+    // marcha / cerrado: verde de pilotos de tablero (IEC 60073), en claro y en oscuro
+    expect(index).toMatch(/--st-run: #1E7B34;/)
+    expect(index).toMatch(/--st-run: #3FB950;/)
     expect(index).not.toMatch(/#1A8544|#3DBE6B|#146A96|#4FB3E8/)
     // naranja y amarillo no van como color de texto
     expect(index).toMatch(/--p2-text: hsl\(var\(--foreground\)\)/)
