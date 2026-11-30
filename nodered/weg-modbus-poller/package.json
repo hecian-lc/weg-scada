@@ -13,6 +13,6 @@
   "dependencies": {
     "modbus-serial": "^8.0.17",
     "mqtt": "^5.10.0",
-    "net-snmp": "^3.0.0"
+    "net-snmp": "^3.29.3"
   }
 }
