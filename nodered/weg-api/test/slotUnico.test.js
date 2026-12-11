@@ -19,3 +19,9 @@ test('slots distintos, un deshabilitado o sin slot no chocan', () => {
   assert.deepEqual(validateConfig(cfg(saer('SAER 5', 2), saer('SAER 6', 2, { enabled: false }))), []);
   assert.deepEqual(validateConfig(cfg(saer('SAER 5', 2), saer('SAER 6', undefined, { enabled: false }))), []);
 });
+
+test('gateway link150 es un tipo valido; uno desconocido no', () => {
+  const errores = (kind) => validateConfig({ gateways: [{ name: 'L', ip: '192.168.10.50', port: 502, kind }], devices: [] });
+  assert.ok(!JSON.stringify(errores('link150')).includes('kind'));
+  assert.ok(JSON.stringify(errores('otro')).includes('kind'));
+});

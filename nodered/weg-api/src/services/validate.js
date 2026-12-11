@@ -59,7 +59,7 @@ function validateGateway(g, i, errors) {
   if (!isNonEmptyString(g.name)) errors.push(`${tag}: name requerido`);
   if (!isHost(g.ip)) errors.push(`${tag} (${g.name}): ip invalida`);
   if (!isPort(g.port)) errors.push(`${tag} (${g.name}): port invalido`);
-  if (g.kind !== undefined && g.kind !== 'plc' && g.kind !== 'adam') errors.push(`${tag} (${g.name}): kind debe ser 'plc' o 'adam'`);
+  if (g.kind !== undefined && !['plc', 'adam', 'link150'].includes(g.kind)) errors.push(`${tag} (${g.name}): kind debe ser 'plc', 'adam' o 'link150'`);
   // Layout del scan (opcional): enteros; statusBase puede ser 0
   if (g.scan !== undefined) {
     const sc = g.scan;

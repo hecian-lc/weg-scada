@@ -121,8 +121,8 @@ export default function BombasTab() {
                             ...newDev, enlace: undefined, ip: gw.ip, port: gw.port, site: gw.site || newDev.site, gateway: gw.name,
                             slot: undefined,
                             // ADAM: SSW nativo (medidas en 0, estado en Net Id 679). PLC: por slot.
-                            regOffset: k === 'adam' ? 0 : undefined,
-                            statusOffset: k === 'adam' ? 679 : undefined,
+                            regOffset: k !== 'plc' ? 0 : undefined,
+                            statusOffset: k !== 'plc' ? 679 : undefined,
                           })
                         }
                       }}
@@ -131,7 +131,7 @@ export default function BombasTab() {
                       <SelectContent>
                         {cfg.gateways.map(g => (
                           <SelectItem key={g.name} value={`${g.ip}:${g.port}`}>
-                            {g.name} — {g.ip}:{g.port} · {(g.kind ?? 'plc') === 'plc' ? 'PLC' : 'ADAM'}
+                            {g.name} — {g.ip}:{g.port} · {(g.kind ?? 'plc') === 'plc' ? 'PLC' : g.kind === 'link150' ? 'Link150' : 'ADAM'}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -143,7 +143,7 @@ export default function BombasTab() {
                         <p className="text-xs text-muted-foreground">
                           {!selGw ? 'Elegí un gateway.' : k === 'plc'
                             ? 'PLC M241: las bombas comparten IP y se diferencian por slot (offsets del PLC).'
-                            : 'ADAM4572: cada bomba (variador) es un esclavo Modbus con su propio Unit ID en el bus RS-485.'}
+                            : 'RS-485 (ADAM4572 / Link150): cada bomba (variador) es un esclavo Modbus con su propio Unit ID en el bus RS-485.'}
                         </p>
                       )
                     })()}
@@ -181,7 +181,7 @@ export default function BombasTab() {
                 </div>
 
                 {/* SSW900 vía ADAM: se direcciona por Unit ID */}
-                {useGateway && (cfg.gateways.find(g => g.name === newDev.gateway)?.kind ?? 'plc') === 'adam' && (
+                {useGateway && (cfg.gateways.find(g => g.name === newDev.gateway)?.kind ?? 'plc') !== 'plc' && (
                   <div>
                     <Label>Unit ID (dirección Modbus del variador)</Label>
                     <Input type="number" value={newDev.unitId}
@@ -282,10 +282,10 @@ export default function BombasTab() {
                             <>
                               <Select value={editDev.gateway ?? ''} onValueChange={(v) => {
                                 const gw = cfg.gateways.find(g => g.name === v); const k: GatewayKind = gw?.kind ?? 'plc'
-                                setEditDev({ ...editDev, enlace: undefined, gateway: v, ip: gw?.ip ?? editDev.ip, port: gw?.port ?? editDev.port, slot: undefined, regOffset: k === 'adam' ? 0 : undefined, statusOffset: k === 'adam' ? 679 : undefined })
+                                setEditDev({ ...editDev, enlace: undefined, gateway: v, ip: gw?.ip ?? editDev.ip, port: gw?.port ?? editDev.port, slot: undefined, regOffset: k !== 'plc' ? 0 : undefined, statusOffset: k !== 'plc' ? 679 : undefined })
                               }}>
                                 <SelectTrigger className="h-7 w-36 text-xs"><SelectValue placeholder="Gateway" /></SelectTrigger>
-                                <SelectContent>{cfg.gateways.map(g => <SelectItem key={g.name} value={g.name}>{g.name} · {(g.kind ?? 'plc') === 'plc' ? 'PLC' : 'ADAM'}</SelectItem>)}</SelectContent>
+                                <SelectContent>{cfg.gateways.map(g => <SelectItem key={g.name} value={g.name}>{g.name} · {(g.kind ?? 'plc') === 'plc' ? 'PLC' : g.kind === 'link150' ? 'Link150' : 'ADAM'}</SelectItem>)}</SelectContent>
                               </Select>
                               {eKind === 'plc' ? (
                                 <Select value={editDev.slot != null ? String(editDev.slot) : ''} onValueChange={(v) => setEditDev({ ...editDev, slot: +v, regOffset: undefined, statusOffset: undefined })}>
