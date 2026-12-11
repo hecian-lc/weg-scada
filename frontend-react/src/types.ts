@@ -220,7 +220,7 @@ export interface GatewaySlot {
   label?: string
 }
 
-export type GatewayKind = 'plc' | 'adam'
+export type GatewayKind = 'plc' | 'adam' | 'link150'
 
 // Layout del mapa %MW del PLC, usado por el escaneo automático. Configurable
 // por gateway para adaptarse a cualquier programa de PLC (no solo el de Agriplus).
@@ -239,7 +239,7 @@ export interface GatewayConfig {
   port: number
   site: string
   // Tipo de pasarela: 'plc' (concentrador M241: drives por offset/slot) o
-  // 'adam' (RS-485↔TCP: cada drive es un esclavo Modbus por Unit ID).
+  // 'adam' / 'link150' (RS-485↔TCP: cada drive es un esclavo Modbus por Unit ID).
   kind?: GatewayKind
   slots?: GatewaySlot[]   // solo PLC: tabla de slots (id -> offsets)
   scan?: GatewayScanCfg   // solo PLC: layout para el escaneo automático
