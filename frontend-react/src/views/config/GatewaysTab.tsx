@@ -51,7 +51,7 @@ export default function GatewaysTab() {
             <DialogContent>
               <DialogHeader><DialogTitle>Agregar gateway</DialogTitle></DialogHeader>
               <div className="space-y-3">
-                <div><Label>Nombre</Label><Input value={nuevo.name} onChange={(e) => setNuevo({ ...nuevo, name: e.target.value })} placeholder="PLC M241 / ADAM ..." /></div>
+                <div><Label>Nombre</Label><Input value={nuevo.name} onChange={(e) => setNuevo({ ...nuevo, name: e.target.value })} placeholder="PLC M241 / ADAM / Link150 ..." /></div>
                 <div>
                   <Label>Tipo</Label>
                   <Select value={nuevo.kind} onValueChange={(v) => setNuevo({ ...nuevo, kind: v as GatewayKind })}>
@@ -59,6 +59,7 @@ export default function GatewaysTab() {
                     <SelectContent>
                       <SelectItem value="plc">PLC M241 (concentrador · offsets/slots)</SelectItem>
                       <SelectItem value="adam">ADAM4572 (RS-485 · Unit ID)</SelectItem>
+                      <SelectItem value="link150">Link150 (RS-485 · Unit ID)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -124,6 +125,7 @@ function GatewayEditor({ gw }: { gw: GatewayConfig }) {
             <SelectContent>
               <SelectItem value="plc">PLC M241 (offsets/slots)</SelectItem>
               <SelectItem value="adam">ADAM4572 (Unit ID)</SelectItem>
+              <SelectItem value="link150">Link150 (Unit ID)</SelectItem>
             </SelectContent>
           </Select>
         </Campo>
