@@ -701,7 +701,7 @@ export default function Historicos() {
 
       {chartTab === 'perdida' && (
         !lossConfig?.main
-          ? <div className="text-center text-muted-foreground text-sm py-10">Configurá el balance en <strong>Configuración → Balance</strong> para ver la pérdida.</div>
+          ? <div className="text-center text-muted-foreground text-sm py-10">Configurá el balance en <strong>Ajustes → Balance</strong> para ver la pérdida.</div>
           : (lossSeries && lossSeries.length > 0
             ? <>
                 <TrendChart title="Pérdida — potencia (kW)" data={lossSeries} rangeFetch={lossFetch(false)} series={lossSeriesDef} unit="kW" height={240} yDomain={['auto', 'auto']} />

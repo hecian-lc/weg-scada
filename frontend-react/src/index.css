@@ -276,3 +276,10 @@
 @media (prefers-reduced-motion: reduce) {
   .vista-entra, .skeleton-brillo, .barra-carga { animation: none }
 }
+
+/* Pestañas de la barra (rediseño 2026-12): Inter 14, 48 px de alto y raya de 3 px en el azul de WEG SCADA
+   solo en la activa. Ajuste del producto sobre .hlc-sel--pestana de la marca (que trae 2 px en --hlc-accion). */
+.pestana-app { min-height: 48px; font-size: 14px; border-bottom-width: 3px; }
+.pestana-app.is-sel, .pestana-app[aria-current]:not([aria-current="false"]) { border-bottom-color: var(--hlc-producto-weg-sobre-fondo); }
+/* Contadores de la franja: 44 px en el celular (blanco táctil); 32 px en escritorio, como la marca */
+@media (max-width: 639px) { .franja-contadores .hlc-contador { --lado: 44px; font-size: 20px; padding: 0 8px; } }

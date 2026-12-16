@@ -56,7 +56,7 @@ export default function Costo({ opciones }: GadgetProps<Op>) {
 
   const vals = Object.values(datos)
   if (vals.length && vals.every(d => d === 'sinTarifa'))
-    return <p className="text-sm text-muted-foreground">Sin tarifas cargadas. Se cargan en <Link className="underline" to="/config?tab=tarifas">Configuración → Tarifas</Link>.</p>
+    return <p className="text-sm text-muted-foreground">Sin tarifas cargadas. Se cargan en <Link className="underline" to="/ajustes?tab=tarifas">Ajustes → Tarifas</Link>.</p>
   const ver = (k: string) => indicadores.includes(k)
 
   return (

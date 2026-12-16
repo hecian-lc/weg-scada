@@ -1,4 +1,4 @@
-// Configuración → Dispositivos: reconectadores y reguladores (módulo unifilar) y generadores (módulo generadores).
+// Ajustes → Dispositivos: reconectadores y reguladores (módulo unifilar) y generadores (módulo generadores).
 // Cada equipo lleva su mapa de registros, editable (MapaEditor); el modelo trae uno por defecto.
 import { useEffect, useState } from 'react'
 import { useConfigStore } from '../../store/config'

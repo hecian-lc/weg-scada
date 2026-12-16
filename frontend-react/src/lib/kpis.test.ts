@@ -17,7 +17,7 @@ const de = (r: ReturnType<typeof calcularKpis>, id: string) => r.find(k => k.id 
 describe('calcularKpis', () => {
   it('sin caudal configurado: caudal y kWh/L en «—» con la aclaración', () => {
     const r = calcularKpis(base())
-    const sin = 'Sin caudalímetros ni caudal manual configurado (Configuración → Caudales)'
+    const sin = 'Sin caudalímetros ni caudal manual configurado (Ajustes → Caudales)'
     expect(de(r, 'caudal')).toMatchObject({ value: '—', unit: 'L/s', title: sin })
     expect(de(r, 'kwhL')).toMatchObject({ value: '—', title: sin })
     expect(de(calcularKpis(base({ hasCaudales: false })), 'caudal')?.title).toBe('Requiere el módulo Caudales')

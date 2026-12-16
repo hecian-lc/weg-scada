@@ -1,6 +1,7 @@
 /* HECIAN LC · colores y símbolos de estado (alarmas y calidad del dato) · generado por estados/fuente/generar.py
    Mismos valores que la guía HMI industrial. Cada color significa una sola cosa y nunca va en botones, gráficos,
-   marca ni errores de la aplicación. Sin verde para «todo bien». Todo estado se distingue también por forma y texto. */
+   marca ni errores de la aplicación. Verde solo para equipo en marcha / interruptor cerrado (IEC 60073), siempre
+   con relleno o texto que lo distinga sin color. Todo estado se distingue también por forma y texto. */
 :root {
   --hlc-estado-alta: #C4122F;
   --hlc-estado-alta-trazo: #C4122F;
@@ -11,11 +12,13 @@
   --hlc-estado-baja: #E2B100;
   --hlc-estado-baja-trazo: #8F7000;
   --hlc-estado-baja-num: #1D2228;
-  --hlc-estado-invalido: #6A3FA0;
-  --hlc-estado-invalido-trazo: #6A3FA0;
-  --hlc-estado-invalido-num: #FFFFFF;
+  --hlc-estado-invalido: #1C8FCC;
+  --hlc-estado-invalido-trazo: #0B6E9E;
+  --hlc-estado-invalido-num: #121417;
   --hlc-estado-contorno: #1D2228;
   --hlc-estado-neutro: #6B7177;
+  --hlc-estado-marcha: #1E7B34;
+  --hlc-estado-marcha-num: #FFFFFF;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -28,11 +31,13 @@
     --hlc-estado-baja: #E8C547;
     --hlc-estado-baja-trazo: #E8C547;
     --hlc-estado-baja-num: #121417;
-    --hlc-estado-invalido: #B99AF0;
-    --hlc-estado-invalido-trazo: #B99AF0;
+    --hlc-estado-invalido: #6CC4F0;
+    --hlc-estado-invalido-trazo: #6CC4F0;
     --hlc-estado-invalido-num: #121417;
     --hlc-estado-contorno: #121417;
     --hlc-estado-neutro: #9AA1A8;
+    --hlc-estado-marcha: #3FB950;
+    --hlc-estado-marcha-num: #121417;
   }
 }
 :root[data-theme="dark"] {
@@ -45,11 +50,13 @@
   --hlc-estado-baja: #E8C547;
   --hlc-estado-baja-trazo: #E8C547;
   --hlc-estado-baja-num: #121417;
-  --hlc-estado-invalido: #B99AF0;
-  --hlc-estado-invalido-trazo: #B99AF0;
+  --hlc-estado-invalido: #6CC4F0;
+  --hlc-estado-invalido-trazo: #6CC4F0;
   --hlc-estado-invalido-num: #121417;
   --hlc-estado-contorno: #121417;
   --hlc-estado-neutro: #9AA1A8;
+  --hlc-estado-marcha: #3FB950;
+  --hlc-estado-marcha-num: #121417;
 }
 @media print {
   :root, :root[data-theme="dark"] {
@@ -62,11 +69,13 @@
     --hlc-estado-baja: #E2B100;
     --hlc-estado-baja-trazo: #8F7000;
     --hlc-estado-baja-num: #1D2228;
-    --hlc-estado-invalido: #6A3FA0;
-    --hlc-estado-invalido-trazo: #6A3FA0;
-    --hlc-estado-invalido-num: #FFFFFF;
+    --hlc-estado-invalido: #1C8FCC;
+    --hlc-estado-invalido-trazo: #0B6E9E;
+    --hlc-estado-invalido-num: #121417;
     --hlc-estado-contorno: #1D2228;
     --hlc-estado-neutro: #6B7177;
+    --hlc-estado-marcha: #1E7B34;
+    --hlc-estado-marcha-num: #FFFFFF;
   }
 }
 
@@ -81,3 +90,28 @@
 /* Texto de estado: solo alta y dato no válido pueden ir como color de texto sobre el panel. */
 .hlc-texto-alta { color: var(--hlc-estado-alta-trazo); }
 .hlc-texto-invalido { color: var(--hlc-estado-invalido-trazo); }
+/* Marcha / cerrado (IEC 60073): relleno verde con la letra encima en --hlc-estado-marcha-num. */
+.hlc-marcha { background: var(--hlc-estado-marcha); color: var(--hlc-estado-marcha-num); }
+
+/* Contador de alarmas (barra superior y resúmenes): un cuadrado igual para todas las prioridades, con la cantidad
+   centrada. La prioridad la dicen el color y el lugar fijo (alta, sin comunicación, baja, siempre en ese orden);
+   en listas, tablas y fichas va el mismo cuadrado con el número de prioridad. En cero, contorno gris.
+   <span class="hlc-contador hlc-contador--alta" role="img" aria-label="1 equipo en falla">1</span>
+   Centrado: con line-height 1, el centro de las cifras de JetBrains Mono cae en el centro de la línea. */
+.hlc-contador {
+  --lado: 32px;
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-width: var(--lado); height: var(--lado); padding: 0 6px;
+  border: 2px solid var(--c, var(--hlc-estado-neutro)); border-radius: 3px;
+  background: var(--c, transparent); color: var(--n, var(--hlc-estado-neutro));
+  font-family: var(--hlc-fuente-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 15px; font-weight: 600;
+  line-height: 1; font-variant-numeric: tabular-nums; vertical-align: middle;
+}
+.hlc-contador--alta { --c: var(--hlc-estado-alta); --n: var(--hlc-estado-alta-num); }
+/* Media y baja llevan contorno oscuro, como los símbolos: el amarillo sobre blanco no llega a 3:1. */
+.hlc-contador--media { --c: var(--hlc-estado-media); --n: var(--hlc-estado-media-num); border-color: var(--hlc-estado-contorno); }
+.hlc-contador--baja { --c: var(--hlc-estado-baja); --n: var(--hlc-estado-baja-num); border-color: var(--hlc-estado-contorno); }
+.hlc-contador--invalido { --c: var(--hlc-estado-invalido); --n: var(--hlc-estado-invalido-num); }
+.hlc-contador--cero { background: transparent; border-color: var(--hlc-estado-neutro); color: var(--hlc-estado-neutro); }
+.hlc-contador--chico { --lado: 24px; font-size: 12px; padding: 0 4px; }
+.hlc-contador--grande { --lado: 44px; font-size: 20px; padding: 0 8px; }

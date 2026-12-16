@@ -21,7 +21,7 @@ export default function FranjaSala({ dibujo, general, onSalir }: { dibujo: Dibuj
     <div className="flex items-center gap-3 text-sm">
       <div className="flex items-center gap-1.5">
         {dibujo.tipo === 'general' ? <span className="font-semibold">{dibujo.nombre}</span> : <>
-          <Link to="/unifilar?sala=1" className="text-primary hover:underline">{general?.nombre ?? 'Red general'}</Link>
+          <Link to="/diagramas?sala=1" className="text-primary hover:underline">{general?.nombre ?? 'Red general'}</Link>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
           <span className="font-semibold">{dibujo.nombre}</span>
         </>}

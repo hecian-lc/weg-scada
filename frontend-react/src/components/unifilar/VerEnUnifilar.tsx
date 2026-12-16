@@ -18,7 +18,7 @@ export default function VerEnUnifilar({ equipo }: { equipo: string }) {
   const donde = habilitado && data && config ? ubicar(data, equipo, config) : null
   if (!donde) return null
   return (
-    <Link to={`/unifilar/${donde.dibujo}?equipo=${encodeURIComponent(donde.nodo)}`} onClick={e => e.stopPropagation()}
+    <Link to={`/diagramas/${donde.dibujo}?equipo=${encodeURIComponent(donde.nodo)}`} onClick={e => e.stopPropagation()}
       title="Ver en el unifilar" aria-label={`Ver ${equipo} en el unifilar`}
       className="inline-flex shrink-0 items-center rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-primary">
       <Network className="h-3.5 w-3.5" />

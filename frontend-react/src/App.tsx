@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect, useState, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Routes, Route, NavLink, Navigate, useLocation, useSearchParams } from 'react-router'
-import { LayoutDashboard, Factory, LineChart, Settings, Sun, Moon, FileText, LogOut, ShieldCheck, Eye, Lock, WifiOff, Bell, RadioTower, Network, HelpCircle, SlidersHorizontal, Info } from 'lucide-react'
-import StatusBar from './components/StatusBar'
-import { useTheme } from './lib/theme'
+import { Lock, WifiOff, SlidersHorizontal } from 'lucide-react'
+import StatusBar, { Reloj } from './components/StatusBar'
+import MenuUsuario from './components/MenuUsuario'
+import { navVisible, rutaNueva } from './lib/nav'
 import { Button } from './components/ui/button'
 import { cn } from './lib/utils'
 import { useDrivesStore } from './store/drives'
 import { useConfigStore } from './store/config'
-import { useAuthStore, isAdminRole, ROLE_LABEL } from './store/auth'
+import { useAuthStore, isAdminRole } from './store/auth'
 import { useBrandingStore } from './store/branding'
 import { useServerStore } from './store/server'
 import { useLicense, motivoTexto } from './store/license'
@@ -21,7 +22,6 @@ import ReplicaBadge from './components/ReplicaBadge'
 import { SkeletonVista, BarraCarga } from './components/ui/skeleton'
 import Tutorial, { tutorialVisto } from './components/Tutorial'
 import AcercaDe from './components/AcercaDe'
-import { Estado } from './components/SimboloEstado'
 import { FirmaPie } from './components/FirmaHecian'
 import Dashboard from './views/Dashboard'
 import Login from './views/Login'
@@ -89,16 +89,17 @@ const CampoEquipo   = lazy(vistas.campo)
 // import() repetido no vuelve a bajar nada; el catch evita «unhandled rejection» si falla la red
 const precargar = (f?: () => Promise<unknown>) => { f?.().catch(() => {}) }
 
-const navItems: { to: string; label: string; icon: React.ElementType; adminOnly: boolean; module?: string; pre?: () => Promise<unknown> }[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, adminOnly: false },
-  { to: '/unifilar', label: 'Unifilar', icon: Network, adminOnly: false, module: 'unifilar', pre: vistas.unifilar },
-  { to: '/equipos', label: 'Equipos', icon: Factory, adminOnly: false, pre: vistas.equipos },
-  { to: '/alarmas', label: 'Alarmas', icon: Bell, adminOnly: false, pre: vistas.alarmas },
-  { to: '/historicos', label: 'Tendencias', icon: LineChart, adminOnly: false, pre: vistas.historicos },
-  { to: '/reportes', label: 'Reportes', icon: FileText, adminOnly: false, pre: vistas.reportes },
-  { to: '/comunicaciones', label: 'Comunicaciones', icon: RadioTower, adminOnly: false, module: 'comunicaciones', pre: vistas.comunicaciones },
-  { to: '/config', label: 'Configuración', icon: Settings, adminOnly: true, pre: vistas.config }
-]
+// Vista que precarga cada pestaña (las pestañas salen de lib/nav)
+const PRECARGA: Record<string, () => Promise<unknown>> = {
+  '/diagramas': vistas.unifilar, '/equipos': vistas.equipos, '/alarmas': vistas.alarmas,
+  '/historicos': vistas.historicos, '/reportes': vistas.reportes,
+}
+
+// Enlaces viejos (/unifilar…, /config, /comunicaciones): a la ruta nueva, con el dibujo y la búsqueda
+function RutaVieja() {
+  const { pathname, search } = useLocation()
+  return <Navigate to={rutaNueva(pathname, search) ?? '/'} replace />
+}
 
 // Vista para operador que intenta entrar a una ruta solo-admin
 function NoAutorizado() {
@@ -106,20 +107,18 @@ function NoAutorizado() {
     <div className="flex flex-col items-center justify-center h-full gap-3 text-muted-foreground py-16">
       <Lock className="h-10 w-10 opacity-40" />
       <div className="text-lg font-semibold">Acceso restringido</div>
-      <p className="text-sm">La Configuración solo está disponible para el rol administrador.</p>
+      <p className="text-sm">Ajustes solo está disponible para el rol administrador.</p>
     </div>
   )
 }
 
 export default function App() {
-  const { theme, toggle } = useTheme()
   const connect = useDrivesStore(s => s.connect)
   const disconnect = useDrivesStore(s => s.disconnect)
   const connected = useDrivesStore(s => s.connected)
   const loadConfig = useConfigStore(s => s.load)
   const configLoaded = useConfigStore(s => s.config)
   const authed = useAuthStore(s => s.authed)
-  const logout = useAuthStore(s => s.logout)
   const role = useAuthStore(s => s.role)
   const user = useAuthStore(s => s.user)
   const isAdmin = isAdminRole(role)
@@ -129,7 +128,9 @@ export default function App() {
   const { pathname } = useLocation()
   const [params, setParams] = useSearchParams()
   const prefsError = usePrefs(s => s.estado === 'error')
-  const visibleNav = navItems.filter(i => (!i.adminOnly || isAdmin) && (!i.module || hasModule(i.module)))
+  const visibleNav = navVisible(isAdmin, hasModule)
+  const ajustes = isAdmin ? <Config /> : hasModule('comunicaciones') ? <Comunicaciones /> : <NoAutorizado />
+  const precargaDe = (to: string) => to === '/ajustes' ? (isAdmin ? vistas.config : vistas.comunicaciones) : PRECARGA[to]
   const logoUrl = useBrandingStore(s => s.logoUrl)
   const brandName = useBrandingStore(s => s.name)
   const brandFooter = useBrandingStore(s => s.footer)
@@ -176,7 +177,7 @@ export default function App() {
     const ric = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500))
     const cic = window.cancelIdleCallback ?? clearTimeout
     const h = ric(() => {
-      visibleNav.forEach(i => precargar(i.pre))
+      visibleNav.forEach(i => precargar(precargaDe(i.to)))
       ;[vistas.campo, vistas.motor, vistas.medidor].forEach(precargar)
       if (hasModule('unifilar') && !useUnifilarStore.getState().data) useUnifilarStore.getState().cargar()
     })
@@ -189,65 +190,38 @@ export default function App() {
     <div className="h-screen flex flex-col overflow-hidden">
       {tutorial && <Tutorial user={user} onClose={() => setTutorial(false)} />}
       <AcercaDe open={acerca} onClose={() => setAcerca(false)} />
-      {/* Encabezado: marca + estado de planta (alarmas, comunicación, hora) */}
-      <header className="border-b bg-card shrink-0 z-20">
-        <div className="min-h-[52px] px-4 py-2 flex items-center gap-x-4 gap-y-2 flex-wrap">
-          <div className="flex items-center gap-3">
-            <div className="bg-white border border-border px-2 py-1 flex items-center">
-              <img src={logoUrl} alt={brandName} className="h-6 w-auto max-w-[140px] object-contain" />
-            </div>
-            <div className="hidden md:flex flex-col leading-tight">
-              <span className="font-titulo text-[15px] font-semibold tracking-widest">PLANTA DE BOMBEO</span>
-              <span className="text-[11px] text-muted-foreground tracking-wider">SCADA · MONITOREO</span>
-            </div>
+      {/* Franja superior de 60 px (rediseño 2026-12): marca del cliente a la izquierda; a la derecha, lo anormal
+          (réplica, «Reconectando»), los contadores, la hora y el menú de usuario */}
+      <header className="bg-card shrink-0 z-20 border-b border-border">
+        <div className="h-14 sm:h-[60px] px-3 sm:px-6 flex items-center gap-2.5 sm:gap-4">
+          <div className="h-7 sm:h-8 bg-white border border-border rounded-sm px-1.5 sm:px-2.5 flex items-center shrink-0">
+            <img src={logoUrl} alt={brandName} className="h-4 sm:h-5 w-auto max-w-[140px] object-contain" />
           </div>
-          <div className="ml-auto flex items-center gap-3 flex-wrap justify-end">
+          <span className="hidden md:block font-titulo text-xl font-semibold whitespace-nowrap">Planta de bombeo</span>
+          <div className="ml-auto flex items-center gap-2.5 sm:gap-7">
             {replica && <ReplicaBadge />}
-            {/* Solo se muestra lo anormal: la conexión caída (los datos en pantalla dejan de ser válidos: círculo «?») */}
+            {/* Solo se muestra lo anormal: la conexión caída (los contadores pasan a «—») */}
             {!connected && (
-              <div className="flex items-center gap-1.5 px-2 py-1 border border-border text-xs font-bold text-foreground">
-                <Estado prioridad="invalido" blink><WifiOff className="h-3 w-3" />RECONECTANDO</Estado>
-              </div>
+              <span role="status" aria-live="polite" className="flex items-center gap-2 h-8 px-2.5 border border-border rounded-sm text-[13px] font-semibold">
+                <WifiOff aria-hidden className="h-4 w-4 hlc-texto-invalido" /><span className="max-sm:sr-only">Reconectando</span>
+              </span>
             )}
-            <div data-tour="estado"><StatusBar backupErr={backupErr.length > 0} /></div>
-            <div className="flex items-center gap-1 pl-3 border-l border-border">
-              <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium mr-1" title={`Sesión: ${user} (${role})`}>
-                {isAdmin ? <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground" /> : <Eye className="h-3.5 w-3.5 text-muted-foreground" />}
-                <span className="text-foreground">{user}</span>
-                <span className="hlc-insignia">{ROLE_LABEL[role] || 'Operador'}</span>
-              </div>
-              <Button variant="ghost" size="icon" onClick={() => setTutorial(true)} title="Ayuda: ver el tutorial" aria-label="Ayuda" data-tour="ayuda">
-                <HelpCircle className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={() => setAcerca(true)} title="Acerca de" aria-label="Acerca de">
-                <Info className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={toggle} data-tour="tema" title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'} aria-label={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}>
-                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </Button>
-              <Button variant="ghost" size="icon" onClick={logout} title="Cerrar sesión" aria-label="Cerrar sesión">
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </div>
+            <div data-tour="estado" className="franja-contadores"><StatusBar /></div>
+            <div className="hidden sm:block"><Reloj /></div>
+            <MenuUsuario onAyuda={() => setTutorial(true)} onAcercaDe={() => setAcerca(true)} backupErr={backupErr.length > 0} />
           </div>
         </div>
-        <nav className="flex overflow-x-auto overflow-y-hidden px-2 border-t border-border" aria-label="Navegación principal">
+        <nav className="flex gap-1 overflow-x-auto overflow-y-hidden px-1 sm:px-4 border-t border-border" aria-label="Navegación principal">
           {visibleNav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
               data-tour={`nav-${item.to}`}
-              onMouseEnter={() => precargar(item.pre)}
-              onFocus={() => precargar(item.pre)}
-              className={({ isActive }) =>
-                cn(
-                  'hlc-sel hlc-sel--pestana min-h-[44px] shrink-0',
-                  isActive && 'is-sel'
-                )
-              }
+              onMouseEnter={() => precargar(precargaDe(item.to))}
+              onFocus={() => precargar(precargaDe(item.to))}
+              className={({ isActive }) => cn('hlc-sel hlc-sel--pestana pestana-app shrink-0', isActive && 'is-sel')}
             >
-              <item.icon className="h-3.5 w-3.5" />
               {item.label}
             </NavLink>
           ))}
@@ -296,10 +270,12 @@ export default function App() {
                 <Route path="/forma-onda" element={<Navigate to="/equipos?tab=medidores" replace />} />
                 <Route path="/reportes" element={<Reportes />} />
                 <Route path="/alarmas" element={<Alarmas />} />
-                <Route path="/comunicaciones" element={<Comunicaciones />} />
-                <Route path="/unifilar" element={<Unifilar />} />
-                <Route path="/unifilar/:id" element={<Unifilar />} />
-                <Route path="/config" element={isAdmin ? <Config /> : <NoAutorizado />} />
+                <Route path="/diagramas" element={<Unifilar />} />
+                <Route path="/diagramas/:id" element={<Unifilar />} />
+                <Route path="/ajustes" element={ajustes} />
+                <Route path="/unifilar/*" element={<RutaVieja />} />
+                <Route path="/config" element={<RutaVieja />} />
+                <Route path="/comunicaciones" element={<RutaVieja />} />
               </Routes>
             </div>
             </Suspense>

@@ -141,7 +141,7 @@ export default function Comunicaciones() {
     return (
       <div className="py-16 text-center text-sm text-muted-foreground">
         No hay equipos de comunicación.{' '}
-        {isAdmin ? <>Cargalos en <Link to="/config" className="underline">Configuración → Dispositivos</Link>.</> : 'Cargalos en Configuración → Dispositivos.'}
+        {isAdmin ? <>Cargalos en <Link to="/ajustes" className="underline">Ajustes → Equipos</Link>.</> : 'Cargalos en Ajustes → Equipos.'}
       </div>
     )
   }

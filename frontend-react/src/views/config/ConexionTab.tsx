@@ -203,7 +203,7 @@ function PlantLinkCard() {
       )}
       <div className="space-y-2">
         <Campo etiqueta={link?.configured ? 'Cambiar código de enlace' : 'Código de enlace'} htmlFor="codigo-enlace"
-          ayuda={link?.configured ? undefined : 'Se genera en la planta, en Configuración → Réplicas.'}>
+          ayuda={link?.configured ? undefined : 'Se genera en la planta, en Ajustes → Réplicas.'}>
           <Textarea id="codigo-enlace" value={code} onChange={e => { setCode(e.target.value); setTest(null) }} rows={3} placeholder="WEGR1-…" />
         </Campo>
         {test && (test.ok

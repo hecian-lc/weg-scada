@@ -18,3 +18,18 @@ export interface SimboloEstadoProps extends Omit<ReactNS.SVGProps<SVGSVGElement>
   className?: string
 }
 export function crearSimboloReact(React: typeof ReactNS): (props: SimboloEstadoProps) => ReactNS.ReactElement | null
+
+export type PrioridadContador = 'alta' | 'media' | 'baja' | 'invalido'
+export type TamanoContador = 'chico' | 'grande'
+export function claseContador(prioridad: PrioridadContador, cantidad: number, tamano?: TamanoContador): string
+export function textoContador(cantidad: number): string
+export function contadorEstado(prioridad: PrioridadContador, cantidad: number, que?: string, opciones?: { tamano?: TamanoContador }): string
+
+export interface ContadorEstadoProps extends Omit<ReactNS.HTMLAttributes<HTMLSpanElement>, 'children'> {
+  prioridad: PrioridadContador
+  cantidad: number
+  que?: string
+  tamano?: TamanoContador
+  className?: string
+}
+export function crearContadorReact(React: typeof ReactNS): (props: ContadorEstadoProps) => ReactNS.ReactElement

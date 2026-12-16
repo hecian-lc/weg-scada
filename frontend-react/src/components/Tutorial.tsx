@@ -6,19 +6,17 @@ import { X } from 'lucide-react'
 export type Paso = { tour?: string; titulo: string; texto: string }
 
 export const PASOS: Paso[] = [
-  { titulo: 'Bienvenido al portal', texto: 'Te mostramos en pocos pasos dónde está cada cosa. Podés salir cuando quieras y volver a verlo con el botón «?» de arriba a la derecha.' },
+  { titulo: 'Bienvenido al portal', texto: 'Te mostramos en pocos pasos dónde está cada cosa. Podés salir cuando quieras y volver a verlo desde el menú de usuario, arriba a la derecha.' },
   { tour: 'nav-/', titulo: 'Dashboard', texto: 'Resumen de la planta en tiempo real: estado de cada bomba, mediciones principales y totales.' },
-  { tour: 'nav-/unifilar', titulo: 'Unifilar', texto: 'Diagrama eléctrico con lo que está energizado. Tocá un equipo para ver sus mediciones y su tendencia; los seccionadores se pueden abrir y cerrar en la vista (solo visual, no maniobra el equipo real).' },
+  { tour: 'nav-/diagramas', titulo: 'Diagramas', texto: 'Unifilar eléctrico con lo que está energizado. Tocá un equipo para ver sus mediciones y su tendencia; los seccionadores se pueden abrir y cerrar en la vista (solo visual, no maniobra el equipo real).' },
   { tour: 'nav-/equipos', titulo: 'Equipos', texto: 'Todos los equipos por tipo: bombas, medidores, reguladores, reconectadores y generadores. Tocá una tarjeta para entrar al detalle, con más datos y su línea de tiempo de estados.' },
   { tour: 'nav-/alarmas', titulo: 'Alarmas', texto: 'Alarmas activas y su historial: qué pasó, en qué equipo y cuándo.' },
   { tour: 'nav-/historicos', titulo: 'Tendencias', texto: 'Gráficos históricos. Elegí el rango arriba, arrastrá sobre un gráfico para hacer zoom y usá «+ Mis gráficos» para armar los tuyos, con las variables y colores que quieras.' },
   { tour: 'nav-/reportes', titulo: 'Reportes', texto: 'Informes en PDF y Excel (energía, arranques, demanda, etc.) y suscripciones para recibirlos por correo.' },
-  { tour: 'nav-/comunicaciones', titulo: 'Comunicaciones', texto: 'Estado de los enlaces y de los equipos de red, para ver rápido si algo se quedó sin comunicación.' },
-  { tour: 'nav-/config', titulo: 'Configuración', texto: 'Solo administradores: equipos, umbrales, usuarios, marca, unifilar y backups.' },
-  { tour: 'estado', titulo: 'Estado de la planta', texto: 'P1: equipos en falla · P2: sin comunicación · P3: alarmas por umbral. Tocá cualquiera para ir a Alarmas.' },
-  { tour: 'tema', titulo: 'Modo claro u oscuro', texto: 'Cambiá los colores de la pantalla según la luz del lugar.' },
-  { tour: 'ayuda', titulo: 'Ayuda', texto: 'Con este botón volvés a ver este tutorial cuando quieras.' },
-  { titulo: '¡Listo!', texto: 'Ya conocés el portal. Ante cualquier duda, tocá «?» arriba a la derecha.' },
+  { tour: 'nav-/ajustes', titulo: 'Ajustes', texto: 'Estado de las comunicaciones y, para administradores, equipos, umbrales, usuarios, marca y backups.' },
+  { tour: 'estado', titulo: 'Estado de la planta', texto: 'Equipos en falla · sin comunicación · alarmas por umbral, siempre en ese orden. Tocá cualquiera para ir a Alarmas.' },
+  { tour: 'menu', titulo: 'Menú de usuario', texto: 'Ayuda y este tutorial, Acerca de, tema claro u oscuro según la luz del lugar, y Cerrar sesión.' },
+  { titulo: '¡Listo!', texto: 'Ya conocés el portal. Para volver a ver el tutorial, abrí el menú de usuario, arriba a la derecha.' },
 ]
 
 const clave = (user: string) => `weg_tutorial_visto:${user || 'anon'}`

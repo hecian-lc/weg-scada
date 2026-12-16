@@ -7,7 +7,7 @@ import { SimboloEstado } from './SimboloEstado'
 export function SinEnlaceBadge({ name }: { name: string }) {
   return (
     <Link
-      to="/comunicaciones"
+      to="/ajustes?tab=comunicaciones"
       className="hlc-estado inline-flex items-center gap-1 border border-border px-3 py-1 text-xs font-bold text-foreground hover:bg-muted"
     >
       <SimboloEstado prioridad="invalido" /><Radio className="h-3 w-3" /> Sin enlace · {name}

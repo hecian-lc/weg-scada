@@ -1,4 +1,4 @@
-// Configuración → Dispositivos: caudalímetros TUF-2000 (por PAS600) y el caudal
+// Ajustes → Dispositivos: caudalímetros TUF-2000 (por PAS600) y el caudal
 // de cada bomba (módulo caudales, spec §4.3). Sin el módulo no se muestra nada.
 import { useState } from 'react'
 import { useConfigStore } from '../../store/config'

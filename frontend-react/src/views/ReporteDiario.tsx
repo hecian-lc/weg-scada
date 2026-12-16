@@ -681,7 +681,7 @@ export default function DailyReport() {
       <p className="text-xs text-muted-foreground px-1">
         {MODE === 'mock'
           ? 'Vista previa (buffer en RAM). En producción el resumen sale del histórico completo (InfluxDB) y el PDF se genera en el servidor.'
-          : `Todos los días, a la hora configurada, el servidor genera automáticamente el PDF del día anterior y lo guarda${isAdmin ? ' (y lo envía por email si está configurado; la hora se cambia en Configuración → Correo)' : ''}.`}
+          : `Todos los días, a la hora configurada, el servidor genera automáticamente el PDF del día anterior y lo guarda${isAdmin ? ' (y lo envía por email si está configurado; la hora se cambia en Ajustes → Correo)' : ''}.`}
       </p>
     </div>
   )

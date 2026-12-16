@@ -39,7 +39,7 @@ export function calcularKpis({ driveList, flowmeters, config, hasCaudales, hero,
     { id: 'potencia', label: 'POTENCIA TOTAL', value: n(drivesKw), unit: 'kW', title: 'Suma de la potencia de las bombas en línea' },
   ]
   // Siempre visibles: sin caudal configurado quedan en "—" con la aclaración en el tooltip
-  const sinCaudal = !hasCaudales ? 'Requiere el módulo Caudales' : 'Sin caudalímetros ni caudal manual configurado (Configuración → Caudales)'
+  const sinCaudal = !hasCaudales ? 'Requiere el módulo Caudales' : 'Sin caudalímetros ni caudal manual configurado (Ajustes → Caudales)'
   out.push({ id: 'caudal', label: 'CAUDAL TOTAL', value: conCaudal ? n(aLps(flow), 1) : '—', unit: UNIDAD_CAUDAL, title: conCaudal ? undefined : sinCaudal })
   if (typeof energiaHero === 'number') out.push({ id: 'energia', label: 'ENERGÍA HOY', value: n(energiaHero), unit: 'kWh' })
   out.push({ id: 'kwhL', label: 'kWh / L', value: conCaudal && flow > 0 ? n(drivesKw / flow / 1000, 6) : '—', unit: '', title: conCaudal ? 'Energía por litro bombeado: potencia de los motores ÷ caudal total' : sinCaudal })

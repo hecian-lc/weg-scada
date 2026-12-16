@@ -2,77 +2,41 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { useDrivesStore, computeStats } from '../store/drives'
 import { useNow } from '../lib/useNow'
-import { Estado, type Prioridad } from './SimboloEstado'
-import { ContadorAlarma } from './ContadorAlarma'
+import { contadoresPlanta } from '../lib/contadores'
+import { claseContador, textoContador } from '../marca/hecian-estados.js'
 
-// Resumen de planta siempre visible en el encabezado: alarmas por prioridad,
-// comunicación y backup. Componente propio para que los mensajes MQTT no
+// Contadores de la franja superior (marca v1.0.0): cuadrados con la cantidad adentro, en orden fijo
+// alta · sin comunicación · baja; en cero, contorno gris. Componente propio para que los mensajes MQTT no
 // re-rendericen toda la App.
-// ponytail: prioridades derivadas del estado en vivo (alta = falla, baja = alarma
-// por umbral, círculo «?» = sin comunicación); pasar a /api/alarms cuando haya ACK.
-export default function StatusBar({ backupErr }: { backupErr: boolean }) {
+export default function StatusBar() {
   const drives = useDrivesStore(s => s.drives)
   const meters = useDrivesStore(s => s.meters)
-  const listo = useDrivesStore(s => s.listo)
+  const conDato = useDrivesStore(s => s.listo && s.connected)
   const s = useMemo(() => computeStats(drives), [drives])
   const metersOff = useMemo(() => [...meters.values()].filter(m => !m.online).length, [meters])
-  const total = s.total + meters.size
-  const online = s.online + meters.size - metersOff
-  // Mismos símbolos que la lista de alarmas: alta = equipos en falla, baja = alarmas por umbral,
-  // dato no válido = equipos sin comunicación. La cantidad va en burbuja (ContadorAlarma); en cero, todo gris.
-  const p: { k: string; prio: Prioridad; n: number; title: string }[] = [
-    { k: 'alta', prio: 'alta', n: s.faults, title: 'Equipos en falla (alta)' },
-    { k: 'com', prio: 'invalido', n: s.offline + metersOff, title: 'Equipos sin comunicación' },
-    { k: 'baja', prio: 'baja', n: s.alarms, title: 'Alarmas por umbral (baja)' },
-  ]
 
   return (
-    <div className="flex items-center gap-4 flex-wrap justify-end">
-      <div className="flex items-center gap-1.5">
-        <span className="hidden lg:inline text-[10px] text-muted-foreground tracking-widest mr-1">ALARMAS</span>
-        {p.map(x => {
-          const activo = listo && x.n > 0
-          return (
-            <Link key={x.k} to="/alarmas" title={`${x.title}: ${listo ? x.n : '—'}`} aria-label={`${x.title}: ${listo ? x.n : '—'}`}
-              className="flex items-center border border-border py-1.5 pl-2 pr-3.5">
-              <ContadorAlarma prioridad={x.prio} n={listo ? x.n : '—'} activo={activo} blink={x.prio === 'alta'} />
-            </Link>
-          )
-        })}
-      </div>
-      <div className="hidden md:flex items-center gap-4 pl-4 border-l border-border">
-        <Dato label="COMUNICACIÓN">
-          {listo && online < total
-            ? <Estado prioridad="invalido" tamano="chico">{online}/{total} en línea</Estado>
-            : <span>{listo ? `${online}/${total} en línea` : '—'}</span>}
-        </Dato>
-        {backupErr && (
-          <Link to="/config?tab=backups" className="no-underline">
-            <Dato label="BACKUP"><span className="font-bold">ERROR</span></Dato>
+    <div className="flex items-center gap-1.5">
+      {contadoresPlanta(s, metersOff, conDato).map(c => {
+        const etiqueta = c.n == null ? `Sin dato de ${c.que}` : `${c.n} ${c.que}`
+        return (
+          <Link key={c.prio} to="/alarmas" title={etiqueta} aria-label={etiqueta}
+            className={`${claseContador(c.prio, c.n ?? 0)} no-underline`}>
+            {c.n == null ? '—' : textoContador(c.n)}
           </Link>
-        )}
-        <Reloj />
-      </div>
-    </div>
-  )
-}
-
-function Dato({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col leading-tight">
-      <span className="text-[10px] text-muted-foreground tracking-widest">{label}</span>
-      <span className="text-xs font-mono text-foreground">{children}</span>
+        )
+      })}
     </div>
   )
 }
 
 // Aparte: re-renderiza cada segundo sin arrastrar al resto
-function Reloj() {
+export function Reloj() {
   const d = new Date(useNow(1000))
   return (
     <div className="flex flex-col leading-tight text-right font-mono">
-      <span className="text-sm font-semibold">{d.toLocaleTimeString('es-AR', { hour12: false })}</span>
-      <span className="text-[11px] text-muted-foreground">{d.toLocaleDateString('es-AR')}</span>
+      <span className="text-[17px] font-semibold">{d.toLocaleTimeString('es-AR', { hour12: false })}</span>
+      <span className="text-xs text-muted-foreground">{d.toLocaleDateString('es-AR')}</span>
     </div>
   )
 }

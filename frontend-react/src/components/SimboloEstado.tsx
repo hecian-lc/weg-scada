@@ -1,8 +1,8 @@
 import React from 'react'
 import { crearSimboloReact, type Prioridad, type Variante } from '../marca/hecian-estados.js'
 
-// Símbolos de estado unificados HECIAN LC (src/marca/hecian-estados.*): alta = cuadrado «1», media = triángulo «2»,
-// baja = rombo «3», invalido = círculo «?» (sin comunicación, dato viejo), suprimida y fuera de servicio en gris.
+// Símbolos de estado unificados HECIAN LC (src/marca/hecian-estados.*, v1.0.0): cuadrados con la prioridad adentro,
+// alta «1», media «2», baja «3» e invalido «?» celeste (sin comunicación, dato viejo); suprimida y fuera de servicio en gris.
 // Lo normal (en marcha, en línea) no lleva símbolo ni color.
 export const SimboloEstado = crearSimboloReact(React)
 export type { Prioridad, Variante }
