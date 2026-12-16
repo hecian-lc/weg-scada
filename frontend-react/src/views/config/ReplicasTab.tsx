@@ -99,7 +99,7 @@ export default function ReplicasTab() {
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-sm">Pegá este código en la réplica (Configuración → Conexión). <strong>Se muestra una sola vez.</strong></p>
+              <p className="text-sm">Pegá este código en la réplica (Ajustes → Conexión). <strong>Se muestra una sola vez.</strong></p>
               <Textarea readOnly value={code} rows={4} aria-label="Código de enlace" />
             </div>
           )}

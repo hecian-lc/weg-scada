@@ -1,8 +1,8 @@
-/* HECIAN LC marca v0.2.0: copia sin cambios del repo de marca (tokens/colores.css), 2026-11-27.
+/* HECIAN LC marca v1.0.0: copia sin cambios del repo de marca (tokens/colores.css, tag v1.0.0), 2026-12-16.
    No editar acá: si la marca cambia, se cambia en el repo de marca y se vuelve a copiar.
    En weg-scada, src/index.css conecta estas variables con los tokens del portal («Puente con la marca»). */
-/* HECIAN LC · tokens de color y tipografía · v0.2.0
-   Fuente: manual de uso del logotipo v1.0 (manual/HECIAN-LC_guia-de-uso.pdf, pág. 8 y 10).
+/* HECIAN LC · tokens de color y tipografía · v1.0.0
+   Fuente: manual de marca v1.1 (manual/MANUAL.md, secciones 3 y 4).
    Se importa UNA vez, antes que cualquier otro estilo. Las pantallas usan solo estos nombres, nunca un color suelto.
    Regla de proporción: la marca vive en carbón, blanco y negro. Los acentos (azul, burdeos, cian) no pasan del 10 %
    de una pieza y nunca se combina más de uno junto al logotipo. */
@@ -20,4 +20,62 @@
   --hlc-fuente-titulos: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif; /* títulos, barra, rotulación */
   --hlc-fuente: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;          /* texto e interfaz */
   --hlc-fuente-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;    /* cifras y mediciones */
+}
+
+/* Marcas de producto (v0.8.0): acento de cada producto en la app, texto sobre ese acento y el acento como
+   texto o trazo sobre el fondo de la pantalla. Reglas: manual/MANUAL.md y logos/productos/README.md.
+   -texto va sobre el relleno (>= 4,5:1); -sobre-fondo va sobre fondos #F4F7FA/#FFFFFF (claro) y #121417/#23272B (oscuro).
+   Mismo patrón de tema que estados/hecian-estados.css. */
+:root {
+  --hlc-producto-frio: #0B7480;
+  --hlc-producto-frio-texto: #FFFFFF;
+  --hlc-producto-frio-sobre-fondo: #0B7480;
+  --hlc-producto-weg: #1F3A68;
+  --hlc-producto-weg-texto: #FFFFFF;
+  --hlc-producto-weg-sobre-fondo: #1F3A68;
+  --hlc-producto-sentrylink: #2E6DB4;
+  --hlc-producto-sentrylink-texto: #FFFFFF;
+  --hlc-producto-sentrylink-sobre-fondo: #2E6DB4;
+  --hlc-producto-energia: #8C1C2B;
+  --hlc-producto-energia-texto: #FFFFFF;
+  --hlc-producto-energia-sobre-fondo: #8C1C2B;
+  --hlc-producto-scada-hecian: #23272B;
+  --hlc-producto-scada-hecian-texto: #F4F7FA;
+  --hlc-producto-scada-hecian-sobre-fondo: #23272B;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hlc-producto-frio: #13A3B4;
+    --hlc-producto-frio-texto: #0D1517;
+    --hlc-producto-frio-sobre-fondo: #3FC1D0;
+    --hlc-producto-weg: #3D62A0;
+    --hlc-producto-weg-texto: #FFFFFF;
+    --hlc-producto-weg-sobre-fondo: #8FA9D6;
+    --hlc-producto-sentrylink: #2E6DB4;
+    --hlc-producto-sentrylink-texto: #FFFFFF;
+    --hlc-producto-sentrylink-sobre-fondo: #7AA8DE;
+    --hlc-producto-energia: #A23448;
+    --hlc-producto-energia-texto: #FFFFFF;
+    --hlc-producto-energia-sobre-fondo: #E08A99;
+    --hlc-producto-scada-hecian: #E8EDF1;
+    --hlc-producto-scada-hecian-texto: #121417;
+    --hlc-producto-scada-hecian-sobre-fondo: #E8EDF1;
+  }
+}
+:root[data-theme="dark"] {
+  --hlc-producto-frio: #13A3B4;
+  --hlc-producto-frio-texto: #0D1517;
+  --hlc-producto-frio-sobre-fondo: #3FC1D0;
+  --hlc-producto-weg: #3D62A0;
+  --hlc-producto-weg-texto: #FFFFFF;
+  --hlc-producto-weg-sobre-fondo: #8FA9D6;
+  --hlc-producto-sentrylink: #2E6DB4;
+  --hlc-producto-sentrylink-texto: #FFFFFF;
+  --hlc-producto-sentrylink-sobre-fondo: #7AA8DE;
+  --hlc-producto-energia: #A23448;
+  --hlc-producto-energia-texto: #FFFFFF;
+  --hlc-producto-energia-sobre-fondo: #E08A99;
+  --hlc-producto-scada-hecian: #E8EDF1;
+  --hlc-producto-scada-hecian-texto: #121417;
+  --hlc-producto-scada-hecian-sobre-fondo: #E8EDF1;
 }

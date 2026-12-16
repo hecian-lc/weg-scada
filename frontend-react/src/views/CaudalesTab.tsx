@@ -79,7 +79,7 @@ export default function CaudalesTab({ data, since, until, fetchRange }: {
   const stacked = useMemo(() => toChart(pts, stackKeys, true), [pts, stackKeys.join()])
 
   if (series.length === 0) {
-    return <div className="text-center text-muted-foreground text-sm py-10">No hay bombas con caudal configurado. Configuralo en <strong>Configuración → Dispositivos</strong>.</div>
+    return <div className="text-center text-muted-foreground text-sm py-10">No hay bombas con caudal configurado. Configuralo en <strong>Ajustes → Dispositivos</strong>.</div>
   }
   const rf = (k: string[], st: boolean) => fetchRange && ((from: string, to: string, ws: number) => fetchRange(from, to, ws).then(d => toChart(fromResp(d), k, st)))
 

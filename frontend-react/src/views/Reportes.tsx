@@ -340,7 +340,7 @@ function ExportReport() {
       }
     }
 
-    // pie de la marca (Configuración → Marca); vacío = sin pie
+    // pie de la marca (Ajustes → Marca); vacío = sin pie
     const pie = useBrandingStore.getState().footer.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string))
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <title>Reporte de Bombas</title>

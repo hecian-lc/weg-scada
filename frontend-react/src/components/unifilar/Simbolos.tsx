@@ -300,7 +300,7 @@ function Sitio({ data }: NP) {
   return (<>
     {bs.map(b => <Handle key={b.id} id={b.id} type="source" position={POSICION[b.lado]} isConnectable={!!editando} style={borne} />)}
     {/* ancho fijo: todos los bloques de sitio iguales; lo que no entra se parte en renglones */}
-    <button type="button" onClick={() => d && navigate(`/unifilar/${d.id}${search}`)}
+    <button type="button" onClick={() => d && navigate(`/diagramas/${d.id}${search}`)}
       className={`w-72 border-2 bg-card p-3 text-left shadow-xs hover:bg-muted **:whitespace-normal! ${s && s.alarmas > 0 ? 'border-(--p1) animate-pulse' : ''}`}
       style={s && s.alarmas === 0 && e ? { borderColor: e.color, borderStyle: e.dash ? 'dashed' : 'solid' } : undefined}>
       {/* con letra más grande el bloque conserva el ancho y crece en alto */}

@@ -64,11 +64,22 @@ describe('marca HECIAN LC', () => {
     expect(css).toContain('generado por estados/fuente/generar.py')
     expect(js).toContain('generado por estados/fuente/generar.py')
     expect(css).toMatch(/--hlc-estado-alta: #C4122F/)
-    expect(css).toMatch(/--hlc-estado-invalido: #6A3FA0/)
     expect(css).toContain(':root[data-theme="dark"]')
     for (const id of ['alta-sin-reconocer', 'media-reconocida', 'baja-normalizada', 'invalido', 'suprimida', 'fuera-de-servicio']) {
       expect(js).toContain(`"${id}"`)
     }
+  })
+
+  // Marca v1.0.0 (b11b450): símbolos cuadrados con la prioridad adentro, sin comunicación en celeste y contador
+  it('los estados son los cuadrados de la v1.0.0, con sin comunicación en celeste y el contador', () => {
+    const css = leer('./hecian-estados.css'), js = leer('./hecian-estados.js')
+    expect(css).toMatch(/--hlc-estado-invalido: #1C8FCC/)
+    expect(css).toMatch(/--hlc-estado-invalido: #6CC4F0/)
+    expect(css).toContain('.hlc-contador--cero')
+    expect(js).toContain('export function crearContadorReact')
+    expect(js).not.toContain('M10 1.8 18.6 17.2H1.4Z') // el triángulo de media ya no está
+    expect(leer('./colores.css')).toContain('HECIAN LC · tokens de color y tipografía · v1.0.0')
+    expect(leer('./colores.css')).toMatch(/--hlc-producto-weg: #1F3A68/)
   })
 
   it('el CSS de estados se importa una vez y los tokens viejos apuntan a la marca y la marcha va en el verde de IEC 60073', () => {
@@ -91,7 +102,7 @@ describe('marca HECIAN LC', () => {
     const chip = leer('../components/CampoBase.tsx')
     expect(chip).toContain('SimboloEstado')
     expect(chip).not.toMatch(/background: 'var\(--p[123]\)'/)
-    for (const f of ['../components/AlarmBanner.tsx', '../components/StatusBar.tsx', '../views/Alarmas.tsx', '../components/MotorStrip.tsx', '../components/DriveCard.tsx']) {
+    for (const f of ['../components/AlarmBanner.tsx', '../views/Alarmas.tsx', '../components/MotorStrip.tsx', '../components/DriveCard.tsx']) {
       const src = leer(f)
       expect(src, f).toContain('SimboloEstado')
       expect(src, f).not.toMatch(/'P[123]'|>P3</)

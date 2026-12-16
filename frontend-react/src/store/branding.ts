@@ -76,7 +76,7 @@ function cached(): Branding {
 }
 
 // Íconos de index.html: isotipo HECIAN LC (marca v0.2.1), con el apple-touch de fondo carbón. Solo un favicon
-// subido en Configuración → Marca los reemplaza; sin él quedan (o vuelven) los de la marca. El original de cada
+// subido en Ajustes → Marca los reemplaza; sin él quedan (o vuelven) los de la marca. El original de cada
 // <link> se guarda en data-marca la primera vez.
 function setIcons(href: string, propio: boolean) {
   for (const rel of ['icon', 'apple-touch-icon']) {

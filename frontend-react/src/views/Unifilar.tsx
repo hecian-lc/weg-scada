@@ -130,7 +130,7 @@ export default function Unifilar() {
 
   // Ubica el equipo en el lienzo y abre su panel; un sitio abre su dibujo
   const irA = (i: ItemAlarma) => {
-    if (i.dibujo) return navigate(`/unifilar/${i.dibujo}${sala ? '?sala=1' : ''}`)
+    if (i.dibujo) return navigate(`/diagramas/${i.dibujo}${sala ? '?sala=1' : ''}`)
     rf?.fitView({ nodes: [{ id: i.id }], padding: 2, maxZoom: 1.5, duration: 400 })
     const n = dibujo?.nodos.find(x => x.id === i.id)
     if (n && CLICABLES.includes(n.tipo)) setSel(n.id)
@@ -150,7 +150,7 @@ export default function Unifilar() {
 
   if (error) return <div role="alert" className="hlc-error justify-center text-sm py-16">No se pudo cargar el unifilar: {error}</div>
   if (!data || !vivos) return <SkeletonVista tarjetas={3} />
-  if (!dibujo || !res) return <div className="text-center text-muted-foreground text-sm py-16">No existe el dibujo «{id}». <Link to="/unifilar" className="text-primary underline">Ir a la red general</Link></div>
+  if (!dibujo || !res) return <div className="text-center text-muted-foreground text-sm py-16">No existe el dibujo «{id}». <Link to="/diagramas" className="text-primary underline">Ir a la red general</Link></div>
 
   const general = data.dibujos.find(d => d.tipo === 'general')
   const nodoSel = dibujo.nodos.find(n => n.id === sel)
@@ -158,7 +158,7 @@ export default function Unifilar() {
 
   return (
     <div className={sala ? `fixed inset-0 z-40 flex flex-col gap-2 bg-background p-3${cursorOculto ? ' cursor-none' : ''}` : 'flex flex-col gap-3 h-full min-h-[480px]'}>
-      {sala && <FranjaSala dibujo={dibujo} general={general} onSalir={() => navigate(`/unifilar/${dibujo.id}`)} />}
+      {sala && <FranjaSala dibujo={dibujo} general={general} onSalir={() => navigate(`/diagramas/${dibujo.id}`)} />}
       {aviso &&<div className="border bg-card px-3 py-2 text-sm" style={{ borderColor: 'var(--p3)', boxShadow: 'inset 4px 0 0 var(--p3)' }}>{aviso}</div>}
       {editando && puedeEditar ? (
         <Suspense fallback={<SkeletonVista tarjetas={3} />}>
@@ -167,13 +167,13 @@ export default function Unifilar() {
       ) : <>
       {!sala && <div className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase bg-card border px-3 min-h-[44px] py-1.5">
         {dibujo.tipo === 'general' ? <span className="font-semibold">{dibujo.nombre}</span> : <>
-          <Link to="/unifilar" className="text-muted-foreground hover:text-foreground hover:underline">{general?.nombre ?? 'Red general'}</Link>
+          <Link to="/diagramas" className="text-muted-foreground hover:text-foreground hover:underline">{general?.nombre ?? 'Red general'}</Link>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
           <span className="font-semibold">{dibujo.nombre}</span>
         </>}
         <div className="ml-auto flex items-center gap-1.5">
           {dibujo.nodos.length > 0 && <Exportar area={area} rf={rf} titulo={dibujo.nombre} planta={planta} />}
-          <button type="button" onClick={() => navigate(`/unifilar/${dibujo.id}?sala=1`)} title="Pantalla para dejar fija en un monitor"
+          <button type="button" onClick={() => navigate(`/diagramas/${dibujo.id}?sala=1`)} title="Pantalla para dejar fija en un monitor"
             className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[30px] text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent"><Monitor className="h-3.5 w-3.5" />Sala de control</button>
           {puedeEditar && (
             <button type="button" onClick={() => setEditando(true)}

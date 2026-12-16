@@ -1,4 +1,4 @@
-// Configuración → Backups (spec backup externo §6): estado, programación, cifrado, destinos e historial.
+// Ajustes → Backups (spec backup externo §6): estado, programación, cifrado, destinos e historial.
 import { SkeletonTabla } from '../../components/ui/skeleton'
 import { useEffect, useMemo, useState } from 'react'
 import { useBackup, backupApi } from '../../store/backup'

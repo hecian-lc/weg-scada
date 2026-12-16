@@ -21,6 +21,7 @@ import CaudalimetrosTab from './CaudalimetrosTab'
 import CampoTab from './CampoTab'
 import GeneradoresTab from './GeneradoresTab'
 import EnlacesTab from './EnlacesTab'
+import Comunicaciones from '../Comunicaciones'
 import { useSearchParams } from 'react-router'
 import { useLicense } from '../../store/license'
 import { useServerStore } from '../../store/server'
@@ -46,7 +47,7 @@ export default function ConfigView() {
 
   useEffect(() => { if (!store.config) store.load() }, [])
 
-  // Sin gate de contraseña propio: la ruta /config ya es solo-admin (por rol).
+  // Sin gate de contraseña propio: la ruta /ajustes ya es solo-admin (por rol).
 
   // Con config ya cargada (falló una recarga tras un guardado) no se desmontan las pestañas ni lo editado
   if (store.error && !store.config) {
@@ -61,6 +62,8 @@ export default function ConfigView() {
   // En réplica, lo que se sincroniza desde planta (equipos y supervisión) es solo lectura
   const soloLectura = (el: JSX.Element) => <fieldset disabled={replica} className="min-w-0">{el}</fieldset>
   const GRUPOS: { id: string; label: string; subs: { id: string; label: string; el: JSX.Element }[] }[] = [
+    // Estado de los enlaces (antes, pestaña Comunicaciones de la barra; rediseño 2026-12)
+    ...(comms ? [{ id: 'comunicaciones', label: 'Comunicaciones', subs: [{ id: 'comunicaciones', label: 'Estado', el: <Comunicaciones /> }] }] : []),
     { id: 'equipos', label: 'Equipos', subs: [
       { id: 'devices', label: 'Bombas', el: soloLectura(<BombasTab />) },
       { id: 'meters', label: 'Medidores', el: soloLectura(<MedidoresTab />) },

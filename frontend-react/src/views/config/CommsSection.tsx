@@ -1,4 +1,4 @@
-// Configuración → Dispositivos: equipos de comunicación (antenas airMAX / routers RUT)
+// Ajustes → Dispositivos: equipos de comunicación (antenas airMAX / routers RUT)
 // y el selector «Conectado por» de los demás equipos. Sin el módulo no se muestra nada.
 import { useState } from 'react'
 import { useConfigStore } from '../../store/config'

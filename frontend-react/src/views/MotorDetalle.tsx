@@ -54,7 +54,7 @@ function datosEquipo(d: Drive, sp: Record<string, number>, nom: NominalConfig = 
       ['Horas energizado', horas(d.hoursEnergized)],
       ['Horas habilitado', horas(d.hoursEnabled)],
     ] },
-    // Datos de placa cargados en Configuración → Bombas (el poller no los lee del equipo: manda valores fijos)
+    // Datos de placa cargados en Ajustes → Bombas (el poller no los lee del equipo: manda valores fijos)
     { titulo: 'Datos nominales', vivo: false, filas: [
       ...(nom.corriente ? [['Corriente nominal', num(nom.corriente, 1, 'A')] as [string, string]] : []),
       ...(nom.tension ? [['Tensión nominal', num(nom.tension, 0, 'V')] as [string, string]] : []),
