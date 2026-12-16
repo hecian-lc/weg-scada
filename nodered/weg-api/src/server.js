@@ -7,7 +7,7 @@ const express = require('express');
 const configRoutes = require('./routes/config');
 const setpointRoutes = require('./routes/setpoints');
 const statusRoutes = require('./routes/status');
-const alarmRoutes = require('./routes/alarms');
+const { createAlarmsRouter } = require('./routes/alarms');
 const alarmLog = require('./services/alarmLog');
 const reportRoutes = require('./routes/reports');
 const { createWaveformRouter, readFromPoller, readFromPlanta } = require('./routes/waveform');
@@ -151,7 +151,7 @@ require('./services/reports').setLicenseGetter(licenseState.get);
 app.use('/api/config', configRoutes);
 app.use('/api/setpoints', setpointRoutes);
 app.use('/api/status', statusRoutes);
-app.use('/api/alarms', alarmRoutes);
+app.use('/api/alarms', createAlarmsRouter());
 app.use('/api/reports', reportRoutes);
 // Conexión de la oficina a planta: replica.json (enlazada desde la UI) o REPLICA_SOURCE/REPLICA_TOKEN del .env
 const replicaLinkStore = createLinkStore({ file: path.join(CONFIG_DIR, 'replica.json') });
