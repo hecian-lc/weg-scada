@@ -1,8 +1,10 @@
 /**
- * Alarmas — activas e historial (inicio/fin/duración) desde InfluxDB.
+ * Alarmas — activas e historial (inicio/fin/duración/reconocimiento) desde InfluxDB.
  *
  * GET /api/alarms?from=&to=&device= devuelve los intervalos que se solapan con
- * el rango (end null = sigue activa). Las activas se refrescan cada 10 s.
+ * el rango (end null = sigue activa). GET /api/alarms/activas: vigentes y
+ * normalizadas sin reconocer, se refrescan cada 10 s. Reconocer (ISA-18.2):
+ * POST /api/alarms/ack {device,type,start} y POST /api/alarms/ack-todas.
  */
 
 import { useCallback, useEffect, useMemo, useState, useDeferredValue } from 'react'
@@ -11,11 +13,16 @@ import { Estado } from '../components/SimboloEstado'
 import { prioridadAlarma, ORDEN_PRIO, type PrioAlarma } from '@/lib/prioridadAlarma'
 import { apiJson } from '@/lib/api'
 import { descargarCSV } from '@/lib/csv'
+import { Button } from '@/components/ui/button'
 import { useDrivesStore, selectDriveList } from '../store/drives'
+import { useServerStore } from '../store/server'
 import { useConfigStore } from '../store/config'
 import VerEnUnifilar from '../components/unifilar/VerEnUnifilar'
 
-interface Alarm { device: string; type: string; text: string; start: number; end: number | null }
+interface Ack { user: string; ts: number }
+// pendiente: pide reconocimiento y nadie lo dio (sin comunicación nunca lo pide)
+interface Alarm { device: string; type: string; text: string; start: number; end: number | null; ack?: Ack | null; pendiente?: boolean }
+type Variante = 'sin-reconocer' | 'reconocida' | 'normalizada'
 
 const TYPE_LABEL: Record<string, string> = {
   FALLA: 'Falla',
@@ -37,18 +44,38 @@ const PRIO_TXT: Record<Prio, string> = { alta: 'ALTA', media: 'MEDIA', baja: 'BA
 // Filete de color a la izquierda de la fila activa
 const PRIO_COLOR: Record<Prio, string> = { alta: 'var(--p1)', media: 'var(--p2)', baja: 'var(--p3)', invalido: 'var(--st-com)' }
 
+// relleno = activa sin reconocer, contorno = reconocida (o ya no lo pide), punteado = normalizada sin reconocer
+const variante = (a: Alarm): Variante => !a.pendiente ? 'reconocida' : a.end === null ? 'sin-reconocer' : 'normalizada'
+const ESTADO_TXT: Record<Variante, string> = { 'sin-reconocer': 'Sin reconocer', reconocida: 'Reconocida', normalizada: 'Normalizada sin reconocer' }
+const fmtHora = (ms: number) => {
+  const d = new Date(ms)
+  const hora = d.toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit', hour12: false })
+  return dayStr(d) === dayStr(new Date()) ? hora : `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${hora}`
+}
+// Columna «Reconocimiento» del historial
+const reconocimiento = (a: Alarm) =>
+  a.ack ? `Reconocida por ${a.ack.user}, ${fmtHora(a.ack.ts)}` : a.pendiente ? ESTADO_TXT[variante(a)] : '—'
+const clave = (a: Alarm) => `${a.device}|${a.type}|${a.start}`
+
 const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 // Demo sin backend: unas alarmas de muestra para ver la pantalla
 const demo = (): Alarm[] => {
   const t = Date.now(), m = 60_000
-  return [
-    { device: 'SAER 3', type: 'FALLA', text: 'Falla F070 — sobrecorriente', start: t - 4 * m, end: null },
-    { device: 'SAER 8', type: 'SIN_COMUNICACION', text: 'Sin respuesta Modbus', start: t - 38 * m, end: null },
-    { device: 'SAER 2', type: 'TEMP_ALTA', text: 'Temperatura 71 °C', start: t - 12 * m, end: null },
-    { device: 'SAER 1', type: 'CORRIENTE_ALTA', text: 'Corriente 612 A', start: t - 26 * 60 * m, end: t - 25 * 60 * m },
-    { device: 'Reco Sitio Sur', type: 'DISPARO', text: 'Disparo por sobrecorriente fase B', start: t - 50 * 60 * m, end: t - 49 * 60 * m },
-  ]
+  return demoAcks([
+    { device: 'SAER 3', type: 'FALLA', text: 'Falla F070 — sobrecorriente', start: t - 4 * m, end: null, ack: null, pendiente: true },
+    { device: 'SAER 8', type: 'SIN_COMUNICACION', text: 'Sin respuesta Modbus', start: t - 38 * m, end: null, ack: null, pendiente: false },
+    { device: 'SAER 2', type: 'TEMP_ALTA', text: 'Temperatura 71 °C', start: t - 12 * m, end: null, ack: null, pendiente: true },
+    { device: 'SAER 5', type: 'FALLA', text: 'Falla F033 — subtensión', start: t - 3 * 60 * m, end: t - 3 * 60 * m + 214_000, ack: null, pendiente: true },
+    { device: 'SAER 1', type: 'CORRIENTE_ALTA', text: 'Corriente 612 A', start: t - 26 * 60 * m, end: t - 25 * 60 * m, ack: { user: 'demo', ts: t - 26 * 60 * m + 2 * m }, pendiente: false },
+    { device: 'Reco Sitio Sur', type: 'DISPARO', text: 'Disparo por sobrecorriente fase B', start: t - 50 * 60 * m, end: t - 49 * 60 * m, ack: { user: 'admin', ts: t - 50 * 60 * m + m }, pendiente: false },
+  ])
 }
+// Demo: los reconocimientos viven en memoria (por device|type, el inicio de la muestra se mueve con el reloj)
+const demoAck = new Map<string, Ack>()
+const demoAcks = (as: Alarm[]) => as.map(a => {
+  const ack = demoAck.get(`${a.device}|${a.type}`)
+  return ack && a.pendiente ? { ...a, ack, pendiente: false } : a
+})
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const dayStr = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -90,6 +117,9 @@ export default function Alarmas() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now())
+  const replica = useServerStore(s => s.replica)
+  const [acking, setAcking] = useState(false)
+  const [ackError, setAckError] = useState<string | null>(null)
 
   const loadHistory = useCallback(async () => {
     setLoading(true); setError(null)
@@ -110,8 +140,8 @@ export default function Alarmas() {
 
   const loadActive = useCallback(async () => {
     try {
-      const r = MODE === 'mock' ? { alarms: demo() } : await apiJson<{ alarms: Alarm[] }>(`/alarms?from=${Date.now()}`)
-      cache.active = r.alarms.filter(a => a.end === null).sort((a, b) => ORDEN[prio(a.type)] - ORDEN[prio(b.type)] || b.start - a.start)
+      const r = MODE === 'mock' ? { alarms: demo() } : await apiJson<{ alarms: Alarm[] }>('/alarms/activas')
+      cache.active = r.alarms.filter(a => a.end === null || a.pendiente).sort((a, b) => ORDEN[prio(a.type)] - ORDEN[prio(b.type)] || b.start - a.start)
       setActive(cache.active); setNow(Date.now())
     } catch { /* el error ya se muestra con el historial */ }
   }, [])
@@ -123,21 +153,41 @@ export default function Alarmas() {
     return () => clearInterval(id)
   }, [loadActive])
 
+  // Reconocer una (a) o todas las pendientes (sin a); después se recargan activas e historial
+  const reconocer = async (a?: Alarm) => {
+    setAcking(true); setAckError(null)
+    try {
+      if (MODE === 'mock') {
+        for (const x of a ? [a] : demo().filter(x => x.pendiente)) demoAck.set(`${x.device}|${x.type}`, { user: 'demo', ts: Date.now() })
+      } else if (a) {
+        await apiJson('/alarms/ack', { method: 'POST', body: JSON.stringify({ device: a.device, type: a.type, start: a.start }) })
+      } else {
+        await apiJson('/alarms/ack-todas', { method: 'POST' })
+      }
+      await Promise.all([loadActive(), loadHistory()])
+    } catch (e) {
+      setAckError((e as Error).message)
+    } finally { setAcking(false) }
+  }
+  const pendientes = active.filter(a => a.pendiente).length
+  const sinAck = replica ? 'Servidor réplica: las alarmas se reconocen en planta' : undefined
+
   const exportCsv = () => descargarCSV(`alarmas_${from}_${to}.csv`,
-    ['Inicio', 'Fin', 'Duración', 'Equipo', 'Tipo', 'Detalle'],
+    ['Inicio', 'Fin', 'Duración', 'Equipo', 'Tipo', 'Detalle', 'Reconocimiento'],
     history.map(a => [
       fmtTs(a.start), a.end ? fmtTs(a.end) : 'Activa', fmtDur((a.end ?? now) - a.start),
-      label(a.device), tipoLabel(a.type), a.text,
+      label(a.device), tipoLabel(a.type), a.text, reconocimiento(a),
     ]))
 
-  const cuenta = (p: Prio) => active.filter(a => prio(a.type) === p).length
+  const cuenta = (p: Prio) => active.filter(a => a.end === null && prio(a.type) === p).length
+  const sinReconocer = (p: Prio) => active.some(a => a.end === null && a.pendiente && prio(a.type) === p)
   const ctrl = 'hlc-entrada w-auto max-md:min-h-[44px]'
   const th = 'text-left font-medium px-3 py-2 border-b'
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Activas: ordenadas por prioridad; símbolo + texto, y el filete de color a la izquierda es la prioridad.
-          Sin ACK en el backend todas van como «sin reconocer»: símbolo relleno y fila en negrita */}
+      {/* Activas: vigentes y normalizadas sin reconocer, ordenadas por prioridad; símbolo + texto, y el filete de
+          color a la izquierda es la prioridad. Sin reconocer: símbolo relleno y fila en negrita */}
       <section aria-labelledby="t-act" className="bg-card border">
         <header className="flex items-center gap-2 px-3 py-2 border-b">
           <h1 id="t-act" className="text-xs font-bold tracking-widest mr-auto">ALARMAS ACTIVAS</h1>
@@ -145,33 +195,46 @@ export default function Alarmas() {
             const n = cuenta(p)
             return (
               <span key={p} title={`${PRIO_TXT[p]}: ${n}`} className={`px-1.5 py-0.5 border border-border text-[11px] font-bold tracking-wider whitespace-nowrap ${n > 0 ? 'text-foreground' : 'text-muted-foreground opacity-60'}`}>
-                <Estado prioridad={p} variante={n > 0 ? 'sin-reconocer' : 'reconocida'} blink={n > 0 && p === 'alta'}>{PRIO_TXT[p]} {n}</Estado>
+                <Estado prioridad={p} variante={sinReconocer(p) ? 'sin-reconocer' : 'reconocida'} blink={sinReconocer(p) && p === 'alta'}>{PRIO_TXT[p]} {n}</Estado>
               </span>
             )
           })}
+          <Button variant="outline" disabled={!pendientes || acking || replica} title={sinAck} onClick={() => reconocer()} className="max-md:[--alto:44px]">
+            Reconocer todas ({pendientes})
+          </Button>
         </header>
+        {ackError && <div role="alert" className="hlc-error px-3 pt-3 text-sm">No se pudo reconocer: {ackError}</div>}
         {active.length === 0 ? (
           <div className="px-3 py-4 text-sm text-muted-foreground">Sin alarmas activas.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] table-fixed border-collapse text-[13px]">
+            <table className="w-full min-w-[960px] table-fixed border-collapse text-[13px]">
               <thead>
                 <tr className="text-[11px] tracking-wider text-muted-foreground">
                   <th scope="col" className={`${th} w-[100px]`}>PRIORIDAD</th><th scope="col" className={`${th} w-[17%]`}>EQUIPO</th><th scope="col" className={`${th} w-[18%]`}>EVENTO</th>
                   <th scope="col" className={th}>DETALLE</th><th scope="col" className={`${th} w-[170px]`}>DESDE</th><th scope="col" className={`${th} w-[120px]`}>DURACIÓN</th>
+                  <th scope="col" className={`${th} w-[190px]`}>ESTADO</th><th scope="col" className={`${th} w-[120px]`}><span className="sr-only">Acción</span></th>
                 </tr>
               </thead>
               <tbody>
                 {active.map(a => {
                   const p = prio(a.type)
+                  const v = variante(a)
                   return (
-                    <tr key={`${a.device}|${a.type}`} className="hlc-alarma--sin-reconocer border-b border-border/60" style={{ boxShadow: `inset 4px 0 0 ${PRIO_COLOR[p]}` }}>
-                      <td className="px-3 py-2 text-[11px] tracking-wider whitespace-nowrap"><Estado prioridad={p} blink={p === 'alta'}>{PRIO_TXT[p]}</Estado></td>
+                    <tr key={clave(a)} className={`${v === 'sin-reconocer' ? 'hlc-alarma--sin-reconocer ' : ''}border-b border-border/60`} style={{ boxShadow: `inset 4px 0 0 ${PRIO_COLOR[p]}` }}>
+                      <td className="px-3 py-2 text-[11px] tracking-wider whitespace-nowrap"><Estado prioridad={p} variante={v} blink={p === 'alta' && v === 'sin-reconocer'}>{PRIO_TXT[p]}</Estado></td>
                       <td className="px-3 py-2 font-semibold"><span className="inline-flex items-center gap-1">{label(a.device)}<VerEnUnifilar equipo={a.device} /></span></td>
                       <td className="px-3 py-2 font-semibold tracking-wide uppercase">{tipoLabel(a.type)}</td>
                       <td className="px-3 py-2">{a.text}</td>
                       <td className="px-3 py-2 font-mono tabular-nums whitespace-nowrap text-muted-foreground">{fmtTs(a.start)}</td>
-                      <td className="px-3 py-2 font-mono tabular-nums whitespace-nowrap">{fmtDur(now - a.start)}</td>
+                      <td className="px-3 py-2 font-mono tabular-nums whitespace-nowrap">{a.end ? <span className="text-muted-foreground">Normalizada</span> : fmtDur(now - a.start)}</td>
+                      <td className="px-3 py-2">{a.ack ? <span title={reconocimiento(a)}>Reconocida</span> : a.pendiente ? ESTADO_TXT[v] : '—'}</td>
+                      <td className="px-3 py-1.5 text-right">
+                        {a.pendiente && (
+                          <Button variant="outline" size="sm" disabled={acking || replica} title={sinAck} onClick={() => reconocer(a)}
+                            aria-label={`Reconocer ${tipoLabel(a.type)} de ${label(a.device)}`} className="max-md:[--alto:44px]">Reconocer</Button>
+                        )}
+                      </td>
                     </tr>
                   )
                 })}
@@ -209,26 +272,27 @@ export default function Alarmas() {
           <div className="px-3 py-4 text-sm text-muted-foreground">Sin alarmas en el rango.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] table-fixed border-collapse text-[13px]">
+            <table className="w-full min-w-[1040px] table-fixed border-collapse text-[13px]">
               <thead>
                 <tr className="text-[11px] tracking-wider text-muted-foreground">
                   <th scope="col" className={`${th} w-[100px]`}>PRIORIDAD</th><th scope="col" className={`${th} w-[160px]`}>INICIO</th><th scope="col" className={`${th} w-[160px]`}>FIN</th><th scope="col" className={`${th} w-[110px]`}>DURACIÓN</th>
                   <th scope="col" className={`${th} w-[15%]`}>EQUIPO</th><th scope="col" className={`${th} w-[16%]`}>EVENTO</th><th scope="col" className={th}>DETALLE</th>
+                  <th scope="col" className={`${th} w-[220px]`}>RECONOCIMIENTO</th>
                 </tr>
               </thead>
               <tbody>
                 {history.map(a => {
                   const p = prio(a.type)
                   return (
-                    <tr key={`${a.device}|${a.type}|${a.start}`} className="border-b border-border/60 hover:bg-accent/40">
-                      {/* activa = sin reconocer (relleno); terminada = solo contorno */}
-                      <td className="px-3 py-1.5 text-[11px] font-bold tracking-wider whitespace-nowrap"><Estado prioridad={p} variante={a.end ? 'reconocida' : 'sin-reconocer'} tamano="chico">{PRIO_TXT[p]}</Estado></td>
+                    <tr key={clave(a)} className="border-b border-border/60 hover:bg-accent/40">
+                      <td className="px-3 py-1.5 text-[11px] font-bold tracking-wider whitespace-nowrap"><Estado prioridad={p} variante={variante(a)} tamano="chico">{PRIO_TXT[p]}</Estado></td>
                       <td className="px-3 py-1.5 font-mono tabular-nums whitespace-nowrap text-muted-foreground">{fmtTs(a.start)}</td>
                       <td className="px-3 py-1.5 font-mono tabular-nums whitespace-nowrap">{a.end ? <span className="text-muted-foreground">{fmtTs(a.end)}</span> : <span className="font-bold">ACTIVA</span>}</td>
                       <td className="px-3 py-1.5 font-mono tabular-nums whitespace-nowrap">{fmtDur((a.end ?? now) - a.start)}</td>
                       <td className="px-3 py-1.5 font-semibold"><span className="inline-flex items-center gap-1">{label(a.device)}<VerEnUnifilar equipo={a.device} /></span></td>
                       <td className="px-3 py-1.5 uppercase tracking-wide text-[12px]">{tipoLabel(a.type)}</td>
                       <td className="px-3 py-1.5">{a.text}</td>
+                      <td className="px-3 py-1.5 text-muted-foreground">{reconocimiento(a)}</td>
                     </tr>
                   )
                 })}
