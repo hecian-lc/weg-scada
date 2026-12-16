@@ -283,3 +283,10 @@
 .pestana-app.is-sel, .pestana-app[aria-current]:not([aria-current="false"]) { border-bottom-color: var(--hlc-producto-weg-sobre-fondo); }
 /* Contadores de la franja: 44 px en el celular (blanco táctil); 32 px en escritorio, como la marca */
 @media (max-width: 639px) { .franja-contadores .hlc-contador { --lado: 44px; font-size: 20px; padding: 0 8px; } }
+/* Control segmentado gris (canvas del rediseño): fondo suave, el elegido en el color del panel con un filete.
+   Distinto de .hlc-segmentado de la marca, que pinta el elegido en --hlc-accion. */
+.segmentado { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--hlc-panel-2); border-radius: 4px; max-width: 100%; }
+.segmentado .hlc-sel { min-height: 30px; color: var(--hlc-texto-2); }
+.segmentado .hlc-sel[aria-pressed="true"] { background: var(--hlc-panel); border-color: transparent; box-shadow: 0 0 0 1px var(--hlc-linea); color: var(--hlc-texto); font-weight: 600; }
+.segmentado-n { font: 500 11px/1 var(--hlc-fuente-mono, monospace); color: var(--hlc-texto-2); }
+@media (max-width: 767px) { .segmentado .hlc-sel { min-height: 44px; } }

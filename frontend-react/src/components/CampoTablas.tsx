@@ -3,6 +3,8 @@ import { Chip, EstadoConexion, fmt, num } from './CampoBase'
 import { volt } from './Mimico'
 import { regDatos, pctTap } from './RegCard'
 import { recoDatos, VIDA_MIN } from './RecoCard'
+import EstadoEquipo from './EstadoEquipo'
+import { estadoEquipo } from '../lib/estadoEquipo'
 
 // Tablas compactas de Equipos: una fila por equipo, columnas de ancho fijo
 // (nada se mueve cuando cambian los valores). Tocar una fila abre el detalle.
@@ -64,7 +66,7 @@ export function RegTabla({ regs, campo, colores, onOpen }: {
                 <td className={td}><Nombre cfg={cfg} color={colores?.[i % colores.length]} /></td>
                 {!d.live ? <td className={td} colSpan={7}><EstadoConexion st={st} /></td> : <>
                   <td className={td}>
-                    <span className="text-[11px] font-bold tracking-wider" style={d.manual ? { color: 'var(--p3-text)' } : undefined}>{d.v.auto == null ? '—' : d.manual ? 'MANUAL' : 'AUTO'}</span>
+                    <span className="text-[11px] font-bold tracking-wider">{d.v.auto == null ? '—' : d.manual ? 'MANUAL' : 'AUTO'}</span>
                     <span className="text-[11px] text-muted-foreground"> · {d.v.remoto === 1 || d.v.remoto === true ? 'REM' : d.v.remoto === 0 || d.v.remoto === false ? 'LOC' : '—'}</span>
                   </td>
                   <td className={td}>
@@ -130,12 +132,8 @@ export function RecoTabla({ recos, campo, onOpen }: { recos: CampoConfig[]; camp
                 <td className={td}><Nombre cfg={cfg} /></td>
                 {!d.live ? <td className={td} colSpan={8}><EstadoConexion st={st} /></td> : <>
                   <td className={td}>
-                    <div className="flex items-center gap-2">
-                      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className={d.e === 'disparo' ? 'blink' : undefined}>
-                        <rect x="2" y="2" width="12" height="12" style={{ fill: d.sym.fill, stroke: d.sym.stroke, strokeWidth: 2 }} />
-                      </svg>
-                      <span className="text-[11px] font-bold tracking-wider" style={d.e === 'disparo' ? { color: 'var(--p1-text)' } : undefined}>{d.sym.txt}</span>
-                    </div>
+                    {d.e ? <EstadoEquipo chico e={estadoEquipo({ online: true, marcha: d.e === 'cerrado' ? 'cerrado' : 'abierto', falla: d.e === 'disparo' ? 'Disparo' : null })} />
+                      : <span className="text-muted-foreground">—</span>}
                   </td>
                   <td className={td}>
                     <div className="flex gap-1 overflow-hidden whitespace-nowrap">

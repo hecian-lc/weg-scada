@@ -1,23 +1,34 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import { useDrivesStore, computeStats } from '../store/drives'
+import { useAlarmasStore, sondearAlarmas } from '../store/alarmas'
 import { useNow } from '../lib/useNow'
 import { contadoresPlanta } from '../lib/contadores'
+import { conteoActivas, type Conteo } from '../lib/alarmas'
 import { claseContador, textoContador } from '../marca/hecian-estados.js'
 
 // Contadores de la franja superior (marca v1.0.0): cuadrados con la cantidad adentro, en orden fijo
-// alta · sin comunicación · baja; en cero, contorno gris. Componente propio para que los mensajes MQTT no
-// re-rendericen toda la App.
+// alta · sin comunicación · baja; en cero, contorno gris. Cuentan las alarmas vigentes de /api/alarms/activas
+// (lo mismo que lista la vista Alarmas); mientras no llega la primera respuesta, el estado en vivo.
+// Componente propio para que los mensajes MQTT no re-rendericen toda la App.
 export default function StatusBar() {
   const drives = useDrivesStore(s => s.drives)
   const meters = useDrivesStore(s => s.meters)
   const conDato = useDrivesStore(s => s.listo && s.connected)
-  const s = useMemo(() => computeStats(drives), [drives])
-  const metersOff = useMemo(() => [...meters.values()].filter(m => !m.online).length, [meters])
+  const activas = useAlarmasStore(s => s.activas)
+  useEffect(sondearAlarmas, [])
+
+  const conteo = useMemo((): Conteo | null => {
+    if (activas) return conteoActivas(activas)
+    if (!conDato) return null
+    const s = computeStats(drives)
+    const metersOff = [...meters.values()].filter(m => !m.online).length
+    return { alta: s.faults, media: 0, invalido: s.offline + metersOff, baja: s.alarms }
+  }, [activas, conDato, drives, meters])
 
   return (
     <div className="flex items-center gap-1.5">
-      {contadoresPlanta(s, metersOff, conDato).map(c => {
+      {contadoresPlanta(conteo).map(c => {
         const etiqueta = c.n == null ? `Sin dato de ${c.que}` : `${c.n} ${c.que}`
         return (
           <Link key={c.prio} to="/alarmas" title={etiqueta} aria-label={etiqueta}

@@ -135,3 +135,11 @@ test('toLine del ack lleva tag ev=ack, usuario e inicio', () => {
     'alarm_events,device=SAER\\ 3,type=FALLA,ev=ack status="ack",text="",user="de\\"mo",start="1000" 7'
   );
 });
+
+test('activas: varios pedidos seguidos leen Influx una sola vez', async () => {
+  const alarmLog = require('../src/services/alarmLog');
+  let lecturas = 0;
+  const io = { read: async () => { lecturas++; return []; }, write: async () => {} };
+  await Promise.all([alarmLog.active(io), alarmLog.active(io), alarmLog.active(io)]);
+  assert.equal(lecturas, 1);
+});

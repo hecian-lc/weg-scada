@@ -241,8 +241,17 @@ async function history({ from, to, device } = {}, io = influxIo) {
     .sort((a, b) => b.start - a.start);
 }
 
+// Cada navegador la pide cada 10 s (contadores de la franja): una sola lectura de Influx cada ACTIVAS_MS,
+// compartida por todos los pedidos. Un reconocimiento la invalida.
+const ACTIVAS_MS = 5000;
+const cacheActivas = new WeakMap(); // io -> { ts, p }
 async function active(io = influxIo) {
-  return activas(withAcks(await io.read()));
+  const c = cacheActivas.get(io);
+  if (c && Date.now() - c.ts < ACTIVAS_MS) return c.p;
+  const p = io.read().then((ev) => activas(withAcks(ev)));
+  cacheActivas.set(io, { ts: Date.now(), p });
+  p.catch(() => cacheActivas.delete(io));
+  return p;
 }
 
 // Reconoce una alarma (sel = {device, type, start}) o todas las pendientes (sel null).
@@ -254,6 +263,7 @@ async function acknowledge(sel, user, io = influxIo) {
   }
   const events = ackEvents(intervals, sel, user, Date.now());
   if (events.length) await io.write(events);
+  cacheActivas.delete(io);
   return { found: true, acked: events.length };
 }
 

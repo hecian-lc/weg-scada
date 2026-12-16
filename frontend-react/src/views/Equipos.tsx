@@ -1,9 +1,7 @@
 import { SkeletonVista } from '../components/ui/skeleton'
-import { useMemo, type ComponentType } from 'react'
+import { useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Zap } from 'lucide-react'
 import Generadores from './Generadores'
-import { IconoMedidor, IconoReconectador, IconoRegulador, IconoTabla, IconoVariador } from '../components/IconosEquipo'
 import { useDrivesStore, selectDriveList, selectMeterList } from '../store/drives'
 import { useConfigStore } from '../store/config'
 import { useLicense } from '../store/license'
@@ -16,7 +14,7 @@ import Fasorial, { fasorEquipos, porBanco } from '../components/Fasorial'
 import { colorFase, faseDeIndice } from '@/lib/paleta'
 import { Chip } from '../components/CampoBase'
 import Mimico from '../components/Mimico'
-import { cn } from '@/lib/utils'
+import Segmentado from '../components/Segmentado'
 import { useDailyStats } from '@/lib/useDailyEnergy'
 
 // Diferencia de taps entre fases de un banco a partir de la cual se avisa
@@ -56,13 +54,14 @@ export default function Equipos() {
   // bancos colapsados: preferencia de este navegador
   // mímico desplegado por banco (sesión)
 
-  const tabs: { key: Tab; label: string; count?: number; Icono: ComponentType<{ className?: string }> }[] = [
-    { key: 'variables', label: 'Variables', Icono: IconoTabla },
-    { key: 'motores', label: 'Motores', count: driveList.length, Icono: IconoVariador },
-    ...(meterList.length ? [{ key: 'medidores' as Tab, label: 'Medidores', count: meterList.length, Icono: IconoMedidor }] : []),
-    ...(regs.length ? [{ key: 'reguladores' as Tab, label: 'Reguladores', count: regs.length, Icono: IconoRegulador }] : []),
-    ...(recos.length ? [{ key: 'reconectadores' as Tab, label: 'Reconectadores', count: recos.length, Icono: IconoReconectador }] : []),
-    ...(gens.length ? [{ key: 'generadores' as Tab, label: 'Generadores', count: gens.length, Icono: Zap }] : []),
+  // Subpestañas en control segmentado gris, sin íconos, con la cantidad
+  const tabs: { key: Tab; label: string; count?: number }[] = [
+    { key: 'variables', label: 'Variables' },
+    { key: 'motores', label: 'Motores', count: driveList.length },
+    ...(meterList.length ? [{ key: 'medidores' as Tab, label: 'Medidores', count: meterList.length }] : []),
+    ...(regs.length ? [{ key: 'reguladores' as Tab, label: 'Reguladores', count: regs.length }] : []),
+    ...(recos.length ? [{ key: 'reconectadores' as Tab, label: 'Reconectadores', count: recos.length }] : []),
+    ...(gens.length ? [{ key: 'generadores' as Tab, label: 'Generadores', count: gens.length }] : []),
   ]
   const [params, setParams] = useSearchParams()
   const pedido = params.get('tab') as Tab | null
@@ -72,20 +71,8 @@ export default function Equipos() {
 
   return (
     <div className="flex flex-col gap-2">
-      <nav aria-label="Tipo de equipo" className="hlc-pestanas overflow-y-hidden bg-card border border-b-(--hlc-linea)">
-        {tabs.map(t => (
-          <button key={t.key} type="button" onClick={() => setParams({ tab: t.key }, { replace: true })}
-            aria-current={tab === t.key ? 'page' : undefined}
-            className={cn(
-              'hlc-sel hlc-sel--pestana min-h-[44px] shrink-0',
-              tab === t.key && 'is-sel'
-            )}>
-            <t.Icono className="h-4 w-4 shrink-0" />
-            {t.label}
-            {t.count != null && <span className="font-mono text-[11px] text-muted-foreground">{t.count}</span>}
-          </button>
-        ))}
-      </nav>
+      <Segmentado etiqueta="Tipo de equipo" items={tabs.map(t => ({ key: t.key, label: t.label, n: t.count }))} valor={tab}
+        onCambio={k => setParams({ tab: k }, { replace: true })} />
 
       {tab === 'variables' ? (
         driveList.length > 0 && configReady ? <DriveTable drives={driveList} gaugeZones={gaugeZones} /> : esperando

@@ -53,7 +53,7 @@ export default memo(function RegCard({ st, cfg, onOpen }: { st?: CampoState; cfg
       {live ? (
         <div className="p-3 flex flex-col gap-3">
           <div className="flex flex-wrap content-start gap-1.5 min-h-[52px]">
-            <Chip tono={manual ? 'p3' : 'off'}>{v.auto == null ? 'MODO —' : manual ? 'MANUAL' : 'AUTO'}</Chip>
+            <Chip tono="off">{v.auto == null ? 'MODO —' : manual ? 'MANUAL' : 'AUTO'}</Chip>
             <Chip tono="info">{v.remoto === 1 || v.remoto === true ? 'REMOTO' : v.remoto === 0 || v.remoto === false ? 'LOCAL' : '—'}</Chip>
             {(enRango != null || sobre != null || bajo != null) && (
               <Chip tono={fuera ? 'p3' : 'off'}>{sobre ? 'SOBRE EL RANGO' : bajo ? 'BAJO EL RANGO' : fuera ? 'FUERA DE RANGO' : 'EN RANGO'}</Chip>
