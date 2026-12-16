@@ -5,6 +5,12 @@
 // device/type y fields status ("start"|"end") y text. Usa las mismas banderas
 // que publica el poller y muestra el Dashboard, así el historial coincide con
 // "Alarmas activas". Independiente del cooldown de avisos de alerts.js.
+//
+// Reconocimiento (ISA-18.2): un evento status "ack" (tag ev=ack, para no
+// pisar un start/end del mismo milisegundo) con fields user y start (inicio de
+// la alarma que reconoce). Una alarma que se normaliza sin reconocer sigue
+// pendiente hasta que alguien la reconozca. Un evento "ack_desde" marca cuándo
+// empezó a registrarse el reconocimiento: lo terminado antes no lo pide.
 
 const http = require('http');
 const configService = require('./config');
@@ -73,7 +79,7 @@ function toIntervals(events) {
       if (!open.has(k)) open.set(k, { device: e.device, type: e.type, text: e.text, start: e.ts, end: null });
     } else if (e.status === 'text') {
       if (open.has(k)) open.get(k).text = e.text;
-    } else if (open.has(k)) {
+    } else if (e.status === 'end' && open.has(k)) {
       const a = open.get(k);
       a.end = e.ts;
       out.push(a);
@@ -88,7 +94,43 @@ const escTag = (s) => String(s).replace(/[,= ]/g, (c) => `\\${c}`);
 const escStr = (s) => String(s).replace(/[\\"]/g, (c) => `\\${c}`);
 
 function toLine(e) {
-  return `${MEASUREMENT},device=${escTag(e.device)},type=${escTag(e.type)} status="${e.status}",text="${escStr(e.text)}" ${e.ts}`;
+  const tags = `${MEASUREMENT},device=${escTag(e.device)},type=${escTag(e.type)}`;
+  if (e.status === 'ack') {
+    return `${tags},ev=ack status="ack",text="",user="${escStr(e.user)}",start="${e.start}" ${e.ts}`;
+  }
+  return `${tags} status="${e.status}",text="${escStr(e.text)}" ${e.ts}`;
+}
+
+// ─── Reconocimiento ─────────────────────────────────────────────────
+const ivKey = (device, type, start) => `${device}|${type}|${start}`;
+
+// Eventos -> intervalos con ack {user, ts} | null y pendiente (pide reconocimiento y nadie lo dio).
+function withAcks(events) {
+  const marca = events.find((e) => e.status === 'ack_desde');
+  const desde = marca ? marca.ts : Infinity;
+  const acks = new Map();
+  for (const e of events) {
+    if (e.status !== 'ack') continue;
+    const k = ivKey(e.device, e.type, Number(e.start));
+    const prev = acks.get(k);
+    if (!prev || e.ts < prev.ts) acks.set(k, { user: e.user, ts: e.ts });
+  }
+  return toIntervals(events).map((a) => {
+    const ack = acks.get(ivKey(a.device, a.type, a.start)) || null;
+    // Sin comunicación es dato no válido, no una alarma de proceso: no se reconoce.
+    const pide = a.type !== 'SIN_COMUNICACION' && (a.end === null || a.end >= desde);
+    return { ...a, ack, pendiente: pide && !ack };
+  });
+}
+
+// Lo que va en «Alarmas activas»: las vigentes y las normalizadas sin reconocer.
+const activas = (intervals) => intervals.filter((a) => a.end === null || a.pendiente);
+
+// Eventos ack para las alarmas pendientes elegidas (todas si sel es null).
+function ackEvents(intervals, sel, user, now) {
+  return intervals
+    .filter((a) => a.pendiente && (!sel || (a.device === sel.device && a.type === sel.type && a.start === sel.start)))
+    .map((a, i) => ({ device: a.device, type: a.type, status: 'ack', user, start: a.start, ts: now + i }));
 }
 
 function writeEvents(events) {
@@ -132,7 +174,7 @@ async function readEvents(stopMs = Date.now()) {
   |> filter(fn: (r) => r._measurement == "${MEASUREMENT}")`;
   const byPoint = new Map();
   for (const r of parseAnnotatedCsv(await queryAnnotatedCsv(flux))) {
-    const k = `${r.time}|${r.tags.device}|${r.tags.type}`;
+    const k = `${r.time}|${r.tags.device}|${r.tags.type}|${r.tags.ev || ''}`;
     let e = byPoint.get(k);
     if (!e) {
       e = { device: r.tags.device, type: r.tags.type, ts: Number(BigInt(r.time) / 1000000n) };
@@ -140,7 +182,7 @@ async function readEvents(stopMs = Date.now()) {
     }
     e[r.field] = r.value;
   }
-  return [...byPoint.values()].filter((e) => ['start', 'end', 'text'].includes(e.status));
+  return [...byPoint.values()].filter((e) => ['start', 'end', 'text', 'ack', 'ack_desde'].includes(e.status));
 }
 
 // ─── Servicio ───────────────────────────────────────────────────────
@@ -151,8 +193,12 @@ async function tick() {
   try {
     if (!open) {
       open = new Map();
-      for (const a of toIntervals(await readEvents())) {
+      const events = await readEvents();
+      for (const a of toIntervals(events)) {
         if (a.end === null) open.set(`${a.device}|${a.type}`, a);
+      }
+      if (!events.some((e) => e.status === 'ack_desde')) {
+        pending.push({ device: '*', type: '*', status: 'ack_desde', text: '', ts: Date.now() });
       }
       console.log(`[ALARM-LOG] ${open.size} alarmas abiertas al arrancar`);
     }
@@ -182,13 +228,35 @@ function start() {
   }, 5000);
 }
 
-async function history({ from, to, device } = {}) {
+// Lectura/escritura en Influx; las rutas la reemplazan en las pruebas.
+const influxIo = { read: readEvents, write: writeEvents };
+
+async function history({ from, to, device } = {}, io = influxIo) {
   const stop = Number.isFinite(to) ? to : Date.now();
   const start = Number.isFinite(from) ? from : 0;
-  return toIntervals(await readEvents(stop))
+  // Se lee hasta ahora: un reconocimiento posterior al rango igual figura en su alarma.
+  return withAcks(await io.read())
     .filter((a) => a.start <= stop && (a.end === null || a.end >= start))
     .filter((a) => !device || a.device === device)
     .sort((a, b) => b.start - a.start);
 }
 
-module.exports = { start, history, activeAlarms, step, toIntervals, toLine, MEASUREMENT };
+async function active(io = influxIo) {
+  return activas(withAcks(await io.read()));
+}
+
+// Reconoce una alarma (sel = {device, type, start}) o todas las pendientes (sel null).
+// Devuelve { found, acked }: found false = no existe esa alarma.
+async function acknowledge(sel, user, io = influxIo) {
+  const intervals = withAcks(await io.read());
+  if (sel && !intervals.some((a) => a.device === sel.device && a.type === sel.type && a.start === sel.start)) {
+    return { found: false, acked: 0 };
+  }
+  const events = ackEvents(intervals, sel, user, Date.now());
+  if (events.length) await io.write(events);
+  return { found: true, acked: events.length };
+}
+
+module.exports = {
+  start, history, active, acknowledge, activeAlarms, step, toIntervals, withAcks, activas, ackEvents, toLine, MEASUREMENT,
+};
