@@ -168,7 +168,7 @@ export default function Alarmas() {
                   </span>
                   <span className="text-sm">{tipoLabel(a.type)} · {a.text}</span>
                   <span className="flex items-center gap-2 text-xs font-normal text-muted-foreground">
-                    {a.end ? 'Normalizada' : fmtDur(now - a.start)} · {reconocimiento(a)}
+                    {/* normalizada: reconocimiento() ya lo dice */}{!a.end && <>{fmtDur(now - a.start)} · </>}{reconocimiento(a)}
                     {a.pendiente && (
                       <Button variant="outline" disabled={acking || replica} title={sinAck} onClick={() => reconocer(a)}
                         aria-label={`Reconocer ${tipoLabel(a.type)} de ${label(a.device)}`} className="ml-auto [--alto:44px]">Reconocer</Button>
