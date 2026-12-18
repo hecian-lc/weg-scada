@@ -5,13 +5,10 @@ import EstadoEquipo from '../EstadoEquipo'
 import { estadoEquipo } from '@/lib/estadoEquipo'
 import { recoDatos } from '../RecoCard'
 import { regDatos } from '../RegCard'
-import { fmt } from '../CampoBase'
+import { EstadoConexion, fmt } from '../CampoBase'
 import { Estado } from '../SimboloEstado'
-import type { CampoConfig, CampoState } from '../../types'
+import type { CampoConfig } from '../../types'
 
-const sinCom = (st: CampoState) => estadoEquipo({ online: false, marcha: 'abierto', desde: st.ts ?? null })
-// Antes de la primera lectura no se sabe si hay comunicación: gris, no celeste
-const ESPERANDO = <span className="text-xs text-muted-foreground">Esperando lectura</span>
 
 function Fila({ nombre, estado, dato }: { nombre: string; estado: React.ReactNode; dato?: string }) {
   return (
@@ -37,14 +34,14 @@ export default function RegulRecos() {
       <ul className="divide-y border-y">
         {recos.map(c => {
           const st = campo.get(c.name), d = recoDatos(st)
-          if (!st) return <Fila key={c.name} nombre={c.name} estado={ESPERANDO} />
-          const e = !d.live ? sinCom(st) : d.e ? estadoEquipo({ online: true, marcha: d.e === 'cerrado' ? 'cerrado' : 'abierto', falla: d.e === 'disparo' ? 'Disparo' : null }) : null
+          // Sin lectura viva, como la tabla de Equipos: esperando, fuera de licencia o de servicio, sin enlace o sin comunicación
+          if (!d.live) return <Fila key={c.name} nombre={c.name} estado={<EstadoConexion st={st} />} />
+          const e = d.e ? estadoEquipo({ online: true, marcha: d.e === 'cerrado' ? 'cerrado' : 'abierto', falla: d.e === 'disparo' ? 'Disparo' : null }) : null
           return <Fila key={c.name} nombre={c.name} estado={e ? <EstadoEquipo chico e={e} /> : <span className="text-muted-foreground">—</span>} />
         })}
         {regs.map(c => {
           const st = campo.get(c.name), d = regDatos(st, c)
-          if (!st) return <Fila key={c.name} nombre={c.name} estado={ESPERANDO} />
-          if (!d.live) return <Fila key={c.name} nombre={c.name} estado={<EstadoEquipo chico e={sinCom(st)} />} />
+          if (!d.live) return <Fila key={c.name} nombre={c.name} estado={<EstadoConexion st={st} />} />
           // Como en la tabla de Equipos: modo AUTO / MANUAL y la condición solo si hay algo anormal
           const anormal = d.enLimite ? 'Tap en límite' : d.fuera ? 'Tensión fuera de rango' : null
           return <Fila key={c.name} nombre={c.name} dato={d.tap != null ? `TAP ${fmt(d.tap, 0)}` : undefined} estado={<>

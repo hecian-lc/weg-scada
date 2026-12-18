@@ -19,3 +19,9 @@ export function enlacesVisibles(todos: CommConfig[], comms: Map<string, CommStat
   }
   return { lista, unido, visibles: lista.filter(c => !unido.has(c.name)) }
 }
+
+// Un enlace sin lectura todavía no cuenta ni como en línea ni como caído
+export function conteoEnlaces(visibles: CommConfig[], comms: Map<string, CommState>) {
+  const estado = visibles.map(c => comms.get(c.name)?.online)
+  return { total: visibles.length, enLinea: estado.filter(o => o === true).length, caidos: estado.filter(o => o === false).length }
+}

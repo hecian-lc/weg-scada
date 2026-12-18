@@ -9,7 +9,7 @@ import { useLicense } from '../store/license'
 import { usePrefs } from '../store/prefs'
 import { useAuthStore } from '../store/auth'
 import { useDailyStats } from '@/lib/useDailyEnergy'
-import { CATALOGO, tituloPropio, disponiblesParaAgregar, layoutEfectivo, paraPredeterminado, sitiosConfig, mover, moverA, nuevoItem, vecinoPorTecla, type Alto, type Ancho, type ItemGadget, type Layout, type TipoGadget } from '@/lib/gadgets'
+import { CATALOGO, tituloPropio, disponiblesParaAgregar, grillaDashboard, layoutEfectivo, paraPredeterminado, sitiosConfig, mover, moverA, nuevoItem, vecinoPorTecla, type Alto, type Ancho, type ItemGadget, type Layout, type TipoGadget } from '@/lib/gadgets'
 import { SkeletonVista } from '../components/ui/skeleton'
 import { Button } from '../components/ui/button'
 import { ConfirmarDialog } from '../components/ui/confirmar-dialog'
@@ -18,7 +18,7 @@ import GadgetMarco, { DatosDashboardCtx, type GadgetProps } from '../components/
 import EdicionGadget, { useTituloGadget } from '../components/dashboard/EdicionGadget'
 import CatalogoDialog from '../components/dashboard/CatalogoDialog'
 import OpcionesDialog from '../components/dashboard/OpcionesDialog'
-import Alarmas from '../components/dashboard/Alarmas'
+import Alarmas, { useVigentes } from '../components/dashboard/Alarmas'
 import Indicadores from '../components/dashboard/Indicadores'
 import Bombas from '../components/dashboard/Bombas'
 import Medidor from '../components/dashboard/Medidor'
@@ -44,8 +44,6 @@ const SIN_MARCO = new Set<TipoGadget>(['alarmas', 'kpis', 'bombas', 'medidor', '
 const COLS: Record<Ancho, string> = { 3: 'md:col-span-3', 6: 'md:col-span-6', 9: 'md:col-span-9', 12: 'md:col-span-12' }
 const FILAS: Record<Alto, string> = { 1: 'md:row-span-1', 2: 'md:row-span-2', 3: 'md:row-span-3', 4: 'md:row-span-4' }
 const celda = (it: ItemGadget) => `col-span-12 ${COLS[it.ancho]} ${FILAS[it.alto]} min-w-0 min-h-0`
-// Filas de 120 px y `dense`: lo de abajo sube a los huecos que deja un gadget más chico
-const GRILLA = 'grid grid-cols-12 gap-2 md:auto-rows-[120px] md:grid-flow-row-dense'
 const lista = (s: string) => (s ? s.split('\n') : [])
 const INSTRUCCIONES = { draggable: 'Para mover un gadget, presioná Espacio o Enter, usá las flechas y volvé a presionar Espacio o Enter para soltarlo; Escape cancela.' }
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -82,6 +80,7 @@ export default function Dashboard() {
   // Datos del día por equipo (mismo cálculo que el Reporte Diario; en demo, estimados)
   const daily = useDailyStats(driveList, meterList)
   const datos = useMemo(() => ({ driveList, meterList, daily }), [driveList, meterList, daily])
+  const hayAlarmas = useVigentes().length > 0
 
   // Contexto del saneo como texto: el layout no se recalcula con cada dato en vivo
   const medidores = (config?.meters ?? []).map(m => m.name).join('\n')
@@ -204,14 +203,15 @@ export default function Dashboard() {
         )}
 
         {!editando ? (
-          <div className={GRILLA}>
+          <div className={grillaDashboard(false)}>
             {/* Un gadget sin nada que mostrar (p. ej. sin alarmas) no deja hueco: su envoltorio queda vacío */}
-            {items.map(it => <div key={it.id} className={`${celda(it)} [&:has(>:empty)]:hidden`}>{contenido(it)}</div>)}
+            {/* Alarmas sin alarmas no se dibuja (con título propio, el título solo dejaría un hueco) */}
+            {items.filter(it => it.tipo !== 'alarmas' || hayAlarmas).map(it => <div key={it.id} className={`${celda(it)} [&:has(>:empty)]:hidden`}>{contenido(it)}</div>)}
           </div>
         ) : (
           <DndContext sensors={sensors} collisionDetection={colision} onDragStart={() => { destinoTeclado.current = null }} onDragCancel={() => { destinoTeclado.current = null }} onDragEnd={e => { destinoTeclado.current = null; alSoltar(e) }} accessibility={{ announcements, screenReaderInstructions: INSTRUCCIONES }}>
             <SortableContext items={items.map(it => it.id)} strategy={rectSortingStrategy}>
-              <div data-grilla className={`${GRILLA} grilla-edicion`}>
+              <div data-grilla className={`${grillaDashboard(true)} grilla-edicion`}>
                 {items.map((it, i) => (
                   <EdicionGadget key={it.id} item={it} className={celda(it)}
                     primero={i === 0} ultimo={i === items.length - 1} conOpciones

@@ -9,7 +9,7 @@ import { SimboloEstado } from '../components/SimboloEstado'
 import BusSerie from '../components/BusSerie'
 import { ArrowLeft, ArrowRight, RadioTower } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { enlacesVisibles } from '@/lib/comunicaciones'
+import { conteoEnlaces, enlacesVisibles } from '@/lib/comunicaciones'
 import type { AppConfig, CommState } from '../types'
 
 type Kind = 'drive' | 'meter' | 'flowmeter' | 'campo'
@@ -148,13 +148,13 @@ export default function Comunicaciones() {
   }
 
   // Los dos extremos de un enlace cargados: una sola tarjeta; sus equipos se suman a la tarjeta visible
-  const caidos = visibles.filter(c => comms.get(c.name) && !comms.get(c.name)!.online).length
+  const { enLinea, caidos } = conteoEnlaces(visibles, comms)
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-3 flex-wrap bg-card border px-3 min-h-[44px] py-1.5">
         <h1 className="text-xs font-bold tracking-widest">COMUNICACIONES</h1>
-        <span className="text-[11px] font-mono text-muted-foreground">{visibles.length - caidos} / {visibles.length} EN LÍNEA</span>
+        <span className="text-[11px] font-mono text-muted-foreground">{enLinea} / {visibles.length} EN LÍNEA</span>
         {caidos > 0 && <Chip tono="com">{caidos} SIN COMUNICACIÓN</Chip>}
       </div>
       <BusSerie />

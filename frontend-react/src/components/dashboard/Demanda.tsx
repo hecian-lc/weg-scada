@@ -15,7 +15,7 @@ export default function Demanda() {
         <tr className="text-[11px] tracking-wider text-muted-foreground">
           <th scope="col" className={`${th} w-[40%]`}>MEDIDOR</th>
           <th scope="col" className={`${th} text-right`}>kW</th>
-          <th scope="col" className={`${th} text-right`}>MÁX. HOY</th>
+          <th scope="col" className={`${th} text-right`}>kW MÁX. HOY</th>
           <th scope="col" className={`${th} text-right`}>kWh HOY</th>
         </tr>
       </thead>

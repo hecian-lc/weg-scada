@@ -1,11 +1,28 @@
 import { Link } from 'react-router'
-import { useVigentes } from '../AlarmBanner'
 import { Estado } from '../SimboloEstado'
 import { Card } from '../ui/card'
-import { useDrivesStore } from '../../store/drives'
+import { useDrivesStore, selectDriveList, driveHasAnyAlarm, driveAlarmLabel } from '../../store/drives'
+import { useAlarmasStore } from '../../store/alarmas'
 import { prioridadAlarma } from '@/lib/prioridadAlarma'
-import { variante, tipoLabel } from '@/lib/alarmas'
+import { variante, tipoLabel, type Alarm } from '@/lib/alarmas'
 import type { GadgetProps } from './GadgetMarco'
+
+// Alarmas vigentes, la más grave primero (/api/alarms/activas, ya ordenada). Sin respuesta de la API, del estado en vivo.
+export function useVigentes(): Alarm[] {
+  const activas = useAlarmasStore(s => (s.error ? null : s.activas))
+  const drives = useDrivesStore(s => s.drives)
+  return activas ? activas.filter(a => a.end === null) : enVivo(selectDriveList(drives))
+}
+
+// Respaldo: falla > sin comunicación > alarma, como pendientes (no se sabe si alguien las reconoció)
+function enVivo(ds: ReturnType<typeof selectDriveList>): Alarm[] {
+  const a = (device: string, type: string, text: string): Alarm => ({ device, type, text, start: 0, end: null, pendiente: type !== 'SIN_COMUNICACION' })
+  return [
+    ...ds.filter(d => d.online && d.hasFault).map(d => a(d.name, 'FALLA', d.faultText || 'Falla')),
+    ...ds.filter(d => !d.online && d.license !== 'excedido' && !d.fueraServicio).map(d => a(d.name, 'SIN_COMUNICACION', d.sinEnlace ? `Sin enlace (${d.sinEnlace})` : 'Sin respuesta')),
+    ...ds.filter(d => d.online && !d.hasFault && driveHasAnyAlarm(d)).map(d => a(d.name, 'ALARMA_EQUIPO', driveAlarmLabel(d) || 'Alarma')),
+  ]
+}
 
 const hora = (ms: number) => ms ? new Date(ms).toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''
 

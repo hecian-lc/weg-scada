@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { create } from 'zustand'
-import { enlacesVisibles, selComms } from './comunicaciones'
+import { conteoEnlaces, enlacesVisibles, selComms } from './comunicaciones'
 import type { AppConfig, CommConfig, CommState } from '../types'
 
 const c = (name: string, ip: string, extra: Partial<CommConfig> = {}) => ({ name, ip, tipo: 'airmax', ...extra }) as CommConfig
@@ -28,5 +28,13 @@ describe('selComms con la configuración cargando por la red', () => {
     store.setState({ config: { comms: [c('A', '1')] } as unknown as AppConfig })
     expect(selComms(store.getState())).toBe(selComms(store.getState()))
     expect(selComms(store.getState())).toHaveLength(1)
+  })
+})
+
+describe('conteoEnlaces', () => {
+  it('un enlace que todavía no reportó no cuenta como en línea ni como caído', () => {
+    const vivos = new Map([['A', s('A', true)], ['B', s('B', false)]])
+    expect(conteoEnlaces([c('A', '1'), c('B', '2'), c('C', '3')], vivos)).toEqual({ total: 3, enLinea: 1, caidos: 1 })
+    expect(conteoEnlaces([c('A', '1'), c('B', '2')], new Map())).toEqual({ total: 2, enLinea: 0, caidos: 0 })
   })
 })

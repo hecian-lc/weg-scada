@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sanearLayout, layoutEfectivo, mover, moverA, nuevoItem, disponiblesParaAgregar, vecinoPorTecla, paraPredeterminado, sitiosConfig, migrarV1, encastrar, CATALOGO, DEFECTO_CODIGO, type CtxGadgets, type Layout } from './gadgets'
+import { sanearLayout, layoutEfectivo, mover, moverA, nuevoItem, disponiblesParaAgregar, vecinoPorTecla, paraPredeterminado, sitiosConfig, migrarV1, encastrar, grillaDashboard, CATALOGO, DEFECTO_CODIGO, type CtxGadgets, type Layout } from './gadgets'
 
 const ctx = (extra: Partial<CtxGadgets> = {}, mods: string[] = ['medidores', 'caudales']): CtxGadgets => ({
   hasModule: (m) => mods.includes(m),
@@ -253,5 +253,13 @@ describe('gadgets nuevos', () => {
   })
   it('la línea de bombeo es de 6 × 3', () => {
     expect(CATALOGO.bombas.defecto).toEqual({ ancho: 6, alto: 3 })
+  })
+})
+
+describe('grillaDashboard', () => {
+  it('`dense` solo fuera de edición: al personalizar, lo que se ve sigue el orden de la lista (▲▼ y teclado)', () => {
+    expect(grillaDashboard(false)).toContain('md:grid-flow-row-dense')
+    expect(grillaDashboard(true)).not.toContain('dense')
+    expect(grillaDashboard(true)).toContain('md:auto-rows-[120px]')
   })
 })

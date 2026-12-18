@@ -200,6 +200,11 @@ export const DEFECTO_CODIGO: Layout = {
   ],
 }
 
+// Grilla de 12 × 120 px. `dense` (lo de abajo sube a los huecos) solo al mirar: al personalizar, lo que se ve
+// tiene que seguir el orden de la lista, que es el que usan ▲▼, el arrastre con teclado y los avisos.
+export const grillaDashboard = (editando: boolean) =>
+  `grid grid-cols-12 gap-2 md:auto-rows-[120px]${editando ? '' : ' md:grid-flow-row-dense'}`
+
 // Redondea al paso de la grilla (3 columnas o 1 fila) dentro de [min, máximo]
 export function encastrar(n: number, eje: 'ancho', min: number): Ancho
 export function encastrar(n: number, eje: 'alto', min: number): Alto

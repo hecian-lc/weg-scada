@@ -33,9 +33,9 @@ function AsaTamano({ item, titulo, onTamano }: { item: ItemGadget; titulo: strin
     if (t.ancho !== item.ancho || t.alto !== item.alto) onTamano(t)
   }
   return (
-    <button type="button" aria-label={`Tamaño de ${titulo}: ${item.ancho} columnas por ${item.alto} ${item.alto === 1 ? 'fila' : 'filas'}. Flechas para cambiarlo`}
+    <Button type="button" variant="ghost" size="icon" aria-label={`Tamaño de ${titulo}: ${item.ancho} columnas por ${item.alto} ${item.alto === 1 ? 'fila' : 'filas'}. Flechas para cambiarlo`}
       title="Arrastrá para cambiar el tamaño"
-      className="absolute bottom-0 right-0 z-10 hidden h-7 w-7 cursor-nwse-resize touch-none items-center justify-center border bg-muted md:flex"
+      className="absolute bottom-0 right-0 z-10 hidden cursor-nwse-resize touch-none border bg-muted md:inline-flex"
       onKeyDown={e => {
         const d = PASO[e.key]
         if (!d) return
@@ -55,7 +55,7 @@ function AsaTamano({ item, titulo, onTamano }: { item: ItemGadget; titulo: strin
       onPointerUp={() => { inicio.current = null }}
       onPointerCancel={() => { inicio.current = null }}>
       <MoveDiagonal2 className="h-4 w-4" />
-    </button>
+    </Button>
   )
 }
 
