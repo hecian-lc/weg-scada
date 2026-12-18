@@ -164,33 +164,33 @@
   }
 
   .dark {
-    /* Tema oscuro grafito */
-    --background: 210 12% 10%;
-    --foreground: 210 13% 91%;
+    /* Tema oscuro grafito: los colores de la marca y del canvas (frames *Oscuro) */
+    --background: 216 12% 8%;              /* #121417 */
+    --foreground: 210 37% 97%;             /* #F4F7FA */
 
-    --card: 210 12% 17%;
-    --card-foreground: 210 13% 91%;
+    --card: 214 12% 12%;                   /* #1A1D21 */
+    --card-foreground: 210 37% 97%;
 
-    --popover: 210 12% 17%;
-    --popover-foreground: 210 13% 91%;
+    --popover: 214 12% 12%;
+    --popover-foreground: 210 37% 97%;
 
     --primary: 186 81% 39%;            /* cian HECIAN LC #13A3B4 */
     --primary-foreground: 216 12% 8%;  /* negro mate #121417 sobre el cian: contraste AA */
 
-    --secondary: 210 12% 20%;
-    --secondary-foreground: 210 13% 91%;
+    --secondary: 210 10% 15%;              /* #23272B */
+    --secondary-foreground: 210 37% 97%;
 
-    --muted: 210 12% 20%;
-    --muted-foreground: 210 9% 64%;
+    --muted: 210 10% 15%;
+    --muted-foreground: 210 7% 63%;        /* #9AA1A8 */
 
-    --accent: 210 12% 20%;
-    --accent-foreground: 210 13% 91%;
+    --accent: 210 10% 15%;
+    --accent-foreground: 210 37% 97%;
 
     --destructive: 358 85% 67%;
     --destructive-foreground: 0 0% 8%;
 
-    --border: 210 11% 25%;
-    --input: 210 11% 25%;
+    --border: 210 10% 20%;                 /* #2E3338 */
+    --input: 210 10% 20%;
     --ring: 187 57% 59%;               /* foco de la marca en oscuro #5CC6D3 */
 
     --brand: 27 87% 56%;
@@ -281,6 +281,9 @@
    solo en la activa. Ajuste del producto sobre .hlc-sel--pestana de la marca (que trae 2 px en --hlc-accion). */
 .pestana-app { min-height: 48px; font-size: 14px; border-bottom-width: 3px; }
 .pestana-app.is-sel, .pestana-app[aria-current]:not([aria-current="false"]) { border-bottom-color: var(--hlc-producto-weg-sobre-fondo); }
+/* Pestañas de la app: se desplazan de costado sin la barra nativa (blanca en oscuro, tapaba la raya activa) */
+.nav-app { scrollbar-width: none; }
+.nav-app::-webkit-scrollbar { display: none; }
 /* Contadores de la franja: 44 px en el celular (blanco táctil); 32 px en escritorio, como la marca */
 @media (max-width: 639px) { .franja-contadores .hlc-contador { --lado: 44px; font-size: 20px; padding: 0 8px; } }
 /* Control segmentado gris (canvas del rediseño): fondo suave, el elegido en el color del panel con un filete.

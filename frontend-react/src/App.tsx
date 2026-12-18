@@ -210,7 +210,7 @@ export default function App() {
             <MenuUsuario onAyuda={() => setTutorial(true)} onAcercaDe={() => setAcerca(true)} backupErr={backupErr.length > 0} />
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto overflow-y-hidden px-1 sm:px-4 border-t border-border" aria-label="Navegación principal">
+        <nav className="nav-app flex gap-1 overflow-x-auto overflow-y-hidden px-1 sm:px-4 border-t border-border" aria-label="Navegación principal">
           {visibleNav.map((item) => (
             <NavLink
               key={item.to}

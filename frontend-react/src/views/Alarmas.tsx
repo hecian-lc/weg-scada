@@ -152,8 +152,33 @@ export default function Alarmas() {
         {errorActivas && <div role="alert" className="hlc-error px-3 pt-3 text-sm">No se pudieron actualizar las alarmas activas: {errorActivas}. Se muestra la última lista recibida.</div>}
         {visibles.length === 0 ? (
           <div className="px-3 py-4 text-sm text-muted-foreground">{active.length ? 'Sin alarmas de esta prioridad.' : errorActivas ? 'Sin datos de alarmas activas.' : 'Sin alarmas activas.'}</div>
-        ) : (
-          <div className="overflow-x-auto">
+        ) : (<>
+          {/* Celular: una tarjeta por alarma (símbolo, equipo y hora; evento; reconocimiento y «Reconocer» de 44 px) */}
+          <ul className="md:hidden flex flex-col">
+            {visibles.map(a => {
+              const p = prio(a.type)
+              const v = variante(a)
+              return (
+                <li key={clave(a)} className={`${v === 'sin-reconocer' ? 'hlc-alarma--sin-reconocer font-semibold ' : ''}flex flex-col gap-2 border-b border-border/60 p-3 last:border-b-0`}>
+                  <span className="flex items-center gap-2">
+                    {/* Solo el símbolo con el número, como en el canvas: el nombre de la prioridad queda para el lector de pantalla */}
+                    <Estado prioridad={p} variante={v} blink={p === 'alta' && v === 'sin-reconocer'}><span className="sr-only">{PRIO_TXT[p]}</span></Estado>
+                    <span className="inline-flex min-w-0 items-center gap-1 text-[15px]">{label(a.device)}<VerEnUnifilar equipo={a.device} /></span>
+                    <span className="ml-auto whitespace-nowrap font-mono text-xs font-normal tabular-nums text-muted-foreground">{fmtTs(a.start)}</span>
+                  </span>
+                  <span className="text-sm">{tipoLabel(a.type)} · {a.text}</span>
+                  <span className="flex items-center gap-2 text-xs font-normal text-muted-foreground">
+                    {a.end ? 'Normalizada' : fmtDur(now - a.start)} · {reconocimiento(a)}
+                    {a.pendiente && (
+                      <Button variant="outline" disabled={acking || replica} title={sinAck} onClick={() => reconocer(a)}
+                        aria-label={`Reconocer ${tipoLabel(a.type)} de ${label(a.device)}`} className="ml-auto [--alto:44px]">Reconocer</Button>
+                    )}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[1120px] table-fixed border-collapse text-[13px]">
               <thead>
                 <tr className="text-xs text-muted-foreground">
@@ -187,7 +212,7 @@ export default function Alarmas() {
               </tbody>
             </table>
           </div>
-        )}
+        </>)}
       </section>
 
       <section aria-labelledby="t-hist" className="bg-card border">

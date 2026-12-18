@@ -16,13 +16,45 @@ export default memo(function DriveTable({ drives, gaugeZones }: { drives: Drive[
   const now = useNow()
   const sp = useConfigStore(s => s.config?.alarmSetpoints)
   const th = 'font-medium px-3 py-2 border-b whitespace-nowrap'
+  const filas = drives.map(d => {
+    const stale = d.online && isStale(d._ts, now, d.pollMs)
+    const cfw = d.type !== 'SSW900'
+    // parado o en falla los ceros son esperables: solo se evalúa en marcha
+    const live = d.online && !stale && d.running
+    const nivel = (k: 'corriente' | 'tension' | 'velocidad' | 'frecuencia', v: number) =>
+      live ? barra({ value: v, ...resolveZone(d.type, k, gaugeZones?.[d.name]?.[k]) }).nivel : 'ok'
+    const temp = cfw ? d.igbtTemp : d.scrTemp
+    const tempHigh = ({ ...(sp?.defaults?.[d.type] ?? {}), ...(sp?.overrides?.[d.name] ?? {}) } as Record<string, number>).tempHigh ?? 90
+    const tNivel: Nivel = !(d.online && !stale) ? 'ok' : temp >= tempHigh ? 'bad' : temp >= tempHigh * 0.85 ? 'warn' : 'ok'
+    return { d, e: estado(d, stale), stale, cfw, off: !d.online, nivel, temp, tNivel }
+  })
   return (
     <section aria-labelledby="t-proc" className="bg-card border">
       <header className="flex items-center gap-3 px-3 py-2 border-b flex-wrap">
         <h2 id="t-proc" className="text-xs font-bold tracking-widest">VARIABLES DE PROCESO</h2>
         <span className="text-[11px] text-muted-foreground">Valores fuera de rango resaltados · gris = normal</span>
       </header>
-      <div className="overflow-x-auto">
+      {/* Celular: una ficha por bomba (potencia, estado en dos piezas y tres variables); la tabla queda para md+ */}
+      <ul className="md:hidden flex flex-col">
+        {filas.map(({ d, e, stale, off, nivel, temp, tNivel }) => (
+          <li key={d.name} className={`border-b border-border/60 last:border-b-0 ${d.fueraServicio ? 'opacity-50' : ''}`}>
+            <Link to={`/motor/${encodeURIComponent(d.name)}`} className="flex flex-col gap-2 p-3 text-foreground">
+              <span className="flex items-baseline gap-2">
+                <span className="font-titulo text-lg font-semibold">{d.displayName || d.name}</span>
+                <span className="font-mono text-[11px] text-muted-foreground">{d.type}</span>
+                <span className="ml-auto font-mono text-xl font-semibold tabular-nums">{off ? <span className="hlc-texto-invalido">N/D</span> : fmt(d.power, 1)}<small className="ml-1 font-sans text-xs text-muted-foreground">kW</small></span>
+              </span>
+              <RotuloMotor d={d} e={e} stale={stale} />
+              <span className="grid grid-cols-3 gap-1.5 text-xs text-muted-foreground">
+                <Ficha r="Corriente A" v={off ? null : fmt(d.current, 1)} nivel={nivel('corriente', d.current)} />
+                <Ficha r="Tensión V" v={off ? null : fmt(d.outputVoltage, 0)} nivel={nivel('tension', d.outputVoltage)} />
+                <Ficha r="Temp. °C" v={off ? null : fmt(temp, 1)} nivel={tNivel} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full min-w-[900px] table-fixed border-collapse text-[13px]">
           <thead>
             <tr className="text-[11px] tracking-wider text-muted-foreground text-right">
@@ -39,19 +71,7 @@ export default memo(function DriveTable({ drives, gaugeZones }: { drives: Drive[
             </tr>
           </thead>
           <tbody className="font-mono text-right tabular-nums">
-            {drives.map(d => {
-              const stale = d.online && isStale(d._ts, now, d.pollMs)
-              const e = estado(d, stale)
-              const cfw = d.type !== 'SSW900'
-              // parado o en falla los ceros son esperables: solo se evalúa en marcha
-              const live = d.online && !stale && d.running
-              const nivel = (k: 'corriente' | 'tension' | 'velocidad' | 'frecuencia', v: number) =>
-                live ? barra({ value: v, ...resolveZone(d.type, k, gaugeZones?.[d.name]?.[k]) }).nivel : 'ok'
-              const temp = cfw ? d.igbtTemp : d.scrTemp
-              const tempHigh = ({ ...(sp?.defaults?.[d.type] ?? {}), ...(sp?.overrides?.[d.name] ?? {}) } as Record<string, number>).tempHigh ?? 90
-              const tNivel = !(d.online && !stale) ? 'ok' : temp >= tempHigh ? 'bad' : temp >= tempHigh * 0.85 ? 'warn' : 'ok'
-              const off = !d.online
-              return (
+            {filas.map(({ d, e, stale, cfw, off, nivel, temp, tNivel }) => (
                 <tr key={d.name} className={`border-b border-border/60 ${d.fueraServicio ? 'opacity-50' : ''}`}>
                   <th scope="row" className="text-left px-3 py-1.5 font-sans font-semibold whitespace-nowrap">
                     <Link to={`/motor/${encodeURIComponent(d.name)}`} className="text-foreground hover:underline">
@@ -70,8 +90,7 @@ export default memo(function DriveTable({ drives, gaugeZones }: { drives: Drive[
                   <Celda v={off ? null : fmt(temp, 1)} nivel={tNivel} />
                   <Celda v={!cfw ? '—' : off ? null : fmt(d.dcLink || 0, 0)} nivel="ok" />
                 </tr>
-              )
-            })}
+            ))}
           </tbody>
         </table>
       </div>
@@ -79,13 +98,19 @@ export default memo(function DriveTable({ drives, gaugeZones }: { drives: Drive[
   )
 })
 
+type Nivel = 'ok' | 'warn' | 'bad'
+
 // v null = sin comunicación: «N/D» en celeste (el «—» queda para lo que el equipo no mide)
-function Celda({ v, nivel }: { v: string | null; nivel: 'ok' | 'warn' | 'bad' }) {
-  if (v == null) return <td className="px-3 py-1.5"><span className="px-1 hlc-texto-invalido">N/D</span></td>
+function Valor({ v, nivel }: { v: string | null; nivel: Nivel }) {
+  if (v == null) return <span className="px-1 hlc-texto-invalido">N/D</span>
   const bg = nivel === 'bad' ? 'var(--p1)' : nivel === 'warn' ? 'var(--p3)' : undefined
-  return (
-    <td className="px-3 py-1.5">
-      <span className="px-1" style={bg ? { background: bg, color: nivel === 'bad' ? 'var(--p1-fg)' : 'var(--p3-fg)' } : undefined}>{v}</span>
-    </td>
-  )
+  return <span className="px-1" style={bg ? { background: bg, color: nivel === 'bad' ? 'var(--p1-fg)' : 'var(--p3-fg)' } : undefined}>{v}</span>
+}
+
+function Celda(p: { v: string | null; nivel: Nivel }) {
+  return <td className="px-3 py-1.5"><Valor {...p} /></td>
+}
+
+function Ficha({ r, ...p }: { r: string; v: string | null; nivel: Nivel }) {
+  return <span>{r}<span className="block -mx-1 font-mono text-[15px] font-semibold tabular-nums text-foreground"><Valor {...p} /></span></span>
 }
