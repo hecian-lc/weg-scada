@@ -45,11 +45,22 @@ test('renombrar y borrarUsuario', () => {
   assert.equal(prefs.getDe('op2').dashboard, null);
 });
 
+test('dashboard v2: ancho 3, 6, 9 o 12 y alto 1 a 4; v1 se sigue aceptando para clientes viejos', () => {
+  const v2 = (o) => ({ v: 2, items: [{ id: 'a', tipo: 'k', ancho: 6, alto: 2, ...o }] });
+  assert.doesNotThrow(() => prefs.validarDashboard(v2({})));
+  assert.doesNotThrow(() => prefs.validarDashboard(v2({ ancho: 9, alto: 4 })));
+  assert.doesNotThrow(() => prefs.validarDashboard({ v: 1, items: [{ id: 'a', tipo: 'k', ancho: 8 }] }));
+  assert.throws(() => prefs.validarDashboard(v2({ ancho: 4 })), /ancho/);
+  assert.throws(() => prefs.validarDashboard(v2({ alto: 5 })), /alto/);
+  assert.throws(() => prefs.validarDashboard(v2({ alto: undefined })), /alto/);
+  assert.throws(() => prefs.validarDashboard({ v: 1, items: [{ id: 'a', tipo: 'k', ancho: 9 }] }), /ancho/);
+});
+
 test('validaciones del servicio', () => {
   const it = (o) => ({ v: 1, items: [{ id: 'a', tipo: 'k', ancho: 6, ...o }] });
   assert.throws(() => prefs.set('u', 'otra', {}), /Clave de preferencia inválida/);
   assert.throws(() => prefs.validarDashboard(it({ ancho: 5 })), /ancho/);
-  assert.throws(() => prefs.validarDashboard({ v: 2, items: [] }), /versión/);
+  assert.throws(() => prefs.validarDashboard({ v: 3, items: [] }), /versión/);
   assert.throws(() => prefs.validarDashboard({ v: 1, items: Array.from({ length: 31 }, (_, i) => ({ id: 'i' + i, tipo: 'k', ancho: 4 })) }), /30/);
   assert.throws(() => prefs.validarDashboard(it({ id: 'x'.repeat(41) })), /id/);
   assert.throws(() => prefs.validarDashboard(it({ opciones: [] })), /opciones/);
@@ -89,7 +100,7 @@ test('rutas /api/prefs', async () => {
 
     assert.equal((await call(op, 'PUT', '/otra', LAYOUT)).status, 400);
     assert.equal((await call(op, 'PUT', '/dashboard', { v: 1, items: [{ id: 'a', tipo: 'k', ancho: 5 }] })).status, 400);
-    assert.equal((await call(op, 'PUT', '/dashboard', { v: 2, items: [] })).status, 400);
+    assert.equal((await call(op, 'PUT', '/dashboard', { v: 3, items: [] })).status, 400);
     assert.equal((await call(op, 'PUT', '/dashboard', { v: 1, items: Array.from({ length: 31 }, (_, i) => ({ id: 'i' + i, tipo: 'k', ancho: 4 })) })).status, 400);
     assert.equal((await call(op, 'PUT', '/misGraficos', Array.from({ length: 51 }, () => ({ trazas: [] })))).status, 400);
     assert.equal((await call(op, 'PUT', '/misGraficos', [{ id: 'g', titulo: 'T', trazas: [] }])).status, 200);

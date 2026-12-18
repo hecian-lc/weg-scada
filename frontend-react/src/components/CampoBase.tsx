@@ -1,4 +1,5 @@
 import { Badge } from './ui/badge'
+import { conexionCampo, type ConexionCampo } from '../lib/conexionCampo'
 import { SinEnlaceBadge } from './SinEnlaceBadge'
 import type { CampoState, CampoConfig, Punto } from '../types'
 import { PowerOff } from 'lucide-react'
@@ -19,24 +20,26 @@ export const fmt = (v: number | boolean | null | undefined, dec = 0, unit = ''):
 // Insignia de conexión común a ambas tarjetas. En línea no se pinta (texto neutro, sin símbolo); sin comunicación
 // lleva el círculo violeta «?» y fuera de servicio el cuadrado gris con barra.
 export function EstadoConexion({ st }: { st?: CampoState }) {
-  if (st?.license === 'excedido') {
+  const c = conexionCampo(st)
+  if (c === 'licencia') {
     return <Badge variant="secondary" className="gap-1 px-3 py-1 text-xs font-bold shrink-0"><PowerOff className="h-3 w-3" /> Fuera de licencia</Badge>
   }
-  if (st?.fueraServicio) return <Badge variant="outline" className="px-3 py-1 text-xs font-bold shrink-0 text-muted-foreground"><Estado prioridad="fuera-de-servicio">FUERA DE SERVICIO</Estado></Badge>
-  if (!st) return <Badge variant="secondary" className="px-3 py-1 text-xs font-bold shrink-0">Esperando lectura</Badge>
-  if (st.online) return <Badge variant="outline" className="px-3 py-1 text-xs font-bold shrink-0 text-muted-foreground">EN LÍNEA</Badge>
-  return st.sinEnlace ? <SinEnlaceBadge name={st.sinEnlace} /> : (
+  if (c === 'fuera-servicio') return <Badge variant="outline" className="px-3 py-1 text-xs font-bold shrink-0 text-muted-foreground"><Estado prioridad="fuera-de-servicio">FUERA DE SERVICIO</Estado></Badge>
+  if (c === 'esperando') return <Badge variant="secondary" className="px-3 py-1 text-xs font-bold shrink-0">Esperando lectura</Badge>
+  if (c === 'en-linea') return <Badge variant="outline" className="px-3 py-1 text-xs font-bold shrink-0 text-muted-foreground">EN LÍNEA</Badge>
+  return c === 'sin-enlace' ? <SinEnlaceBadge name={st!.sinEnlace!} /> : (
     <Badge variant="outline" className="px-3 py-1 text-xs font-bold shrink-0"><Estado prioridad="invalido">SIN COMUNICACIÓN</Estado></Badge>
   )
 }
 
+const TEXTO_SIN_LECTURA: Record<ConexionCampo, string> = {
+  esperando: 'Esperando lectura', 'fuera-servicio': 'Fuera de servicio', licencia: 'Fuera de licencia',
+  'sin-enlace': 'Sin enlace', 'sin-comunicacion': 'Sin comunicación', 'en-linea': 'Sin comunicación',
+}
+
 // Cuerpo cuando no hay lectura viva
 export function SinLectura({ st }: { st?: CampoState }) {
-  return (
-    <div className="text-center py-8 text-muted-foreground text-sm">
-      {!st ? 'Esperando lectura' : st.fueraServicio ? 'Fuera de servicio' : st.license === 'excedido' ? 'Fuera de licencia' : st.sinEnlace ? 'Sin enlace' : 'Sin comunicación'}
-    </div>
-  )
+  return <div className="text-center py-8 text-muted-foreground text-sm">{TEXTO_SIN_LECTURA[conexionCampo(st)]}</div>
 }
 
 // Alarmas activas con su texto

@@ -9,6 +9,7 @@ import { SimboloEstado } from '../components/SimboloEstado'
 import BusSerie from '../components/BusSerie'
 import { ArrowLeft, ArrowRight, RadioTower } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { conteoEnlaces, enlacesVisibles } from '@/lib/comunicaciones'
 import type { AppConfig, CommState } from '../types'
 
 type Kind = 'drive' | 'meter' | 'flowmeter' | 'campo'
@@ -136,7 +137,7 @@ export default function Comunicaciones() {
   }, [config, drives, meters, flowmeters, campo])
 
   if (!hasModule) return <div className="py-16 text-center text-sm text-muted-foreground">Módulo no incluido en la licencia.</div>
-  const lista = (config?.comms ?? []).filter(c => c.enabled !== false)
+  const { lista, unido, visibles } = enlacesVisibles(config?.comms ?? [], comms)
   if (!lista.length) {
     return (
       <div className="py-16 text-center text-sm text-muted-foreground">
@@ -146,25 +147,14 @@ export default function Comunicaciones() {
     )
   }
 
-  // Los dos extremos de un enlace cargados: una sola tarjeta (la primera en la lista).
-  // El otro extremo ya se ve como «Remoto»; sus equipos se suman a la tarjeta visible.
-  const remotoDe = new Map<string, string>() // IP del remoto → tarjeta que lo muestra
-  const unido = new Map<string, string>()    // extremo oculto → tarjeta visible
-  for (const c of lista) {
-    const dueno = remotoDe.get(c.ip)
-    if (dueno) { unido.set(c.name, dueno); continue }
-    const s = comms.get(c.name)
-    if (s?.online && s.remotoIp) remotoDe.set(s.remotoIp, c.name)
-  }
-
-  const visibles = lista.filter(c => !unido.has(c.name))
-  const caidos = visibles.filter(c => comms.get(c.name) && !comms.get(c.name)!.online).length
+  // Los dos extremos de un enlace cargados: una sola tarjeta; sus equipos se suman a la tarjeta visible
+  const { enLinea, caidos } = conteoEnlaces(visibles, comms)
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-3 flex-wrap bg-card border px-3 min-h-[44px] py-1.5">
         <h1 className="text-xs font-bold tracking-widest">COMUNICACIONES</h1>
-        <span className="text-[11px] font-mono text-muted-foreground">{visibles.length - caidos} / {visibles.length} EN LÍNEA</span>
+        <span className="text-[11px] font-mono text-muted-foreground">{enLinea} / {visibles.length} EN LÍNEA</span>
         {caidos > 0 && <Chip tono="com">{caidos} SIN COMUNICACIÓN</Chip>}
       </div>
       <BusSerie />

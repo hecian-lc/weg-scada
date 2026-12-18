@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sanearLayout, layoutEfectivo, mover, moverA, nuevoItem, disponiblesParaAgregar, vecinoPorTecla, paraPredeterminado, sitiosConfig, DEFECTO_CODIGO, type CtxGadgets, type Layout } from './gadgets'
+import { sanearLayout, layoutEfectivo, mover, moverA, nuevoItem, disponiblesParaAgregar, vecinoPorTecla, paraPredeterminado, sitiosConfig, migrarV1, encastrar, grillaDashboard, CATALOGO, DEFECTO_CODIGO, type CtxGadgets, type Layout } from './gadgets'
 
 const ctx = (extra: Partial<CtxGadgets> = {}, mods: string[] = ['medidores', 'caudales']): CtxGadgets => ({
   hasModule: (m) => mods.includes(m),
@@ -8,13 +8,15 @@ const ctx = (extra: Partial<CtxGadgets> = {}, mods: string[] = ['medidores', 'ca
   graficos: ['g1'],
   ...extra,
 })
+// La mayoría de los casos parte de un layout v1 guardado: así también se prueba la migración
 const L = (items: unknown[]) => ({ v: 1, items })
+const L2 = (items: unknown[]) => ({ v: 2, items })
 
 describe('sanearLayout', () => {
   it('descarta tipos desconocidos y entradas inválidas', () => {
     expect(sanearLayout(L([{ id: 'x', tipo: 'nope', ancho: 4 }]), ctx()).items).toEqual([])
     expect(sanearLayout(null, ctx()).items).toEqual([])
-    expect(sanearLayout({ v: 2, items: [] }, ctx()).items).toEqual([])
+    expect(sanearLayout({ v: 3, items: [{ id: 'k', tipo: 'kpis', ancho: 12, alto: 1 }] }, ctx()).items).toEqual([])
   })
 
   it('descarta sin licencia y anula medidor inexistente', () => {
@@ -31,9 +33,14 @@ describe('sanearLayout', () => {
     expect(sanearLayout(L([t('a'), t('b')]), ctx()).items.map((i) => i.id)).toEqual(['a', 'b'])
   })
 
-  it('corrige anchos no permitidos', () => {
-    const r = sanearLayout(L([{ id: 'a', tipo: 'alarmas', ancho: 6 }, { id: 'b', tipo: 'bombas', ancho: 4 }]), ctx())
-    expect(r.items.map((i) => i.ancho)).toEqual([12, 8])
+  it('un tamaño menor que el mínimo sube al mínimo; uno inválido vuelve al defecto', () => {
+    const r = sanearLayout(L2([{ id: 'b', tipo: 'bombas', ancho: 3, alto: 1 }, { id: 'k', tipo: 'kpis', ancho: 7, alto: 9 }]), ctx())
+    expect(r.items.map((i) => [i.ancho, i.alto])).toEqual([[6, 2], [12, 1]])
+  })
+
+  it('acepta v1 y v2 y devuelve v2', () => {
+    expect(sanearLayout(L([{ id: 'k', tipo: 'kpis', ancho: 12 }]), ctx())).toEqual({ v: 2, items: [{ id: 'k', tipo: 'kpis', ancho: 12, alto: 1, opciones: { ocultos: [] } }] })
+    expect(sanearLayout(L2([{ id: 'k', tipo: 'kpis', ancho: 6, alto: 2 }]), ctx()).items[0]).toMatchObject({ ancho: 6, alto: 2 })
   })
 
   it('regenera ids repetidos', () => {
@@ -73,14 +80,15 @@ describe('sanearLayout', () => {
 describe('layoutEfectivo', () => {
   it('cae a DEFECTO_CODIGO saneado y usa el predeterminado', () => {
     expect(layoutEfectivo(null, null, ctx())).toEqual(sanearLayout(DEFECTO_CODIGO, ctx()))
-    const D: Layout = { v: 1, items: [{ id: 'd', tipo: 'alarmas', ancho: 12 }] }
+    const D = { v: 1, items: [{ id: 'd', tipo: 'alarmas', ancho: 12 }] } as unknown as Layout
     expect(layoutEfectivo(null, D, ctx()).items.map((i) => i.id)).toEqual(['d'])
   })
   it('layout malformado cae al siguiente; vacío válido queda vacío', () => {
-    const D: Layout = { v: 1, items: [{ id: 'd', tipo: 'alarmas', ancho: 12 }] }
-    const mal = { v: 2 } as unknown as Layout
+    const D = { v: 1, items: [{ id: 'd', tipo: 'alarmas', ancho: 12 }] } as unknown as Layout
+    const mal = { v: 3, items: [] } as unknown as Layout
     expect(layoutEfectivo(mal, D, ctx())).toEqual(sanearLayout(D, ctx()))
-    expect(layoutEfectivo({ v: 1, items: [] }, D, ctx()).items).toEqual([])
+    expect(layoutEfectivo({ v: 1, items: [] } as unknown as Layout, D, ctx()).items).toEqual([])
+    expect(layoutEfectivo({ v: 2, items: [] }, D, ctx()).items).toEqual([])
     expect(layoutEfectivo(mal, mal, ctx())).toEqual(sanearLayout(DEFECTO_CODIGO, ctx()))
   })
   it('tendencia caudal se conserva con módulo caudales', () => {
@@ -93,7 +101,7 @@ describe('layoutEfectivo', () => {
 })
 
 describe('mover / moverA / nuevoItem', () => {
-  const l: Layout = { v: 1, items: ['a', 'b', 'c'].map((id) => ({ id, tipo: 'tendencia', ancho: 6 })) }
+  const l: Layout = { v: 2, items: ['a', 'b', 'c'].map((id) => ({ id, tipo: 'tendencia', ancho: 6, alto: 2 })) }
   const ids = (x: Layout) => x.items.map((i) => i.id)
   it('mover en bordes no cambia', () => {
     expect(ids(mover(l, 'a', -1))).toEqual(['a', 'b', 'c'])
@@ -103,9 +111,9 @@ describe('mover / moverA / nuevoItem', () => {
   it('moverA reordena', () => {
     expect(ids(moverA(l, 0, 2))).toEqual(['b', 'c', 'a'])
   })
-  it('nuevoItem usa ancho por defecto e id único', () => {
+  it('nuevoItem usa el tamaño por defecto e id único', () => {
     const a = nuevoItem('medidor')
-    expect(a.ancho).toBe(4)
+    expect([a.ancho, a.alto]).toEqual([6, 2])
     expect(a.id).toMatch(/^medidor-/)
     expect(nuevoItem('medidor').id).not.toBe(a.id)
   })
@@ -124,7 +132,7 @@ describe('disponiblesParaAgregar', () => {
 })
 
 describe('disponiblesParaAgregar · misGrafico', () => {
-  const vacio = { v: 1 as const, items: [] }
+  const vacio = { v: 2 as const, items: [] }
   it('sin gráficos del usuario: deshabilitado; con gráficos: habilitado', () => {
     expect(disponiblesParaAgregar(vacio, ctx({ graficos: [] })).find((x) => x.tipo === 'misGrafico')?.deshabilitado).toBe(true)
     expect(disponiblesParaAgregar(vacio, ctx()).find((x) => x.tipo === 'misGrafico')?.deshabilitado).toBe(false)
@@ -149,7 +157,7 @@ describe('vecinoPorTecla', () => {
 
 describe('paraPredeterminado / sitiosConfig', () => {
   it('quita los Mis gráficos (personales) y deja el resto', () => {
-    const l: Layout = { v: 1, items: [nuevoItem('alarmas'), nuevoItem('misGrafico'), nuevoItem('kpis')] }
+    const l: Layout = { v: 2, items: [nuevoItem('alarmas'), nuevoItem('misGrafico'), nuevoItem('kpis')] }
     expect(paraPredeterminado(l).items.map(x => x.tipo)).toEqual(['alarmas', 'kpis'])
   })
   it('sitios de la config: únicos, sin vacíos', () => {
@@ -200,5 +208,58 @@ describe('opciones de personalización', () => {
     expect(op('caudales', {})).toEqual({ caudalimetros: null, columnas: ['caudal', 'total', 'estado'], unidad: 'lps' })
     expect(op('caudales', { caudalimetros: ['C1', 3, ''], columnas: ['estado'], unidad: 'm3h' }))
       .toEqual({ caudalimetros: ['C1'], columnas: ['estado'], unidad: 'm3h' })
+  })
+})
+
+describe('migrarV1', () => {
+  it('un layout v1 guardado sale como v2 con los mismos ids, tipos y opciones', () => {
+    const v1 = { v: 1 as const, items: [
+      { id: 'a', tipo: 'gauges', ancho: 4, opciones: { estilo: 'linea' } },
+      { id: 'b', tipo: 'tendencia', ancho: 8 },
+      { id: 'c', tipo: 'kpis', ancho: 12 },
+      { id: 'd', tipo: 'medidor', ancho: 6, opciones: { titulo: 'Línea' } },
+    ] }
+    const r = migrarV1(v1)
+    expect(r.v).toBe(2)
+    expect(r.items).toEqual([
+      { id: 'a', tipo: 'gauges', ancho: 3, alto: CATALOGO.gauges.defecto.alto, opciones: { estilo: 'linea' } },
+      { id: 'b', tipo: 'tendencia', ancho: 9, alto: CATALOGO.tendencia.defecto.alto },
+      { id: 'c', tipo: 'kpis', ancho: 12, alto: 1 },
+      { id: 'd', tipo: 'medidor', ancho: 6, alto: 2, opciones: { titulo: 'Línea' } },
+    ])
+  })
+})
+
+describe('encastrar', () => {
+  it('redondea al paso de 3 columnas o 1 fila y respeta mínimo y máximo', () => {
+    expect(encastrar(7, 'ancho', 3)).toBe(6)
+    expect(encastrar(8, 'ancho', 3)).toBe(9)
+    expect(encastrar(1, 'ancho', 6)).toBe(6)
+    expect(encastrar(40, 'ancho', 3)).toBe(12)
+    expect(encastrar(2.6, 'alto', 1)).toBe(3)
+    expect(encastrar(0, 'alto', 2)).toBe(2)
+    expect(encastrar(9, 'alto', 1)).toBe(4)
+  })
+})
+
+describe('gadgets nuevos', () => {
+  it('sin su módulo no se ofrecen y se descartan al sanear', () => {
+    const tipos = ['diagrama', 'comunicaciones', 'demanda', 'regulRecos']
+    const sinNada = disponiblesParaAgregar({ v: 2, items: [] }, ctx({}, [])).map((x) => x.tipo as string)
+    for (const t of tipos) expect(sinNada).not.toContain(t)
+    expect(sanearLayout(L2(tipos.map((tipo) => ({ id: tipo, tipo, ancho: 6, alto: 2 }))), ctx({}, [])).items).toEqual([])
+    const todo = ctx({}, ['unifilar', 'comunicaciones', 'medidores'])
+    expect(sanearLayout(L2(tipos.map((tipo) => ({ id: tipo, tipo, ancho: 6, alto: 2 }))), todo).items.map((i) => i.tipo)).toEqual(tipos)
+  })
+  it('la línea de bombeo es de 6 × 3', () => {
+    expect(CATALOGO.bombas.defecto).toEqual({ ancho: 6, alto: 3 })
+  })
+})
+
+describe('grillaDashboard', () => {
+  it('`dense` solo fuera de edición: al personalizar, lo que se ve sigue el orden de la lista (▲▼ y teclado)', () => {
+    expect(grillaDashboard(false)).toContain('md:grid-flow-row-dense')
+    expect(grillaDashboard(true)).not.toContain('dense')
+    expect(grillaDashboard(true)).toContain('md:auto-rows-[120px]')
   })
 })

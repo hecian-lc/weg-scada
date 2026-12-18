@@ -102,7 +102,7 @@ describe('marca HECIAN LC', () => {
     const chip = leer('../components/CampoBase.tsx')
     expect(chip).toContain('SimboloEstado')
     expect(chip).not.toMatch(/background: 'var\(--p[123]\)'/)
-    for (const f of ['../components/AlarmBanner.tsx', '../views/Alarmas.tsx', '../components/MotorStrip.tsx', '../components/DriveCard.tsx']) {
+    for (const f of ['../components/dashboard/Alarmas.tsx', '../views/Alarmas.tsx', '../components/MotorStrip.tsx', '../components/DriveCard.tsx']) {
       const src = leer(f)
       expect(src, f).toContain('SimboloEstado')
       expect(src, f).not.toMatch(/'P[123]'|>P3</)
