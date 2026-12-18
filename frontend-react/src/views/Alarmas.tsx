@@ -70,7 +70,9 @@ export default function Alarmas() {
   const history = useDeferredValue(historyNuevo, SIN_ALARMAS)
   const [truncated, setTruncated] = useState(() => cache.truncated)
   // Activas: las sondea la franja superior (store/alarmas.ts), la misma lista que cuentan sus contadores
-  const active = useAlarmasStore(s => s.activas) ?? SIN_ALARMAS
+  const recibidas = useAlarmasStore(s => s.activas)
+  const active = recibidas ?? SIN_ALARMAS
+  const errorActivas = useAlarmasStore(s => s.error)
   const [filtro, setFiltro] = useState<Filtro>('todas')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -140,15 +142,16 @@ export default function Alarmas() {
       <section aria-labelledby="t-act" className="bg-card border">
         <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 border-b">
           <h1 id="t-act" className="text-base font-semibold">Alarmas activas</h1>
-          <span className="text-[13px] text-muted-foreground mr-auto">{vigentes} activas · {pendientes} sin reconocer</span>
+          <span className="text-[13px] text-muted-foreground mr-auto">{recibidas ? `${vigentes} activas · ${pendientes} sin reconocer` : '—'}</span>
           <Segmentado etiqueta="Filtrar por prioridad" items={filtros} valor={filtro} onCambio={setFiltro} />
           <Button disabled={!pendientes || acking || replica} title={sinAck} onClick={() => reconocer()} className="max-md:[--alto:44px]">
             Reconocer todas ({pendientes})
           </Button>
         </header>
         {ackError && <div role="alert" className="hlc-error px-3 pt-3 text-sm">No se pudo reconocer: {ackError}</div>}
+        {errorActivas && <div role="alert" className="hlc-error px-3 pt-3 text-sm">No se pudieron actualizar las alarmas activas: {errorActivas}. Se muestra la última lista recibida.</div>}
         {visibles.length === 0 ? (
-          <div className="px-3 py-4 text-sm text-muted-foreground">{active.length ? 'Sin alarmas de esta prioridad.' : 'Sin alarmas activas.'}</div>
+          <div className="px-3 py-4 text-sm text-muted-foreground">{active.length ? 'Sin alarmas de esta prioridad.' : errorActivas ? 'Sin datos de alarmas activas.' : 'Sin alarmas activas.'}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1120px] table-fixed border-collapse text-[13px]">

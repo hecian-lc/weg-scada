@@ -9,22 +9,24 @@ import { claseContador, textoContador } from '../marca/hecian-estados.js'
 
 // Contadores de la franja superior (marca v1.0.0): cuadrados con la cantidad adentro, en orden fijo
 // alta · sin comunicación · baja; en cero, contorno gris. Cuentan las alarmas vigentes de /api/alarms/activas
-// (lo mismo que lista la vista Alarmas); mientras no llega la primera respuesta, el estado en vivo.
+// (lo mismo que lista la vista Alarmas); sin respuesta o con error, el estado en vivo.
 // Componente propio para que los mensajes MQTT no re-rendericen toda la App.
 export default function StatusBar() {
   const drives = useDrivesStore(s => s.drives)
   const meters = useDrivesStore(s => s.meters)
   const conDato = useDrivesStore(s => s.listo && s.connected)
-  const activas = useAlarmasStore(s => s.activas)
+  const activas = useAlarmasStore(s => (s.error ? null : s.activas))
   useEffect(sondearAlarmas, [])
 
+  // Medidores caídos: weg-api no registra eventos de medidores, se suman siempre desde el estado en vivo
+  const metersOff = useMemo(() => [...meters.values()].filter(m => !m.online).length, [meters])
   const conteo = useMemo((): Conteo | null => {
-    if (activas) return conteoActivas(activas)
+    // sin MQTT en el navegador el estado de los medidores está congelado: no se suma
+    if (activas) { const c = conteoActivas(activas); return { ...c, invalido: c.invalido + (conDato ? metersOff : 0) } }
     if (!conDato) return null
     const s = computeStats(drives)
-    const metersOff = [...meters.values()].filter(m => !m.online).length
     return { alta: s.faults, media: 0, invalido: s.offline + metersOff, baja: s.alarms }
-  }, [activas, conDato, drives, meters])
+  }, [activas, conDato, drives, metersOff])
 
   return (
     <div className="flex items-center gap-1.5">

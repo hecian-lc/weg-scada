@@ -10,7 +10,7 @@ import { variante, tipoLabel } from '../lib/alarmas'
 // mismo símbolo y variante que la vista Alarmas: relleno y negrita si nadie la reconoció. Sin nada vigente no se
 // muestra. Sin la raya de color: el color va solo en el símbolo. Sin respuesta de la API, sale del estado en vivo.
 export default function AlarmBanner() {
-  const activas = useAlarmasStore(s => s.activas)
+  const activas = useAlarmasStore(s => (s.error ? null : s.activas))
   const drives = useDrivesStore(s => s.drives)
   const vigentes = activas ? activas.filter(a => a.end === null) : enVivo(selectDriveList(drives))
   const top = vigentes[0]

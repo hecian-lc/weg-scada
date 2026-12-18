@@ -6,20 +6,30 @@ const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 const REFRESCO_MS = 10_000
 
 // Alarmas activas de /api/alarms/activas (vigentes y normalizadas sin reconocer), compartidas por la franja
-// superior y la vista Alarmas. null = todavía no llegó la primera respuesta.
+// superior y la vista Alarmas. activas null = todavía no llegó la primera respuesta. error: el último pedido falló
+// (se conserva la lista anterior; la franja y el banner pasan al estado en vivo).
 interface AlarmasState {
   activas: Alarm[] | null
+  error: string | null
   cargar: () => Promise<void>
   reconocer: (a?: Alarm) => Promise<void>
 }
 
+let ultimoPedido = 0
 export const useAlarmasStore = create<AlarmasState>((set, get) => ({
   activas: null,
+  error: null,
+  // No lanza: el error queda en el store. Una respuesta más vieja que otra ya pedida se descarta.
   cargar: async () => {
-    const r = MODE === 'mock' ? { alarms: demoAlarmas() } : await apiJson<{ alarms: Alarm[] }>('/alarms/activas')
-    set({ activas: ordenarActivas(r.alarms.filter(a => a.end === null || a.pendiente)) })
+    const pedido = ++ultimoPedido
+    try {
+      const r = MODE === 'mock' ? { alarms: demoAlarmas() } : await apiJson<{ alarms: Alarm[] }>('/alarms/activas')
+      if (pedido === ultimoPedido) set({ activas: ordenarActivas(r.alarms.filter(a => a.end === null || a.pendiente)), error: null })
+    } catch (e) {
+      if (pedido === ultimoPedido) set({ error: (e as Error).message })
+    }
   },
-  // Reconoce una (a) o todas las pendientes (sin a) y recarga
+  // Reconoce una (a) o todas las pendientes (sin a) y recarga. Lanza solo si falla el reconocimiento.
   reconocer: async (a) => {
     if (MODE === 'mock') {
       for (const x of a ? [a] : demoAlarmas().filter(x => x.pendiente)) demoAck.set(`${x.device}|${x.type}`, { user: 'demo', ts: Date.now() })
@@ -32,11 +42,10 @@ export const useAlarmasStore = create<AlarmasState>((set, get) => ({
   },
 }))
 
-// Un solo sondeo por pestaña, lo arranca la franja (siempre montada). Si falla, activas vuelve a null: la franja
-// y el banner pasan al estado en vivo en vez de quedar con una lista vieja.
+// Un solo sondeo por pestaña, lo arranca la franja (siempre montada)
 let sondeo: ReturnType<typeof setInterval> | null = null
 export function sondearAlarmas() {
-  const tick = () => { useAlarmasStore.getState().cargar().catch(() => useAlarmasStore.setState({ activas: null })) }
+  const tick = () => { void useAlarmasStore.getState().cargar() }
   if (!sondeo) { tick(); sondeo = setInterval(tick, REFRESCO_MS) }
   return () => { if (sondeo) clearInterval(sondeo); sondeo = null }
 }

@@ -213,6 +213,7 @@ async function tick() {
   try {
     await writeEvents(batch);
     pending = pending.slice(batch.length);
+    cacheActivas.delete(influxIo); // una alarma nueva se ve en el próximo pedido, sin esperar la caché
   } catch (e) {
     console.error('[ALARM-LOG] Error escribiendo eventos (se reintenta):', e.message);
   }
@@ -242,7 +243,7 @@ async function history({ from, to, device } = {}, io = influxIo) {
 }
 
 // Cada navegador la pide cada 10 s (contadores de la franja): una sola lectura de Influx cada ACTIVAS_MS,
-// compartida por todos los pedidos. Un reconocimiento la invalida.
+// compartida por todos los pedidos. Un reconocimiento o un evento nuevo del registro la invalidan.
 const ACTIVAS_MS = 5000;
 const cacheActivas = new WeakMap(); // io -> { ts, p }
 async function active(io = influxIo) {
@@ -250,7 +251,8 @@ async function active(io = influxIo) {
   if (c && Date.now() - c.ts < ACTIVAS_MS) return c.p;
   const p = io.read().then((ev) => activas(withAcks(ev)));
   cacheActivas.set(io, { ts: Date.now(), p });
-  p.catch(() => cacheActivas.delete(io));
+  // si falla, se borra solo si sigue siendo la última lectura (no pisar una más nueva)
+  p.catch(() => { if (cacheActivas.get(io)?.p === p) cacheActivas.delete(io); });
   return p;
 }
 
