@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { AlertTriangle } from 'lucide-react'
+import { Estado } from '../SimboloEstado'
 import Mimico from '../Mimico'
 import type { Vivos } from '../../lib/energizar'
 import type { Nodo } from '../../lib/unifilar'
@@ -23,9 +23,7 @@ export default function PanelEquipo({ nodo, vivos, onClose }: { nodo: Nodo; vivo
         {r.alarmas.length > 0 && (
           <div className="flex flex-col gap-1">
             {r.alarmas.map((a, i) => (
-              <div key={i} className={`flex items-center gap-1.5 text-xs font-semibold ${a.prioridad === 'p3' ? 'text-(--p3-text)' : 'text-(--p1-text)'}`}>
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {a.texto}
-              </div>
+              <Estado key={i} prioridad={a.prioridad === 'p3' ? 'baja' : 'alta'} tamano="chico" className="text-xs font-semibold">{a.texto}</Estado>
             ))}
           </div>
         )}
@@ -35,7 +33,7 @@ export default function PanelEquipo({ nodo, vivos, onClose }: { nodo: Nodo; vivo
         </> : <ValoresClave valores={r.valores} />}
         <TendenciaEquipo nodo={nodo} config={vivos.config} />
         <div className="flex gap-4 text-sm">
-          {r.detalle && <Link to={r.detalle} className="text-primary underline">Ver detalle</Link>}
+          {r.detalle && <Link to={r.detalle} className="text-primary underline">Ver en Equipos</Link>}
           <Link to="/historicos" className="text-primary underline">Ver en Tendencias</Link>
         </div>
       </>}

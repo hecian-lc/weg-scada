@@ -1,17 +1,20 @@
+import Segmentado from '../components/Segmentado'
+import Leyenda from '../components/unifilar/Leyenda'
+import { Estado } from '../components/SimboloEstado'
 import { SkeletonVista } from '../components/ui/skeleton'
 import '@xyflow/react/dist/style.css'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ReactFlow, Background, Controls, ConnectionMode } from '@xyflow/react'
 import type { ReactFlowInstance } from '@xyflow/react'
-import { ChevronRight, Monitor, Pencil } from 'lucide-react'
+import { Monitor, Pencil } from 'lucide-react'
 import { debeEncuadrar } from '../lib/sala'
 import FranjaSala from '../components/unifilar/FranjaSala'
 import Exportar from '../components/unifilar/Exportar'
 import { useBrandingStore } from '../store/branding'
 import { useTheme } from '../lib/theme'
 import { nombreVisible } from '../lib/unifilar'
-import type { ItemAlarma } from '../lib/energizar'
+import { listaAlarmas, type ItemAlarma } from '../lib/energizar'
 import { useUnifilarStore } from '../store/unifilar'
 import { useAuthStore } from '../store/auth'
 import { useServerStore } from '../store/server'
@@ -112,12 +115,15 @@ export default function Unifilar() {
           <Editor vivos={vivos} dibujoInicial={id} onSalir={() => setEditando(false)} />
         </Suspense>
       ) : <>
-      {!sala && <div className="flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase bg-card border px-3 min-h-[44px] py-1.5">
-        {dibujo.tipo === 'general' ? <span className="font-semibold">{dibujo.nombre}</span> : <>
-          <Link to="/diagramas" className="text-muted-foreground hover:text-foreground hover:underline">{general?.nombre ?? 'Red general'}</Link>
-          <ChevronRight className="h-4 w-4 text-muted-foreground" />
-          <span className="font-semibold">{dibujo.nombre}</span>
-        </>}
+      {!sala && <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="sr-only">Diagramas · {dibujo.nombre}</h1>
+        {/* Un botón por dibujo, la red general primero; el cuadrado cuenta los equipos con alarma */}
+        <Segmentado etiqueta="Dibujo" valor={dibujo.id} onCambio={d => navigate(`/diagramas/${d}`)}
+          items={[...data.dibujos].sort((a, b) => Number(b.tipo === 'general') - Number(a.tipo === 'general')).map(d => {
+            const n = listaAlarmas(d, data.dibujos, vivos).filter(i => i.alarmas.length).length
+            return { key: d.id, label: <>{d.nombre}{n > 0 && <Estado prioridad="alta" tamano="chico" className="ml-1.5"><span className="sr-only">{n} con alarma</span></Estado>}</> }
+          })} />
+        <Leyenda colores={colores} />
         <div className="ml-auto flex items-center gap-1.5">
           {dibujo.nodos.length > 0 && <Exportar area={area} rf={rf} titulo={dibujo.nombre} planta={planta} />}
           <button type="button" onClick={() => navigate(`/diagramas/${dibujo.id}?sala=1`)} title="Pantalla para dejar fija en un monitor"
@@ -142,7 +148,7 @@ export default function Unifilar() {
               onPaneClick={() => setSel(null)} onInit={setRf}
               onMoveStart={ev => { if (ev) ultimaInteraccion.current = Date.now() }}>
               <Background />
-              <Controls showInteractive={false} />
+              <Controls showInteractive={false} position="bottom-right" />
             </ReactFlow>
           </UnifilarCtx.Provider>
         )}

@@ -54,11 +54,9 @@ export default function EventosEquipo({ device }: { device: string }) {
                   <td className="px-3 py-1.5 font-mono text-muted-foreground whitespace-nowrap">{fmtFecha(ev.start)}</td>
                   <td className="px-3 py-1.5">
                     {/* Símbolos unificados (lib/prioridadAlarma): activa = relleno, terminada = solo contorno */}
-                    <span className="text-[11px] font-bold tracking-wider px-1.5 py-0.5 border whitespace-nowrap">
-                      <Estado prioridad={prioridadAlarma(ev.type)} variante={activo ? 'sin-reconocer' : 'reconocida'} tamano="chico">
-                        {TIPO[ev.type] || (ev.type.startsWith('ALARMA_') ? 'ALARMA' : ev.type)}
-                      </Estado>
-                    </span>
+                    <Estado prioridad={prioridadAlarma(ev.type)} variante={activo ? 'sin-reconocer' : 'reconocida'} tamano="chico" className="text-[11px] font-bold tracking-wider whitespace-nowrap">
+                      {TIPO[ev.type] || (ev.type.startsWith('ALARMA_') ? 'ALARMA' : ev.type)}
+                    </Estado>
                   </td>
                   <td className="px-3 py-1.5">{ev.text}</td>
                   <td className="px-3 py-1.5 font-mono whitespace-nowrap">{activo ? <span className="font-bold">ACTIVA</span> : fmtDur((ev.end as number) - ev.start)}</td>

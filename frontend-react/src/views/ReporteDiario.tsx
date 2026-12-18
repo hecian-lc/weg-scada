@@ -10,7 +10,7 @@
  */
 
 import { SkeletonTabla } from '../components/ui/skeleton'
-import { useEffect, useMemo, useState, useCallback } from 'react'
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import { Download, Mail, Loader2, RefreshCw, Save, Lock, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Card } from '../components/ui/card'
 import { cn } from '@/lib/utils'
@@ -23,6 +23,7 @@ import { useConfigStore } from '../store/config'
 import { useAuthStore, authFetch, isAdminRole } from '../store/auth'
 import { useServerStore } from '../store/server'
 import { toast } from 'sonner'
+import { notaComparacion, pctPerdida, rangoAnterior } from '@/lib/comparacion'
 
 const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 const API_BASE = (import.meta.env.VITE_API_BASE as string) || '/api'
@@ -112,6 +113,8 @@ function CampoTable({ title, heads, rows }: { title: string; heads: string[]; ro
 function fmtNum(v: number | null | undefined, d = 2) {
   return v == null || isNaN(v as number) ? '—' : (v as number).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d })
 }
+// kWh de bombas por m³ bombeado
+const kwhM3 = (s: DailySummary | null) => (s?.totals.driveEnergyKwh != null && s.totals.volumeM3 ? s.totals.driveEnergyKwh / s.totals.volumeM3 : null)
 // Día anterior/siguiente de una fecha AAAA-MM-DD, sin pasar de hoy
 function shiftDay(s: string, delta: number) {
   const [y, m, d] = s.split('-').map(Number)
@@ -226,11 +229,12 @@ function AvgMaxCell({ p }: { p: PhaseStat | null | undefined }) {
 }
 
 // ─── KPI (celda de la franja de indicadores, igual que el Resumen) ─────────
-function Kpi({ label, value, unit }: { label: string; value: string; unit?: string }) {
+function Kpi({ label, value, unit, nota }: { label: string; value: string; unit?: string; nota?: string }) {
   return (
     <div className="bg-card px-3.5 py-2.5 flex flex-col justify-between gap-0.5">
       <span className="text-[11px] text-muted-foreground tracking-widest">{label}</span>
-      <span className="font-mono text-2xl font-medium font-mono tabular-nums">{value} <span className="text-[13px] text-muted-foreground">{unit}</span></span>
+      <span className="font-mono text-2xl font-medium tabular-nums">{value} <span className="text-[13px] text-muted-foreground">{unit}</span></span>
+      <span className="min-h-4 text-xs text-muted-foreground">{nota}</span>
     </div>
   )
 }
@@ -346,6 +350,9 @@ export default function DailyReport() {
 
   const [date, setDate] = useState(todayStr())
   const [summary, setSummary] = useState<DailySummary | null>(null)
+  // Día anterior, para comparar los indicadores (en el día en curso, solo hasta la misma hora)
+  const [anterior, setAnterior] = useState<{ s: DailySummary; parcial: boolean } | null>(null)
+  const fechaPedida = useRef('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState<null | 'pdf' | 'email'>(null)
@@ -355,7 +362,14 @@ export default function DailyReport() {
       setSummary(buildLocalSummary(date, driveList, meterList, driveHistory, meterHistory, meterName, flowHistory, cfg))
       return
     }
-    setLoading(true); setError('')
+    setLoading(true); setError(''); setAnterior(null)
+    // El anterior es optativo: si falla, los indicadores quedan sin comparación
+    fechaPedida.current = date
+    const { from, to, parcial } = rangoAnterior(date, Date.now())
+    authFetch(`${API_BASE}/reports/summary`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to }) })
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => { if (j && fechaPedida.current === date) setAnterior({ s: j, parcial }) })  // si ya se pidió otro día, se descarta
+      .catch(() => { /* sin comparación */ })
     try {
       const r = await authFetch(`${API_BASE}/reports/daily?date=${date}`)
       if (!r.ok) throw new Error((await r.json().catch(() => null))?.error || `HTTP ${r.status}`)
@@ -397,10 +411,15 @@ export default function DailyReport() {
   }
 
   const totalDriveEnergy = summary?.totals?.driveEnergyKwh ?? null
-  const totalMeterEnergy = summary?.meters?.reduce((s, m) => s + (m.energyKwh || 0), 0) ?? null
   const totalOpHours = summary?.drives?.reduce((s, d) => s + (d.opHours || 0), 0) ?? null
   const volBombas = summary?.drives?.some(d => d.volumeM3 != null) ? summary.drives.reduce((s, d) => s + (d.volumeM3 || 0), 0) : null
   const loss = summary?.loss ?? null
+  const ayer = shiftDay(date, -1)
+  const pctLoss = pctPerdida(loss, summary?.meters ?? [])
+  const nota = (hoy: number | null | undefined, antes: (s: DailySummary) => number | null | undefined) =>
+    anterior ? notaComparacion(hoy, antes(anterior.s), ayer, anterior.parcial) : ''
+  // Bloque de mayor demanda del día entre todos los medidores
+  const demanda = summary?.meters.reduce<MeterSummary['demandMax']>((m, x) => (x.demandMax && (!m || x.demandMax.kw > m.kw) ? x.demandMax : m), null) ?? null
   // Volumen: el backend solo manda `flowmeters` con el módulo caudales
   const showVol = hasCaudales && !!summary?.flowmeters
   const costos = summary?.costos
@@ -423,12 +442,12 @@ export default function DailyReport() {
         </button>
         <div className="ml-auto flex items-center gap-2">
           <button onClick={downloadPDF} disabled={MODE === 'mock' || busy !== null || !hasData}
-            className="inline-flex items-center gap-1.5 px-3 min-h-[30px] text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50">
-            {busy === 'pdf' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}PDF
+            className="hlc-btn hlc-btn--primario gap-1.5 max-md:[--alto:44px]">
+            {busy === 'pdf' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}Descargar PDF
           </button>
           {isAdmin && (
-            <button onClick={sendEmail} disabled={MODE === 'mock' || busy !== null || !hasData} className={`${CTRL} disabled:opacity-50`}>
-              {busy === 'email' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}EMAIL
+            <button onClick={sendEmail} disabled={MODE === 'mock' || busy !== null || !hasData} className={`${CTRL} gap-1.5`}>
+              {busy === 'email' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}Enviar por correo
             </button>
           )}
         </div>
@@ -441,13 +460,13 @@ export default function DailyReport() {
 
       {/* KPIs */}
       <section aria-label="Indicadores del día" className="grid gap-px border bg-border" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
-        <Kpi label="ENERGÍA BOMBAS" value={fmtNum(totalDriveEnergy, 0)} unit="kWh" />
-        <Kpi label="ENERGÍA MEDIDORES" value={fmtNum(totalMeterEnergy, 0)} unit="kWh" />
-        <Kpi label="HORAS DE MARCHA" value={fmtNum(totalOpHours, 1)} unit="h" />
-        <Kpi label="PÉRDIDA" value={fmtNum(loss?.energyKwh, 0)} unit="kWh" />
-        {showVol && (() => { const v = volumenCorto(summary?.totals?.volumeM3); return <Kpi label="TOTAL BOMBEADO" value={v ? fmtNum(v.valor, v.dec) : fmtNum(null, 0)} unit={v?.unidad ?? 'L'} /> })()}
-        {costos && <Kpi label="COSTO BOMBAS" value={fmtNum(costos.costoBombas, 0)} unit={costos.moneda} />}
-        {showVol && <Kpi label="kWh / L" value={totalDriveEnergy != null && summary?.totals?.volumeM3 ? fmtNum(totalDriveEnergy / summary.totals.volumeM3 / 1000, 6) : '—'} unit="" />}
+        <Kpi label="ENERGÍA CONSUMIDA" value={fmtNum(totalDriveEnergy, 0)} unit="kWh" nota={nota(totalDriveEnergy, a => a.totals?.driveEnergyKwh)} />
+        {showVol && (() => { const v = volumenCorto(summary?.totals?.volumeM3); return <Kpi label="AGUA BOMBEADA" value={v ? fmtNum(v.valor, v.dec) : fmtNum(null, 0)} unit={v?.unidad ?? 'L'} nota={nota(summary?.totals?.volumeM3, a => a.totals?.volumeM3)} /> })()}
+        {showVol && <Kpi label="ENERGÍA POR m³" value={fmtNum(kwhM3(summary), 3)} unit="kWh/m³" nota={nota(kwhM3(summary), kwhM3)} />}
+        <Kpi label="HORAS DE MARCHA" value={fmtNum(totalOpHours, 1)} unit="h" nota={summary?.drives.length ? `suma de las ${summary.drives.length} bombas` : ''} />
+        <Kpi label="DEMANDA MÁXIMA" value={fmtNum(demanda?.kw, 0)} unit="kW" nota={demanda ? `a las ${new Date(demanda.from).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })}` : ''} />
+        <Kpi label="PÉRDIDA" value={fmtNum(loss?.energyKwh, 0)} unit="kWh" nota={pctLoss != null ? `${fmtNum(pctLoss, 1)} % de la entrada` : ''} />
+        {costos && <Kpi label="COSTO BOMBAS" value={fmtNum(costos.costoBombas, 0)} unit={costos.moneda} nota={nota(costos.costoBombas, a => a.costos?.costoBombas)} />}
       </section>
 
       {/* Bombas */}

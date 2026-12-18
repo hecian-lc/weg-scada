@@ -17,13 +17,13 @@ export type PaletaParcial = {
 
 // Debe coincidir con los tokens de index.css
 export const PALETA_DEFECTO: Paleta = {
-  fase: { a: '#4C8BD6', b: '#2BA59A', c: '#8E72D6', n: '#7D8B99' },
+  fase: { a: '#4F5FB0', b: '#2BA59A', c: '#8E72D6', n: '#7D8B99' },
   magnitud: {
-    tension: '#8E72D6', corriente: '#4C8BD6', potencia: '#2BA59A',
-    fp: '#D0679B', caudal: '#5FA35F', energia: '#B5835A',
+    tension: '#8E72D6', corriente: '#4F5FB0', potencia: '#2BA59A',
+    fp: '#D0679B', caudal: '#3E7D8C', energia: '#B5835A',
   },
-  consigna: '#C9932E',
-  series: ['#4C8BD6', '#2BA59A', '#8E72D6', '#C9932E', '#7D8B99', '#D0679B', '#5FA35F', '#B5835A'],
+  consigna: '#8A7F3A',
+  series: ['#4F5FB0', '#2BA59A', '#8E72D6', '#8A7F3A', '#7D8B99', '#D0679B', '#A06A9A', '#B5835A'],
 }
 
 const N_SERIES = 8
@@ -34,6 +34,10 @@ export const colorFase = (f: Fase) => `var(--fase-${f.toLowerCase()})`
 export const colorMagnitud = (m: Magnitud) => `var(--mag-${m})`
 export const colorSerie = (i: number) => `var(--serie-${(((i % N_SERIES) + N_SERIES) % N_SERIES) + 1})`
 export const colorConsigna = () => 'var(--consigna)'
+// Trazo por índice de serie (continuo, rayado, punteado): además del color, para quien no distingue colores.
+// Con 8 colores y 3 trazos no se repite el par hasta la serie 25.
+const GUIONES = [undefined, '6 3', '2 3'] as const
+export const guionSerie = (i: number) => GUIONES[((i % 3) + 3) % 3]
 
 // Regla: fase → magnitud → serie
 export function colorDeSerie(s: { fase?: Fase; magnitud?: Magnitud; indice: number }): string {

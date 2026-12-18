@@ -3,9 +3,11 @@ import { useDrivesStore, selectDriveList } from '../store/drives'
 import { useConfigStore } from '../store/config'
 import { authFetch } from '../store/auth'
 import type { MeterPoint } from '../store/drives'
+import Segmentado from '../components/Segmentado'
+import LineasMarcha from '../components/tendencias/LineasMarcha'
 import TrendChart, { SeriesDef, PeriodoPagina } from '../components/TrendChart'
 import { colorMagnitud, colorSerie } from '@/lib/paleta'
-import { WifiOff, Timer, Database, Loader2, ChevronDown } from 'lucide-react'
+import { Database, Loader2, ChevronDown } from 'lucide-react'
 import { IconoMedidor } from '../components/IconosEquipo'
 import { cn } from '@/lib/utils'
 import { mergeByTimestamp } from '@/lib/timeline'
@@ -26,10 +28,6 @@ const DATA_MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 
 // Fila pivoteada que devuelve /api/reports/series (una por _time + name)
 type SeriesRow = { _time: string; name: string; [k: string]: number | string }
-// Conteo de bombas en marcha por ventana (/api/reports/series -> running)
-type RunningRow = { _time: string; count: number }
-const runningToChart = (rows: RunningRow[] | undefined) =>
-  (rows || []).map(r => ({ ts: new Date(r._time).getTime(), running: r.count })).sort((a, b) => a.ts - b.ts)
 
 // Demanda de potencia por medidor (/api/reports/series -> demand): potencia
 // promedio en bloques fijos de 15 min (1 h en rangos de más de 31 días).
@@ -58,17 +56,19 @@ function demandTitle(points: DemandPoint[], sec: number): string {
 
 // Convierte filas de InfluxDB en datos para TrendChart: [{ ts, [name]: value }].
 // `scale` para pasar W→kW, V→kV, etc.
-type DatosHist = { drives: SeriesRow[]; meters: SeriesRow[]; running: RunningRow[]; demand: DemandRow[]; demandSec: number; flows: SeriesRow[]; campo: CampoRow[] }
+type DatosHist = { drives: SeriesRow[]; meters: SeriesRow[]; demand: DemandRow[]; demandSec: number; flows: SeriesRow[]; campo: CampoRow[] }
 // Última respuesta de InfluxDB por pestaña (vive mientras la pestaña del navegador esté abierta)
 const ultimoHist = new Map<string, DatosHist>()
 
 // Período de la página: fijo, últimas 24 h. Cada gráfico puede elegir otro en su propio selector.
-const VENTANA_MS = 24 * 3600_000
+// Período de la página (cada gráfico puede elegir otro, o fechas, en su selector)
+const PERIODOS = [{ key: '1h', label: '1 h', ms: 3600_000 }, { key: '6h', label: '6 h', ms: 6 * 3600_000 }, { key: '24h', label: '24 h', ms: 24 * 3600_000 }, { key: '7d', label: '7 días', ms: 7 * 86400_000 }] as const
+type Periodo = (typeof PERIODOS)[number]['key']
 type ChartTab = 'drives' | 'medidores' | 'perdida' | 'potencias' | 'caudales' | 'recos' | 'regs' | 'gens' | 'mios'
 // Qué consulta cada pestaña (null en Mis gráficos: se arma con las trazas de los gráficos del usuario).
 // Antes se pedía todo siempre: con rangos largos saturaba la cola de InfluxDB.
 export const TIPOS_PESTANA: Record<ChartTab, string[] | null> = {
-  drives: ['bombas', 'marcha'],
+  drives: ['bombas'],
   medidores: ['medidores', 'demanda'],
   perdida: ['medidores'],
   potencias: ['medidores'],
@@ -134,11 +134,12 @@ export default function Historicos() {
   const meterHistory = useDrivesStore(s => DATA_MODE === 'live' ? SIN_HIST_M : s.meterHistory)
 
   const connected = useDrivesStore(s => s.connected)
-  const listo = useDrivesStore(s => s.listo)
   const refreshMs = useDrivesStore(s => s.refreshMs)
   const setRefreshMs = useDrivesStore(s => s.setRefreshMs)
   const [showRefresh, setShowRefresh] = useState(false)
   const [chartTab, setChartTab] = useState<ChartTab>('drives')
+  const [periodo, setPeriodo] = useState<Periodo>('24h')
+  const VENTANA_MS = PERIODOS.find(p => p.key === periodo)!.ms
   const hasCaudales = useLicense(l => l.hasModule('caudales'))
   const hasUnifilar = useLicense(l => l.hasModule('unifilar'))
   const nRecos = useConfigStore(s => s.config?.reconectadores?.length ?? 0)
@@ -161,7 +162,7 @@ export default function Historicos() {
   const misGraficos = usePrefs(s => s.misGraficos)
   const tiposMios = useMemo(() => tiposDeTrazas((misGraficos ?? []).flatMap(g => g.trazas)), [misGraficos])
   const tipos = TIPOS_PESTANA[chartTab] ?? tiposMios
-  const claveHist = JSON.stringify([bucket, tipos])
+  const claveHist = JSON.stringify([bucket, tipos, VENTANA_MS])
   const [influxNuevo, setInflux] = useState<DatosHist | null>(() => ultimoHist.get(claveHist) ?? null)
   // Al cambiar de pestaña o de bucket: lo último de esa combinación (o esqueleto) mientras se consulta
   const claveVista = useRef(claveHist)
@@ -180,7 +181,7 @@ export default function Historicos() {
     const from = new Date(t - VENTANA_MS).toISOString()
     const to = new Date(t).toISOString()
     const windowSec = Math.round(VENTANA_MS / 1000 / 400)
-    const clave = JSON.stringify([bucket, tipos])
+    const clave = JSON.stringify([bucket, tipos, VENTANA_MS])
     const ac = new AbortController()
     enCurso.current = ac
     setHistLoading(true); setHistError('')
@@ -192,13 +193,13 @@ export default function Historicos() {
     })
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
       .then((d) => {
-        const datos: DatosHist = { drives: d.drives || [], meters: d.meters || [], running: d.running || [], demand: d.demand || [], demandSec: d.demandSec || 900, flows: d.flows || [], campo: d.campo || [] }
+        const datos: DatosHist = { drives: d.drives || [], meters: d.meters || [], demand: d.demand || [], demandSec: d.demandSec || 900, flows: d.flows || [], campo: d.campo || [] }
         ultimoHist.set(clave, datos)
         setInflux(datos)
       })
       .catch((e) => { if (!ac.signal.aborted) setHistError(String(e.message || e)) })
       .finally(() => { if (enCurso.current === ac) { enCurso.current = null; setHistLoading(false) } })
-  }, [tipos, bucket])
+  }, [tipos, bucket, VENTANA_MS])
 
   // Refresco: el elegido, pero no más seguido que media ventana del gráfico (en 24 h un punto nuevo
   // aparece cada ~3,6 min; pedirlo cada 5 s solo cargaba a Influx)
@@ -232,7 +233,7 @@ export default function Historicos() {
       body: JSON.stringify({ from, to, windowSec, bucket, tipos })
     })
     if (!r.ok) throw new Error(`HTTP ${r.status}`)
-    return await r.json() as { drives: SeriesRow[]; meters: SeriesRow[]; running?: RunningRow[]; demand?: DemandRow[]; flows?: SeriesRow[]; campo?: CampoRow[] }
+    return await r.json() as { drives: SeriesRow[]; meters: SeriesRow[]; demand?: DemandRow[]; flows?: SeriesRow[]; campo?: CampoRow[] }
   }, [bucket])
 
   // Fetcher de una pestaña que solo usa algunos tipos de equipo
@@ -246,11 +247,6 @@ export default function Historicos() {
       ? (from: string, to: string, ws: number) => fetchSeriesRange(from, to, ws, ['demanda']).then(d => demandToChart(d.demand, meterName))
       : undefined
   )
-
-  // Fetcher del gráfico "Bombas en marcha" (rango propio del gráfico)
-  const runningFetch = DATA_MODE === 'live'
-    ? (from: string, to: string, ws: number) => fetchSeriesRange(from, to, ws, ['marcha']).then(d => runningToChart(d.running))
-    : undefined
 
   // Fetcher por gráfico de drive: trae su campo para el rango elegido
   const rf = (field: string, scale = 1) => (
@@ -276,13 +272,6 @@ export default function Historicos() {
   const cfwList = useMemo(() => driveList.filter(d => d.type === 'CFW900'), [driveList])
   const sswList = useMemo(() => driveList.filter(d => d.type === 'SSW900'), [driveList])
 
-  const statsOnline  = driveList.filter(d => d.online && !d.hasFault).length
-  const statsOffline = driveList.filter(d => !d.online).length
-  const statsRunning = driveList.filter(d => d.online && d.running).length
-  const statsStop    = driveList.filter(d => d.online && !d.running && !d.hasFault).length
-  const statsFault   = driveList.filter(d => d.online && d.hasFault).length
-  const totalCurrent = driveList.reduce((s, d) => s + (d.current || 0), 0)
-  const totalPower   = driveList.reduce((s, d) => s + (d.power || 0), 0)
 
   const allNames = driveList.map(d => d.name)
   const cfwNames = cfwList.map(d => d.name)
@@ -339,15 +328,6 @@ export default function Historicos() {
     () => buildDriveData(sswNames, driveHistory, 'scrTemp', since),
     [driveHistory, sswNames.join(), since]
   )
-  // Bombas en marcha (buffer en RAM): por cada instante, suma de running (1/0)
-  const runningData = useMemo(
-    () => buildDriveData(allNames, driveHistory, 'running', since, until).map(row => {
-      let n = 0
-      for (const name of allNames) n += Number(row[name] ?? 0)
-      return { ts: row.ts as number, running: n }
-    }),
-    [driveHistory, allNames.join(), since, until]
-  )
   // Una seccion por cada medidor con datos (antes solo 'PM8000' hardcodeado
   // — un PM7400 u otro medidor no aparecia en los charts)
   const meterNames = useConfigStore(s => s.config?.meterNames) ?? {}
@@ -373,7 +353,6 @@ export default function Historicos() {
       frequency: rowsToChart(r, 'frequency'),
       igbt: rowsToChart(r, 'igbt_temp'),
       scr: rowsToChart(r, 'scr_temp'),
-      running: runningToChart(influx!.running),
     }
   }, [live, influx])
 
@@ -470,25 +449,34 @@ export default function Historicos() {
     <PeriodoPagina.Provider value={VENTANA_MS}>
     <div className="flex flex-col gap-2">
 
-      {/* Header */}
-      <div className="flex items-center gap-3 flex-wrap bg-card border px-3 min-h-[44px] py-1.5">
-        <h1 className="text-xs font-bold tracking-widest">TENDENCIAS</h1>
-
-        <div className="ml-auto flex items-center gap-2">
+      {/* Grupo a la izquierda; a la derecha, refresco en vivo, archivo y fuente */}
+      <h1 className="sr-only">Tendencias</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <Segmentado etiqueta="Grupo de gráficos" valor={chartTab} onCambio={setChartTab} items={[
+          { key: 'drives', label: 'Bombas', n: allNames.length },
+          { key: 'medidores', label: 'Medidores', n: finalMeterSections.length },
+          { key: 'potencias', label: 'Potencias' },
+          { key: 'perdida', label: 'Pérdida' },
+          ...(hasCaudales ? [{ key: 'caudales' as const, label: 'Caudales' }] : []),
+          ...(hasUnifilar && nRecos > 0 ? [{ key: 'recos' as const, label: 'Reconectadores', n: nRecos }] : []),
+          ...(hasUnifilar && nRegs > 0 ? [{ key: 'regs' as const, label: 'Reguladores', n: nRegs }] : []),
+          ...(hasGeneradores && nGens > 0 ? [{ key: 'gens' as const, label: 'Generadores', n: nGens }] : []),
+          { key: 'mios', label: 'Mis gráficos' },
+        ]} />
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Período</span>
+          <Segmentado etiqueta="Período" valor={periodo} onCambio={setPeriodo} items={PERIODOS.map(p => ({ key: p.key, label: p.label }))} />
           {/* Refresh interval selector */}
           <div className="relative">
             <button
               onClick={() => setShowRefresh(v => !v)}
-              className={cn(
-                'flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-medium transition-colors',
-                showRefresh
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-background text-muted-foreground hover:text-foreground border-input'
-              )}
+              aria-expanded={showRefresh}
+              className="hlc-btn hlc-btn--secundario gap-1.5"
               title="Intervalo de refresco"
             >
-              <Timer className="h-3.5 w-3.5" />
-              {currentLabel}
+              <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: connected ? 'var(--st-run)' : 'var(--st-com)' }} />
+              {connected ? 'En vivo' : 'Sin conexión'} · cada {currentLabel}
+              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
             </button>
             {showRefresh && (
               <div className="absolute right-0 top-full mt-1 z-50 rounded-md border bg-popover shadow-md min-w-[80px]">
@@ -531,61 +519,19 @@ export default function Historicos() {
           </span>
           {histError && <span className="hlc-error text-xs" title={histError}>error</span>}
 
-          {!connected && <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--st-com)' }}><WifiOff className="h-3.5 w-3.5" />SIN CONEXIÓN</span>}
         </div>
       </div>
 
-      {/* Indicadores (ISA-101: gris; color solo si hay falla o equipos sin comunicación) */}
-      <section aria-label="Indicadores" className="grid gap-px border bg-border" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
-        {[
-          { label: 'EN MARCHA', value: `${statsRunning} / ${statsOnline + statsOffline}`, unit: '' },
-          { label: 'DETENIDOS', value: String(statsStop), unit: '' },
-          { label: 'FALLA', value: String(statsFault), unit: '', color: statsFault > 0 ? 'var(--p1-text)' : undefined },
-          { label: 'SIN COMUNICACIÓN', value: String(statsOffline), unit: '', color: statsOffline > 0 ? 'var(--st-com)' : undefined },
-          { label: 'CORRIENTE TOTAL', value: Math.round(totalCurrent).toLocaleString('es-AR'), unit: 'A' },
-          { label: 'POTENCIA TOTAL', value: Math.round(totalPower).toLocaleString('es-AR'), unit: 'kW' },
-        ].map(k => (
-          <div key={k.label} className="bg-card px-3.5 py-2.5 flex flex-col justify-between gap-0.5">
-            <span className="text-[11px] text-muted-foreground tracking-widest">{k.label}</span>
-            <span className="font-mono text-2xl font-medium tabular-nums" style={{ color: listo ? k.color : undefined }}>{listo ? k.value : '—'} <span className="text-[13px] text-muted-foreground">{k.unit}</span></span>
-          </div>
-        ))}
-      </section>
 
-      {/* Pestañas Drives / Medidores */}
-      <nav aria-label="Grupo de gráficos" className="hlc-pestanas overflow-y-hidden scrollbar-none bg-card border border-b-(--hlc-linea)">
-        {([['drives', `Bombas (${allNames.length})`], ['medidores', `Medidores (${finalMeterSections.length})`], ['potencias', 'Potencias'], ['perdida', 'Pérdida'], ...(hasCaudales ? [['caudales', 'Caudales'] as const] : []), ...(hasUnifilar && nRecos > 0 ? [['recos', `Reconectadores (${nRecos})`] as const] : []), ...(hasUnifilar && nRegs > 0 ? [['regs', `Reguladores (${nRegs})`] as const] : []), ...(hasGeneradores && nGens > 0 ? [['gens', `Generadores (${nGens})`] as const] : []), ['mios', '+ Mis gráficos']] as const).map(([k, lbl]) => (
-          <button
-            key={k}
-            onClick={() => setChartTab(k)}
-            className={cn(
-              'hlc-sel hlc-sel--pestana min-h-[44px] shrink-0',
-              chartTab === k && 'is-sel'
-            )}
-          >
-            {lbl}
-          </button>
-        ))}
-      </nav>
 
       {/* Hasta que llega el rango pedido no se dibuja el buffer en RAM (era un salto de pocos minutos a 24 h) */}
       {esperandoHist ? (
         <div className="flex flex-col gap-2">{[0, 1, 2].map(i => <SkeletonBloque key={i} className="h-44" />)}</div>
       ) : (<>
       {chartTab === 'drives' && (<>
-      {/* ── Bombas en marcha (cantidad) ──────────────── */}
-      <TrendChart
-        title="Bombas en marcha"
-        data={influxDrive ? influxDrive.running : runningData}
-        rangeFetch={runningFetch}
-        series={[{ key: 'running', label: 'En marcha', color: colorSerie(0) }]}
-        unit=""
-        height={170}
-        decimals={0}
-        step
-        yDomain={[0, Math.max(1, allNames.length)]}
-      />
+      <LineasMarcha ms={VENTANA_MS} periodo={PERIODOS.find(p => p.key === periodo)!.label} bombas={driveList.map(d => ({ name: d.name, label: d.displayName ?? d.name }))} />
 
+      <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
       {/* ── Corriente ───────────────────────────────── */}
       <TrendChart
         title="Corriente por Bomba (A)"
@@ -598,7 +544,7 @@ export default function Historicos() {
       />
 
       {/* ── Potencia + Tensión de Salida ─────────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
+      <>
         <TrendChart
           title="Potencia por Bomba (kW)"
           data={influxDrive ? influxDrive.power : powerData}
@@ -617,11 +563,11 @@ export default function Historicos() {
           height={200}
           yDomain={['auto', 'auto']}
         />
-      </div>
+      </>
 
       {/* ── Velocidad + Frecuencia (CFW) ──────────────── */}
       {cfwList.length > 0 && (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
+        <>
           <TrendChart
             title="Velocidad Motor — CFW900 (RPM)"
             data={influxDrive ? influxDrive.speed : speedData}
@@ -640,11 +586,11 @@ export default function Historicos() {
             height={200}
             yDomain={['auto', 'auto']}
           />
-        </div>
+        </>
       )}
 
       {/* ── Temperaturas ─────────────────────────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
+      <>
         {cfwList.length > 0 && (
           <TrendChart
             title="Temperatura IGBT — CFW900 (°C)"
@@ -665,6 +611,7 @@ export default function Historicos() {
             height={200}
           />
         )}
+      </>
       </div>
       </>)}
 
