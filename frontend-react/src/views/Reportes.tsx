@@ -1,10 +1,11 @@
+import Segmentado from '../components/Segmentado'
 import { useMemo, useState } from 'react'
 import { useBrandingStore } from '../store/branding'
 import { useDrivesStore, selectDriveList, selectMeterList } from '../store/drives'
 import { useConfigStore } from '../store/config'
 import { authFetch } from '../store/auth'
 import type { HistoryPoint, MeterPoint } from '../store/drives'
-import { Download, FileSpreadsheet, Sheet as SheetIcon, WifiOff, Loader2, ClipboardList, FileDown, FileText, Check } from 'lucide-react'
+import { Download, FileSpreadsheet, Sheet as SheetIcon, WifiOff, Loader2, Check } from 'lucide-react'
 import { Card } from '../components/ui/card'
 import { Button } from '../components/ui/button'
 import { Checkbox } from '../components/ui/checkbox'
@@ -100,35 +101,16 @@ export default function Reportes() {
   const [tab, setTab] = useState<ReportTab>('diario')
   const connected = useDrivesStore(s => s.connected)
 
-  const tabs: { id: ReportTab; label: string; icon: any }[] = [
-    { id: 'diario', label: 'Resumen diario', icon: ClipboardList },
-    { id: 'informes', label: 'Informes', icon: FileText },
-    { id: 'export', label: 'Exportar datos', icon: FileDown },
-  ]
-
   return (
     <div className="flex flex-col gap-2">
-      {/* Cabecera compartida */}
-      <div className="flex items-center gap-3 flex-wrap bg-card border px-3 min-h-[44px] py-1.5">
-        <h1 className="text-xs font-bold tracking-widest">REPORTES</h1>
-        <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5">
-          {tabs.map(t => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={cn(
-                'flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors',
-                tab === t.id ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <t.icon className="h-3.5 w-3.5" />
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <div className="ml-auto">
-          {!connected && <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--st-com)' }}><WifiOff className="h-3.5 w-3.5" />SIN CONEXIÓN</span>}
-        </div>
+      <h1 className="sr-only">Reportes</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <Segmentado etiqueta="Tipo de reporte" valor={tab} onCambio={setTab} items={[
+          { key: 'diario', label: 'Resumen diario' },
+          { key: 'informes', label: 'Informes' },
+          { key: 'export', label: 'Exportar datos' },
+        ]} />
+        {!connected && <span className="ml-auto flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--st-com)' }}><WifiOff className="h-3.5 w-3.5" />SIN CONEXIÓN</span>}
       </div>
 
       {tab === 'diario' ? <DailyReport /> : tab === 'informes' ? <Informes /> : <ExportReport />}
