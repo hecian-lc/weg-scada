@@ -1,5 +1,7 @@
 import { useLinea } from '../LineaEstados'
 import { SkeletonBloque } from '../ui/skeleton'
+import { refrescoPropio } from '../TrendChart'
+import { useNow } from '@/lib/useNow'
 
 // Verde en marcha, rayado rojo en falla, celeste sin datos o sin comunicación; parado queda en el fondo
 const FONDO: Record<string, string> = {
@@ -12,7 +14,7 @@ const hm = (h: number) => (h >= 24 ? `${(h / 24).toLocaleString('es-AR', { maxim
 const hora = (t: number, conDia: boolean) => new Date(t).toLocaleString('es-AR', conDia ? { day: '2-digit', month: '2-digit' } : { hour: '2-digit', minute: '2-digit', hour12: false })
 
 function Fila({ name, label, ms, periodo }: { name: string; label: string; ms: number; periodo: string }) {
-  const { linea, error } = useLinea(name, ms, true)
+  const { linea, error } = useLinea(name, ms, true, refrescoPropio(ms))
   const pct = (t: number) => (linea ? ((t - linea.desde) / (linea.hasta - linea.desde)) * 100 : 0)
   const enMarcha = linea ? (linea.resumen.marcha ?? 0) + (linea.resumen.carga ?? 0) : 0
   const conDatos = linea && linea.tramos.some(t => t.estado !== 'sin_datos' && t.estado !== 'sin_com')
@@ -35,7 +37,7 @@ function Fila({ name, label, ms, periodo }: { name: string; label: string; ms: n
 
 // «Bombas en marcha» en el período de la página: una línea por bomba, con las horas en marcha a la derecha
 export default function LineasMarcha({ bombas, ms, periodo }: { bombas: { name: string; label: string }[]; ms: number; periodo: string }) {
-  const hasta = Date.now()
+  const hasta = useNow(refrescoPropio(ms))  // las marcas del eje corren junto con las líneas
   const marcas = Array.from({ length: 5 }, (_, i) => hasta - ms + (ms * i) / 4)
   return (
     <section aria-labelledby="t-marcha" className="hlc-panel px-3.5 py-3">

@@ -40,20 +40,25 @@ function demo(desde: number, hasta: number, motor: boolean): Linea {
 }
 
 // Tramos de estado de un equipo en las últimas `ms` (en demo, inventados). La usan esta línea y las de Tendencias.
-export function useLinea(name: string, ms: number, motor: boolean) {
+// Con refrescoMs se vuelve a pedir la ventana corrida a «ahora», sin borrar lo que se ve mientras llega.
+export function useLinea(name: string, ms: number, motor: boolean, refrescoMs?: number) {
   const [linea, setLinea] = useState<Linea | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
-    const hasta = Date.now(), desde = hasta - ms
-    if (DATA_MODE !== 'live') { setLinea(demo(desde, hasta, motor)); return }
     let vivo = true
+    const cargar = () => {
+      const hasta = Date.now(), desde = hasta - ms
+      if (DATA_MODE !== 'live') { setLinea(demo(desde, hasta, motor)); return }
+      authFetch(`/api/reports/estados?name=${encodeURIComponent(name)}&from=${new Date(desde).toISOString()}&to=${new Date(hasta).toISOString()}`)
+        .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error(j?.error || `HTTP ${r.status}`); return j })
+        .then(j => { if (vivo) { setLinea(j); setError('') } })
+        .catch(e => { if (vivo) setError(e.message) })
+    }
     setLinea(null); setError('')
-    authFetch(`/api/reports/estados?name=${encodeURIComponent(name)}&from=${new Date(desde).toISOString()}&to=${new Date(hasta).toISOString()}`)
-      .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error(j?.error || `HTTP ${r.status}`); return j })
-      .then(j => { if (vivo) setLinea(j) })
-      .catch(e => { if (vivo) setError(e.message) })
-    return () => { vivo = false }
-  }, [name, ms, motor])
+    cargar()
+    const id = refrescoMs ? setInterval(cargar, refrescoMs) : undefined
+    return () => { vivo = false; clearInterval(id) }
+  }, [name, ms, motor, refrescoMs])
   return { linea, error }
 }
 

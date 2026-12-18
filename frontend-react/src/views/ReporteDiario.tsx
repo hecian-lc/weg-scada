@@ -23,7 +23,7 @@ import { useConfigStore } from '../store/config'
 import { useAuthStore, authFetch, isAdminRole } from '../store/auth'
 import { useServerStore } from '../store/server'
 import { toast } from 'sonner'
-import { notaComparacion } from '@/lib/comparacion'
+import { notaComparacion, pctPerdida, rangoAnterior } from '@/lib/comparacion'
 
 const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 const API_BASE = (import.meta.env.VITE_API_BASE as string) || '/api'
@@ -350,7 +350,8 @@ export default function DailyReport() {
 
   const [date, setDate] = useState(todayStr())
   const [summary, setSummary] = useState<DailySummary | null>(null)
-  const [anterior, setAnterior] = useState<DailySummary | null>(null)  // día anterior, para comparar los indicadores
+  // Día anterior, para comparar los indicadores (en el día en curso, solo hasta la misma hora)
+  const [anterior, setAnterior] = useState<{ s: DailySummary; parcial: boolean } | null>(null)
   const fechaPedida = useRef('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -364,9 +365,10 @@ export default function DailyReport() {
     setLoading(true); setError(''); setAnterior(null)
     // El anterior es optativo: si falla, los indicadores quedan sin comparación
     fechaPedida.current = date
-    authFetch(`${API_BASE}/reports/daily?date=${shiftDay(date, -1)}`)
+    const { from, to, parcial } = rangoAnterior(date, Date.now())
+    authFetch(`${API_BASE}/reports/summary`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to }) })
       .then(r => (r.ok ? r.json() : null))
-      .then(j => { if (fechaPedida.current === date) setAnterior(j) })  // si ya se pidió otro día, se descarta
+      .then(j => { if (j && fechaPedida.current === date) setAnterior({ s: j, parcial }) })  // si ya se pidió otro día, se descarta
       .catch(() => { /* sin comparación */ })
     try {
       const r = await authFetch(`${API_BASE}/reports/daily?date=${date}`)
@@ -409,11 +411,13 @@ export default function DailyReport() {
   }
 
   const totalDriveEnergy = summary?.totals?.driveEnergyKwh ?? null
-  const totalMeterEnergy = summary?.meters?.reduce((s, m) => s + (m.energyKwh || 0), 0) ?? null
   const totalOpHours = summary?.drives?.reduce((s, d) => s + (d.opHours || 0), 0) ?? null
   const volBombas = summary?.drives?.some(d => d.volumeM3 != null) ? summary.drives.reduce((s, d) => s + (d.volumeM3 || 0), 0) : null
   const loss = summary?.loss ?? null
   const ayer = shiftDay(date, -1)
+  const pctLoss = pctPerdida(loss, summary?.meters ?? [])
+  const nota = (hoy: number | null | undefined, antes: (s: DailySummary) => number | null | undefined) =>
+    anterior ? notaComparacion(hoy, antes(anterior.s), ayer, anterior.parcial) : ''
   // Bloque de mayor demanda del día entre todos los medidores
   const demanda = summary?.meters.reduce<MeterSummary['demandMax']>((m, x) => (x.demandMax && (!m || x.demandMax.kw > m.kw) ? x.demandMax : m), null) ?? null
   // Volumen: el backend solo manda `flowmeters` con el módulo caudales
@@ -456,13 +460,13 @@ export default function DailyReport() {
 
       {/* KPIs */}
       <section aria-label="Indicadores del día" className="grid gap-px border bg-border" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
-        <Kpi label="ENERGÍA CONSUMIDA" value={fmtNum(totalDriveEnergy, 0)} unit="kWh" nota={notaComparacion(totalDriveEnergy, anterior?.totals?.driveEnergyKwh, ayer)} />
-        {showVol && (() => { const v = volumenCorto(summary?.totals?.volumeM3); return <Kpi label="AGUA BOMBEADA" value={v ? fmtNum(v.valor, v.dec) : fmtNum(null, 0)} unit={v?.unidad ?? 'L'} nota={notaComparacion(summary?.totals?.volumeM3, anterior?.totals?.volumeM3, ayer)} /> })()}
-        {showVol && <Kpi label="ENERGÍA POR m³" value={fmtNum(kwhM3(summary), 3)} unit="kWh/m³" nota={notaComparacion(kwhM3(summary), kwhM3(anterior), ayer)} />}
+        <Kpi label="ENERGÍA CONSUMIDA" value={fmtNum(totalDriveEnergy, 0)} unit="kWh" nota={nota(totalDriveEnergy, a => a.totals?.driveEnergyKwh)} />
+        {showVol && (() => { const v = volumenCorto(summary?.totals?.volumeM3); return <Kpi label="AGUA BOMBEADA" value={v ? fmtNum(v.valor, v.dec) : fmtNum(null, 0)} unit={v?.unidad ?? 'L'} nota={nota(summary?.totals?.volumeM3, a => a.totals?.volumeM3)} /> })()}
+        {showVol && <Kpi label="ENERGÍA POR m³" value={fmtNum(kwhM3(summary), 3)} unit="kWh/m³" nota={nota(kwhM3(summary), kwhM3)} />}
         <Kpi label="HORAS DE MARCHA" value={fmtNum(totalOpHours, 1)} unit="h" nota={summary?.drives.length ? `suma de las ${summary.drives.length} bombas` : ''} />
         <Kpi label="DEMANDA MÁXIMA" value={fmtNum(demanda?.kw, 0)} unit="kW" nota={demanda ? `a las ${new Date(demanda.from).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })}` : ''} />
-        <Kpi label="PÉRDIDA" value={fmtNum(loss?.energyKwh, 0)} unit="kWh" nota={loss?.energyKwh != null && totalMeterEnergy ? `${fmtNum((loss.energyKwh / totalMeterEnergy) * 100, 1)} % de lo medido` : ''} />
-        {costos && <Kpi label="COSTO BOMBAS" value={fmtNum(costos.costoBombas, 0)} unit={costos.moneda} nota={notaComparacion(costos.costoBombas, anterior?.costos?.costoBombas, ayer)} />}
+        <Kpi label="PÉRDIDA" value={fmtNum(loss?.energyKwh, 0)} unit="kWh" nota={pctLoss != null ? `${fmtNum(pctLoss, 1)} % de la entrada` : ''} />
+        {costos && <Kpi label="COSTO BOMBAS" value={fmtNum(costos.costoBombas, 0)} unit={costos.moneda} nota={nota(costos.costoBombas, a => a.costos?.costoBombas)} />}
       </section>
 
       {/* Bombas */}
