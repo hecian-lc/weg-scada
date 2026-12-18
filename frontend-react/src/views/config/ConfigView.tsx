@@ -27,9 +27,6 @@ import { useServerStore } from '../../store/server'
 import { useAvisoSalida } from '../../components/config'
 import { seccionesAjustes, seccionPedida } from '../../lib/ajustes'
 
-// ponytail: estado de módulo (hay una sola ConfigView montada); pasar a useRef si eso cambia
-let ultimoIr = { t: '', at: 0 }
-
 export default function ConfigView() {
   const store = useConfigStore()
   const replica = useServerStore(s => s.replica)
@@ -56,14 +53,8 @@ export default function ConfigView() {
   const tab = seccionPedida(params.get('tab'), secciones)
   const sec = secciones.find(x => x.key === tab)
   const grupos = [...new Set(secciones.map(x => x.grupo))]
-  // Con cambios sin guardar, cambiar de sección pide confirmación (desmonta la edición).
-  // Un segundo pedido de la misma sección en medio segundo se ignora (el aviso no sale dos veces)
-  const ir = (t: string) => {
-    if (t === tab || (ultimoIr.t === t && performance.now() - ultimoIr.at < 500)) return
-    const ok = confirmarSalida()
-    ultimoIr = { t, at: performance.now() } // después del confirm: el diálogo nativo puede tardar
-    if (ok) setParams({ tab: t }, { replace: true })
-  }
+  // Con cambios sin guardar, cambiar de sección pide confirmación (desmonta la edición)
+  const ir = (t: string) => { if (t !== tab && confirmarSalida()) setParams({ tab: t }, { replace: true }) }
 
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-start">
