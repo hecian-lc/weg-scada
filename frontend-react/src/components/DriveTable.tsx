@@ -8,7 +8,7 @@ import { useConfigStore } from '../store/config'
 import { useNow } from '@/lib/useNow'
 import { fmt } from '@/lib/utils'
 import { barra } from './HalfGauge'
-import { estado, RotuloEstado } from './MotorStrip'
+import { estado, RotuloMotor } from './MotorStrip'
 
 // Variables de proceso de todos los motores en una tabla densa. Normal = gris;
 // la celda se pinta solo si el valor sale de zona (mismas zonas que las barras).
@@ -52,23 +52,23 @@ export default memo(function DriveTable({ drives, gaugeZones }: { drives: Drive[
               const tNivel = !(d.online && !stale) ? 'ok' : temp >= tempHigh ? 'bad' : temp >= tempHigh * 0.85 ? 'warn' : 'ok'
               const off = !d.online
               return (
-                <tr key={d.name} className={`border-b border-border/60 ${e.dim ? 'opacity-50' : ''}`}>
+                <tr key={d.name} className={`border-b border-border/60 ${d.fueraServicio ? 'opacity-50' : ''}`}>
                   <th scope="row" className="text-left px-3 py-1.5 font-sans font-semibold whitespace-nowrap">
                     <Link to={`/motor/${encodeURIComponent(d.name)}`} className="text-foreground hover:underline">
                       {d.displayName || d.name}
                     </Link> <span className="text-[10px] font-normal text-muted-foreground">{d.type}</span>
                   </th>
                   <td className="text-left px-3 py-1.5">
-                    <RotuloEstado e={e} className="font-sans text-[11px] tracking-wider px-1.5 py-0.5" />
+                    <RotuloMotor d={d} e={e} stale={stale} />
                   </td>
-                  <Celda v={cfw && !off ? fmt(d.motorSpeed, 0) : '—'} nivel={cfw ? nivel('velocidad', d.motorSpeed) : 'ok'} />
-                  <Celda v={off ? '—' : fmt(d.current, 1)} nivel={nivel('corriente', d.current)} />
-                  <Celda v={off ? '—' : fmt(d.outputVoltage, 0)} nivel={nivel('tension', d.outputVoltage)} />
-                  <Celda v={cfw && !off ? fmt(d.frequency, 1) : '—'} nivel={cfw ? nivel('frecuencia', d.frequency) : 'ok'} />
-                  <Celda v={off ? '—' : fmt(d.power, 1)} nivel="ok" />
-                  <Celda v={cfw && !off ? fmt(d.torque || 0, 1) : '—'} nivel="ok" />
-                  <Celda v={off ? '—' : fmt(temp, 1)} nivel={tNivel} />
-                  <Celda v={cfw && !off ? fmt(d.dcLink || 0, 0) : '—'} nivel="ok" />
+                  <Celda v={!cfw ? '—' : off ? null : fmt(d.motorSpeed, 0)} nivel={cfw ? nivel('velocidad', d.motorSpeed) : 'ok'} />
+                  <Celda v={off ? null : fmt(d.current, 1)} nivel={nivel('corriente', d.current)} />
+                  <Celda v={off ? null : fmt(d.outputVoltage, 0)} nivel={nivel('tension', d.outputVoltage)} />
+                  <Celda v={!cfw ? '—' : off ? null : fmt(d.frequency, 1)} nivel={cfw ? nivel('frecuencia', d.frequency) : 'ok'} />
+                  <Celda v={off ? null : fmt(d.power, 1)} nivel="ok" />
+                  <Celda v={!cfw ? '—' : off ? null : fmt(d.torque || 0, 1)} nivel="ok" />
+                  <Celda v={off ? null : fmt(temp, 1)} nivel={tNivel} />
+                  <Celda v={!cfw ? '—' : off ? null : fmt(d.dcLink || 0, 0)} nivel="ok" />
                 </tr>
               )
             })}
@@ -79,7 +79,9 @@ export default memo(function DriveTable({ drives, gaugeZones }: { drives: Drive[
   )
 })
 
-function Celda({ v, nivel }: { v: string; nivel: 'ok' | 'warn' | 'bad' }) {
+// v null = sin comunicación: «N/D» en celeste (el «—» queda para lo que el equipo no mide)
+function Celda({ v, nivel }: { v: string | null; nivel: 'ok' | 'warn' | 'bad' }) {
+  if (v == null) return <td className="px-3 py-1.5"><span className="px-1 hlc-texto-invalido">N/D</span></td>
   const bg = nivel === 'bad' ? 'var(--p1)' : nivel === 'warn' ? 'var(--p3)' : undefined
   return (
     <td className="px-3 py-1.5">

@@ -64,9 +64,9 @@ export default memo(function PM8000Card({ m, zones, meterName, energyKwh, maxPow
             {m.license === 'excedido' ? (
               <Badge variant="secondary" className="gap-1 px-3 py-1 text-xs font-bold"><PowerOff className="h-3 w-3" /> FUERA DE LICENCIA</Badge>
             ) : stale ? (
-              <Badge variant="secondary" className="gap-1 px-3 py-1 text-xs font-bold"><WifiOff className="h-3 w-3" /> DESACTUALIZADO</Badge>
+              <Badge variant="secondary" className="gap-1 px-3 py-1 text-xs font-bold"><WifiOff className="h-3 w-3" /> SIN COMUNICACIÓN</Badge>
             ) : m.online ? (vertical ? null : (
-              <Badge variant="outline" className="gap-1 px-3 py-1 text-xs font-bold"><CheckCircle className="h-3 w-3" /> ONLINE</Badge>
+              <Badge variant="outline" className="gap-1 px-3 py-1 text-xs font-bold"><CheckCircle className="h-3 w-3" /> EN LÍNEA</Badge>
             )) : m.sinEnlace ? <SinEnlaceBadge name={m.sinEnlace} /> : (
               <Badge variant="secondary" className="gap-1 px-3 py-1 text-xs font-bold"><PowerOff className="h-3 w-3" /> OFFLINE</Badge>
             )}
@@ -93,7 +93,7 @@ export default memo(function PM8000Card({ m, zones, meterName, energyKwh, maxPow
       ) : (
         <div className="flex-1 flex flex-col items-center justify-center py-8 text-muted-foreground">
           <PowerOff className="h-9 w-9 mx-auto mb-1 opacity-50" />
-          <div className="text-sm">{m.sinEnlace ? 'Sin enlace' : 'Medidor sin conexión'}</div>
+          <div className="text-sm">{m.sinEnlace ? 'Sin enlace' : 'Sin comunicación'}</div>
         </div>
       )}
     </Card>

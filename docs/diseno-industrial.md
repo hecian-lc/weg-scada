@@ -91,11 +91,18 @@ Al necesitar un componente que no existe: se agrega a `components/ui/` con este 
 - Botones: verbo primero, 1–3 palabras. Sin «por favor», sin signos de exclamación.
 - Unidades siempre visibles junto al valor (kW, A, V, L/s, m³, °C, h).
 
+## Estado de equipo, «Sin comunicación» y control segmentado
+
+- **Estado en dos piezas** (`components/EstadoEquipo.tsx`, lógica en `lib/estadoEquipo.ts`): una etiqueta con lo que hace el equipo y, solo si hay algo anormal, la condición con su símbolo. En marcha y cerrado van en verde relleno (`.hlc-marcha`, IEC 60073); parado, listo, abierto y manual, en contorno gris. «Manual» nunca es amarillo.
+- **Sin comunicación** es el nombre del estado: «?» celeste, el último estado conocido en contorno (nunca en verde) y desde cuándo. «N/D» es solo el valor que falta.
+- **Control segmentado** (`components/Segmentado.tsx`, clase `.segmentado`): subpestañas y filtros. Fondo suave, el elegido en el color del panel con un filete, la cantidad en mono al lado y sin íconos.
+- **Alarmas**: la franja, el banner del Dashboard y la vista leen la misma lista (`store/alarmas.ts`, `/api/alarms/activas`). Fila sin reconocer en negrita con «Reconocer»; «Reconocer todas» es la única acción primaria; sin raya de color en las filas.
+
 ## Checklist para cada PR con UI
 
 - [ ] Solo componentes de `components/ui/` (o `components/config/`); ningún control nativo ni estilo armado a mano.
 - [ ] Clases de la marca en controles; sin sombras; mayúsculas solo en rótulos (botones, etiquetas, pestañas y diálogos en oración normal); errores sin rojo.
 - [ ] Colores solo de tokens; estados ISA-101 sin cambios; gráficos vía `lib/paleta.ts`.
-- [ ] «—» para datos no frescos; unidades visibles.
+- [ ] Sin comunicación: «N/D» en celeste (`hlc-texto-invalido`) para el valor que falta; «—» solo para lo que el equipo no mide; unidades visibles.
 - [ ] Revisado en tema claro **y** oscuro.
 - [ ] Si se agregó un patrón o componente nuevo, quedó documentado en esta guía.

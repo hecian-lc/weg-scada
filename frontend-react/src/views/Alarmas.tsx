@@ -10,72 +10,28 @@
 import { useCallback, useEffect, useMemo, useState, useDeferredValue } from 'react'
 import { Download, Loader2, RefreshCw } from 'lucide-react'
 import { Estado } from '../components/SimboloEstado'
-import { prioridadAlarma, ORDEN_PRIO, type PrioAlarma } from '@/lib/prioridadAlarma'
+import Segmentado from '../components/Segmentado'
+import { prioridadAlarma as prio, type PrioAlarma as Prio } from '@/lib/prioridadAlarma'
+import { variante, reconocimiento as reconocimientoCon, tipoLabel, conteoActivas, PRIO_TXT, type Alarm } from '@/lib/alarmas'
 import { apiJson } from '@/lib/api'
 import { descargarCSV } from '@/lib/csv'
 import { Button } from '@/components/ui/button'
 import { useDrivesStore, selectDriveList } from '../store/drives'
 import { useServerStore } from '../store/server'
 import { useConfigStore } from '../store/config'
+import { useAlarmasStore, demoAlarmas } from '../store/alarmas'
 import VerEnUnifilar from '../components/unifilar/VerEnUnifilar'
 
-interface Ack { user: string; ts: number }
-// pendiente: pide reconocimiento y nadie lo dio (sin comunicación nunca lo pide)
-interface Alarm { device: string; type: string; text: string; start: number; end: number | null; ack?: Ack | null; pendiente?: boolean }
-type Variante = 'sin-reconocer' | 'reconocida' | 'normalizada'
-
-const TYPE_LABEL: Record<string, string> = {
-  FALLA: 'Falla',
-  DISPARO: 'Disparo',
-  BLOQUEO: 'Bloqueado',
-  ALARMA_EQUIPO: 'Alarma del equipo',
-  CORRIENTE_ALTA: 'Corriente alta',
-  TEMP_ALTA: 'Temperatura alta',
-  ERRORES_COMM: 'Errores de comunicación',
-  SIN_COMUNICACION: 'Sin comunicación',
-}
-// ALARMA_<n>: punto de alarma de reconectador/regulador
-const tipoLabel = (t: string) => TYPE_LABEL[t] || (t.startsWith('ALARMA_') ? 'Alarma del equipo' : t)
-// Símbolos de estado unificados HECIAN LC (lib/prioridadAlarma.ts, igual que la barra superior)
-type Prio = PrioAlarma
-const prio = prioridadAlarma
-const ORDEN = ORDEN_PRIO
-const PRIO_TXT: Record<Prio, string> = { alta: 'ALTA', media: 'MEDIA', baja: 'BAJA', invalido: 'SIN COM.' }
-// Filete de color a la izquierda de la fila activa
-const PRIO_COLOR: Record<Prio, string> = { alta: 'var(--p1)', media: 'var(--p2)', baja: 'var(--p3)', invalido: 'var(--st-com)' }
-
-// relleno = activa sin reconocer, contorno = reconocida (o ya no lo pide), punteado = normalizada sin reconocer
-const variante = (a: Alarm): Variante => !a.pendiente ? 'reconocida' : a.end === null ? 'sin-reconocer' : 'normalizada'
-const ESTADO_TXT: Record<Variante, string> = { 'sin-reconocer': 'Sin reconocer', reconocida: 'Reconocida', normalizada: 'Normalizada sin reconocer' }
 const fmtHora = (ms: number) => {
   const d = new Date(ms)
   const hora = d.toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit', hour12: false })
   return dayStr(d) === dayStr(new Date()) ? hora : `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${hora}`
 }
-// Columna «Reconocimiento» del historial
-const reconocimiento = (a: Alarm) =>
-  a.ack ? `Reconocida por ${a.ack.user}, ${fmtHora(a.ack.ts)}` : a.pendiente ? ESTADO_TXT[variante(a)] : '—'
+const reconocimiento = (a: Alarm) => reconocimientoCon(a, fmtHora)
 const clave = (a: Alarm) => `${a.device}|${a.type}|${a.start}`
+type Filtro = 'todas' | Prio
 
 const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
-// Demo sin backend: unas alarmas de muestra para ver la pantalla
-const demo = (): Alarm[] => {
-  const t = Date.now(), m = 60_000
-  return demoAcks([
-    { device: 'SAER 3', type: 'FALLA', text: 'Falla F070 — sobrecorriente', start: t - 4 * m, end: null, ack: null, pendiente: true },
-    { device: 'SAER 8', type: 'SIN_COMUNICACION', text: 'Sin respuesta Modbus', start: t - 38 * m, end: null, ack: null, pendiente: false },
-    { device: 'SAER 2', type: 'TEMP_ALTA', text: 'Temperatura 71 °C', start: t - 12 * m, end: null, ack: null, pendiente: true },
-    { device: 'SAER 5', type: 'FALLA', text: 'Falla F033 — subtensión', start: t - 3 * 60 * m, end: t - 3 * 60 * m + 214_000, ack: null, pendiente: true },
-    { device: 'SAER 1', type: 'CORRIENTE_ALTA', text: 'Corriente 612 A', start: t - 26 * 60 * m, end: t - 25 * 60 * m, ack: { user: 'demo', ts: t - 26 * 60 * m + 2 * m }, pendiente: false },
-    { device: 'Reco Sitio Sur', type: 'DISPARO', text: 'Disparo por sobrecorriente fase B', start: t - 50 * 60 * m, end: t - 49 * 60 * m, ack: { user: 'admin', ts: t - 50 * 60 * m + m }, pendiente: false },
-  ])
-}
-// Demo: los reconocimientos viven en memoria (por device|type, el inicio de la muestra se mueve con el reloj)
-const demoAck = new Map<string, Ack>()
-const demoAcks = (as: Alarm[]) => as.map(a => {
-  const ack = demoAck.get(`${a.device}|${a.type}`)
-  return ack && a.pendiente ? { ...a, ack, pendiente: false } : a
-})
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const dayStr = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -92,7 +48,7 @@ function fmtDur(ms: number): string {
 
 const SIN_ALARMAS: Alarm[] = []
 // Última respuesta (filtro por defecto: 7 días, todos los equipos), vive mientras la pestaña esté abierta
-const cache: { history: Alarm[]; truncated: boolean; active: Alarm[] } = { history: [], truncated: false, active: [] }
+const cache: { history: Alarm[]; truncated: boolean } = { history: [], truncated: false }
 
 export default function Alarmas() {
   const drives = useDrivesStore(s => s.drives)
@@ -113,7 +69,11 @@ export default function Alarmas() {
   // la tabla del historial (puede ser larga) se dibuja en segundo plano: la vista aparece al instante
   const history = useDeferredValue(historyNuevo, SIN_ALARMAS)
   const [truncated, setTruncated] = useState(() => cache.truncated)
-  const [active, setActive] = useState<Alarm[]>(() => cache.active)
+  // Activas: las sondea la franja superior (store/alarmas.ts), la misma lista que cuentan sus contadores
+  const recibidas = useAlarmasStore(s => s.activas)
+  const active = recibidas ?? SIN_ALARMAS
+  const errorActivas = useAlarmasStore(s => s.error)
+  const [filtro, setFiltro] = useState<Filtro>('todas')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now())
@@ -129,7 +89,7 @@ export default function Alarmas() {
         to: String(new Date(`${to}T23:59:59.999`).getTime()),
       })
       if (device) q.set('device', device)
-      if (MODE === 'mock') { setHistory(demo().filter(a => !device || a.device === device)); setTruncated(false); return }
+      if (MODE === 'mock') { setHistory(demoAlarmas().filter(a => !device || a.device === device)); setTruncated(false); return }
       const r = await apiJson<{ alarms: Alarm[]; truncated: boolean }>(`/alarms?${q}`)
       setHistory(r.alarms); setTruncated(r.truncated)
       if (!device && from === dayStr(new Date(Date.now() - 7 * 86400000)) && to === dayStr(new Date())) { cache.history = r.alarms; cache.truncated = r.truncated }
@@ -138,33 +98,16 @@ export default function Alarmas() {
     } finally { setLoading(false) }
   }, [from, to, device])
 
-  const loadActive = useCallback(async () => {
-    try {
-      const r = MODE === 'mock' ? { alarms: demo() } : await apiJson<{ alarms: Alarm[] }>('/alarms/activas')
-      cache.active = r.alarms.filter(a => a.end === null || a.pendiente).sort((a, b) => ORDEN[prio(a.type)] - ORDEN[prio(b.type)] || b.start - a.start)
-      setActive(cache.active); setNow(Date.now())
-    } catch { /* el error ya se muestra con el historial */ }
-  }, [])
-
   useEffect(() => { loadHistory() }, [loadHistory])
-  useEffect(() => {
-    loadActive()
-    const id = setInterval(loadActive, 10000)
-    return () => clearInterval(id)
-  }, [loadActive])
+  // Duraciones: se recalculan cada 10 s, como el sondeo de activas
+  useEffect(() => { setNow(Date.now()) }, [active])
 
-  // Reconocer una (a) o todas las pendientes (sin a); después se recargan activas e historial
+  // Reconocer una (a) o todas las pendientes (sin a); el store recarga las activas, acá el historial
   const reconocer = async (a?: Alarm) => {
     setAcking(true); setAckError(null)
     try {
-      if (MODE === 'mock') {
-        for (const x of a ? [a] : demo().filter(x => x.pendiente)) demoAck.set(`${x.device}|${x.type}`, { user: 'demo', ts: Date.now() })
-      } else if (a) {
-        await apiJson('/alarms/ack', { method: 'POST', body: JSON.stringify({ device: a.device, type: a.type, start: a.start }) })
-      } else {
-        await apiJson('/alarms/ack-todas', { method: 'POST' })
-      }
-      await Promise.all([loadActive(), loadHistory()])
+      await useAlarmasStore.getState().reconocer(a)
+      await loadHistory()
     } catch (e) {
       setAckError((e as Error).message)
     } finally { setAcking(false) }
@@ -179,56 +122,59 @@ export default function Alarmas() {
       label(a.device), tipoLabel(a.type), a.text, reconocimiento(a),
     ]))
 
-  const cuenta = (p: Prio) => active.filter(a => a.end === null && prio(a.type) === p).length
-  const sinReconocer = (p: Prio) => active.some(a => a.end === null && a.pendiente && prio(a.type) === p)
+  const conteo = conteoActivas(active)
+  const vigentes = active.filter(a => a.end === null).length
+  const visibles = filtro === 'todas' ? active : active.filter(a => prio(a.type) === filtro)
+  const filtros = [
+    { key: 'todas' as const, label: 'Todas', n: vigentes },
+    ...(['alta', 'media', 'baja', 'invalido'] as const).map(p => ({
+      key: p, n: conteo[p],
+      label: <Estado prioridad={p} variante={active.some(a => a.pendiente && a.end === null && prio(a.type) === p) ? 'sin-reconocer' : 'reconocida'} tamano="chico">{PRIO_TXT[p]}</Estado>,
+    })),
+  ]
   const ctrl = 'hlc-entrada w-auto max-md:min-h-[44px]'
   const th = 'text-left font-medium px-3 py-2 border-b'
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Activas: vigentes y normalizadas sin reconocer, ordenadas por prioridad; símbolo + texto, y el filete de
-          color a la izquierda es la prioridad. Sin reconocer: símbolo relleno y fila en negrita */}
+      {/* Activas: vigentes y normalizadas sin reconocer, ordenadas por prioridad. Sin reconocer: símbolo relleno y
+          fila en negrita con «Reconocer»; «Reconocer todas» es la única acción primaria de la pantalla */}
       <section aria-labelledby="t-act" className="bg-card border">
-        <header className="flex items-center gap-2 px-3 py-2 border-b">
-          <h1 id="t-act" className="text-xs font-bold tracking-widest mr-auto">ALARMAS ACTIVAS</h1>
-          {(['alta', 'media', 'baja', 'invalido'] as const).map(p => {
-            const n = cuenta(p)
-            return (
-              <span key={p} title={`${PRIO_TXT[p]}: ${n}`} className={`px-1.5 py-0.5 border border-border text-[11px] font-bold tracking-wider whitespace-nowrap ${n > 0 ? 'text-foreground' : 'text-muted-foreground opacity-60'}`}>
-                <Estado prioridad={p} variante={sinReconocer(p) ? 'sin-reconocer' : 'reconocida'} blink={sinReconocer(p) && p === 'alta'}>{PRIO_TXT[p]} {n}</Estado>
-              </span>
-            )
-          })}
-          <Button variant="outline" disabled={!pendientes || acking || replica} title={sinAck} onClick={() => reconocer()} className="max-md:[--alto:44px]">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 border-b">
+          <h1 id="t-act" className="text-base font-semibold">Alarmas activas</h1>
+          <span className="text-[13px] text-muted-foreground mr-auto">{recibidas ? `${vigentes} activas · ${pendientes} sin reconocer` : '—'}</span>
+          <Segmentado etiqueta="Filtrar por prioridad" items={filtros} valor={filtro} onCambio={setFiltro} />
+          <Button disabled={!pendientes || acking || replica} title={sinAck} onClick={() => reconocer()} className="max-md:[--alto:44px]">
             Reconocer todas ({pendientes})
           </Button>
         </header>
         {ackError && <div role="alert" className="hlc-error px-3 pt-3 text-sm">No se pudo reconocer: {ackError}</div>}
-        {active.length === 0 ? (
-          <div className="px-3 py-4 text-sm text-muted-foreground">Sin alarmas activas.</div>
+        {errorActivas && <div role="alert" className="hlc-error px-3 pt-3 text-sm">No se pudieron actualizar las alarmas activas: {errorActivas}. Se muestra la última lista recibida.</div>}
+        {visibles.length === 0 ? (
+          <div className="px-3 py-4 text-sm text-muted-foreground">{active.length ? 'Sin alarmas de esta prioridad.' : errorActivas ? 'Sin datos de alarmas activas.' : 'Sin alarmas activas.'}</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] table-fixed border-collapse text-[13px]">
+            <table className="w-full min-w-[1120px] table-fixed border-collapse text-[13px]">
               <thead>
-                <tr className="text-[11px] tracking-wider text-muted-foreground">
-                  <th scope="col" className={`${th} w-[100px]`}>PRIORIDAD</th><th scope="col" className={`${th} w-[17%]`}>EQUIPO</th><th scope="col" className={`${th} w-[18%]`}>EVENTO</th>
-                  <th scope="col" className={th}>DETALLE</th><th scope="col" className={`${th} w-[170px]`}>DESDE</th><th scope="col" className={`${th} w-[120px]`}>DURACIÓN</th>
-                  <th scope="col" className={`${th} w-[190px]`}>ESTADO</th><th scope="col" className={`${th} w-[120px]`}><span className="sr-only">Acción</span></th>
+                <tr className="text-xs text-muted-foreground">
+                  <th scope="col" className={`${th} w-[150px]`}>Prioridad</th><th scope="col" className={`${th} w-[15%]`}>Equipo</th><th scope="col" className={`${th} w-[15%]`}>Evento</th>
+                  <th scope="col" className={th}>Detalle</th><th scope="col" className={`${th} w-[160px]`}>Desde</th><th scope="col" className={`${th} w-[110px]`}>Duración</th>
+                  <th scope="col" className={`${th} w-[190px]`}>Estado</th><th scope="col" className={`${th} w-[120px]`}><span className="sr-only">Acción</span></th>
                 </tr>
               </thead>
               <tbody>
-                {active.map(a => {
+                {visibles.map(a => {
                   const p = prio(a.type)
                   const v = variante(a)
                   return (
-                    <tr key={clave(a)} className={`${v === 'sin-reconocer' ? 'hlc-alarma--sin-reconocer ' : ''}border-b border-border/60`} style={{ boxShadow: `inset 4px 0 0 ${PRIO_COLOR[p]}` }}>
-                      <td className="px-3 py-2 text-[11px] tracking-wider whitespace-nowrap"><Estado prioridad={p} variante={v} blink={p === 'alta' && v === 'sin-reconocer'}>{PRIO_TXT[p]}</Estado></td>
-                      <td className="px-3 py-2 font-semibold"><span className="inline-flex items-center gap-1">{label(a.device)}<VerEnUnifilar equipo={a.device} /></span></td>
-                      <td className="px-3 py-2 font-semibold tracking-wide uppercase">{tipoLabel(a.type)}</td>
+                    <tr key={clave(a)} className={`${v === 'sin-reconocer' ? 'hlc-alarma--sin-reconocer font-semibold ' : ''}border-b border-border/60`}>
+                      <td className="px-3 py-2 whitespace-nowrap"><Estado prioridad={p} variante={v} blink={p === 'alta' && v === 'sin-reconocer'}>{PRIO_TXT[p]}</Estado></td>
+                      <td className="px-3 py-2"><span className="inline-flex items-center gap-1">{label(a.device)}<VerEnUnifilar equipo={a.device} /></span></td>
+                      <td className="px-3 py-2">{tipoLabel(a.type)}</td>
                       <td className="px-3 py-2">{a.text}</td>
                       <td className="px-3 py-2 font-mono tabular-nums whitespace-nowrap text-muted-foreground">{fmtTs(a.start)}</td>
                       <td className="px-3 py-2 font-mono tabular-nums whitespace-nowrap">{a.end ? <span className="text-muted-foreground">Normalizada</span> : fmtDur(now - a.start)}</td>
-                      <td className="px-3 py-2">{a.ack ? <span title={reconocimiento(a)}>Reconocida</span> : a.pendiente ? ESTADO_TXT[v] : '—'}</td>
+                      <td className="px-3 py-2">{reconocimiento(a)}</td>
                       <td className="px-3 py-1.5 text-right">
                         {a.pendiente && (
                           <Button variant="outline" size="sm" disabled={acking || replica} title={sinAck} onClick={() => reconocer(a)}
@@ -246,11 +192,11 @@ export default function Alarmas() {
 
       <section aria-labelledby="t-hist" className="bg-card border">
         <header className="flex items-center gap-2 flex-wrap px-3 py-2 border-b">
-          <h2 id="t-hist" className="text-xs font-bold tracking-widest mr-auto">HISTORIAL</h2>
-          <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">DESDE
+          <h2 id="t-hist" className="text-base font-semibold mr-auto">Historial</h2>
+          <label className="flex items-center gap-1.5 text-[13px] text-muted-foreground">Desde
             <input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} className={ctrl} />
           </label>
-          <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">HASTA
+          <label className="flex items-center gap-1.5 text-[13px] text-muted-foreground">Hasta
             <input type="date" value={to} min={from} max={today} onChange={e => setTo(e.target.value)} className={ctrl} />
           </label>
           <select value={device} onChange={e => setDevice(e.target.value)} className="hlc-desplegable w-auto max-md:min-h-[44px]" aria-label="Equipo">
@@ -260,9 +206,9 @@ export default function Alarmas() {
           <button onClick={loadHistory} title="Actualizar" aria-label="Actualizar" className={`${ctrl} inline-flex items-center hover:bg-accent`}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
           </button>
-          <button onClick={exportCsv} disabled={!history.length} className={`${ctrl} inline-flex items-center gap-1 font-semibold tracking-wider hover:bg-accent disabled:opacity-50`}>
-            <Download className="h-3.5 w-3.5" />CSV
-          </button>
+          <Button variant="outline" onClick={exportCsv} disabled={!history.length} className="max-md:[--alto:44px]">
+            <Download className="h-3.5 w-3.5" />Exportar CSV
+          </Button>
         </header>
 
         {error && <div role="alert" className="hlc-error px-3 pt-3 text-sm">Error al cargar el historial: {error}</div>}
@@ -272,12 +218,12 @@ export default function Alarmas() {
           <div className="px-3 py-4 text-sm text-muted-foreground">Sin alarmas en el rango.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1040px] table-fixed border-collapse text-[13px]">
+            <table className="w-full min-w-[1240px] table-fixed border-collapse text-[13px]">
               <thead>
-                <tr className="text-[11px] tracking-wider text-muted-foreground">
-                  <th scope="col" className={`${th} w-[100px]`}>PRIORIDAD</th><th scope="col" className={`${th} w-[160px]`}>INICIO</th><th scope="col" className={`${th} w-[160px]`}>FIN</th><th scope="col" className={`${th} w-[110px]`}>DURACIÓN</th>
-                  <th scope="col" className={`${th} w-[15%]`}>EQUIPO</th><th scope="col" className={`${th} w-[16%]`}>EVENTO</th><th scope="col" className={th}>DETALLE</th>
-                  <th scope="col" className={`${th} w-[220px]`}>RECONOCIMIENTO</th>
+                <tr className="text-xs text-muted-foreground">
+                  <th scope="col" className={`${th} w-[150px]`}>Prioridad</th><th scope="col" className={`${th} w-[150px]`}>Inicio</th><th scope="col" className={`${th} w-[150px]`}>Fin</th><th scope="col" className={`${th} w-[110px]`}>Duración</th>
+                  <th scope="col" className={`${th} w-[14%]`}>Equipo</th><th scope="col" className={`${th} w-[14%]`}>Evento</th><th scope="col" className={th}>Detalle</th>
+                  <th scope="col" className={`${th} w-[220px]`}>Reconocimiento</th>
                 </tr>
               </thead>
               <tbody>
@@ -285,12 +231,12 @@ export default function Alarmas() {
                   const p = prio(a.type)
                   return (
                     <tr key={clave(a)} className="border-b border-border/60 hover:bg-accent/40">
-                      <td className="px-3 py-1.5 text-[11px] font-bold tracking-wider whitespace-nowrap"><Estado prioridad={p} variante={variante(a)} tamano="chico">{PRIO_TXT[p]}</Estado></td>
+                      <td className="px-3 py-1.5 whitespace-nowrap"><Estado prioridad={p} variante={variante(a)} tamano="chico">{PRIO_TXT[p]}</Estado></td>
                       <td className="px-3 py-1.5 font-mono tabular-nums whitespace-nowrap text-muted-foreground">{fmtTs(a.start)}</td>
-                      <td className="px-3 py-1.5 font-mono tabular-nums whitespace-nowrap">{a.end ? <span className="text-muted-foreground">{fmtTs(a.end)}</span> : <span className="font-bold">ACTIVA</span>}</td>
+                      <td className="px-3 py-1.5 font-mono tabular-nums whitespace-nowrap">{a.end ? <span className="text-muted-foreground">{fmtTs(a.end)}</span> : <span className="font-semibold">Activa</span>}</td>
                       <td className="px-3 py-1.5 font-mono tabular-nums whitespace-nowrap">{fmtDur((a.end ?? now) - a.start)}</td>
-                      <td className="px-3 py-1.5 font-semibold"><span className="inline-flex items-center gap-1">{label(a.device)}<VerEnUnifilar equipo={a.device} /></span></td>
-                      <td className="px-3 py-1.5 uppercase tracking-wide text-[12px]">{tipoLabel(a.type)}</td>
+                      <td className="px-3 py-1.5"><span className="inline-flex items-center gap-1">{label(a.device)}<VerEnUnifilar equipo={a.device} /></span></td>
+                      <td className="px-3 py-1.5">{tipoLabel(a.type)}</td>
                       <td className="px-3 py-1.5">{a.text}</td>
                       <td className="px-3 py-1.5 text-muted-foreground">{reconocimiento(a)}</td>
                     </tr>

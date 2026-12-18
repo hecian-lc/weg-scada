@@ -6,7 +6,9 @@ import HalfGauge from './HalfGauge'
 import FlowBox from './FlowBox'
 import type { Drive } from '../types'
 import { PowerOff, Clock, Zap, TrendingUp } from 'lucide-react'
-import { Estado, type Prioridad } from './SimboloEstado'
+import { Estado } from './SimboloEstado'
+import EstadoEquipo from './EstadoEquipo'
+import { estadoEquipo, estadoDrive } from '../lib/estadoEquipo'
 import { fmt } from '@/lib/utils'
 import { resolveZone, type GaugeKey, type GaugeZone } from '../lib/gaugeDefaults'
 import { isStale, driveHasAnyAlarm, driveAlarmLabel } from '../store/drives'
@@ -61,17 +63,9 @@ export default memo(function DriveCard({ d, gaugeZones, energyKwh, maxPowerKw, o
     : d.fault ? { borderColor: 'var(--p1)', borderWidth: 2 }
     : undefined
 
-  // Estado del variador: marcha, listo y parado son estados del equipo, no alarmas (texto neutro, sin símbolo).
-  // Falla = alta (cuadrado «1»); sin comunicación y dato viejo = dato no válido (círculo «?»).
+  // Estado en dos piezas (EstadoEquipo): qué hace el variador y, solo si hay algo anormal, la condición
   const excedido = d.license === 'excedido'
-  const chip: { txt: string; prioridad?: Prioridad } =
-    excedido ? { txt: 'Fuera de licencia' }
-    : offline ? { txt: 'SIN COMUNICACIÓN', prioridad: 'invalido' }
-    : stale ? { txt: 'DESACTUALIZADO', prioridad: 'invalido' }
-    : d.running ? { txt: 'EN MARCHA' }
-    : d.ready ? { txt: 'LISTO' }
-    : d.fault ? { txt: 'FALLA', prioridad: 'alta' }
-    : { txt: 'PARADO' }
+  const estadoE = estadoEquipo(estadoDrive(d, stale, hasAnyAlarm ? alarmLabel || 'Alarma' : null))
 
   const tempVal = isCFW ? (d.igbtTemp || 0) : (d.scrTemp || 0)
   const tempLabel = isCFW ? 'Temp. IGBT' : 'Temp. SCR'
@@ -109,9 +103,8 @@ export default memo(function DriveCard({ d, gaugeZones, energyKwh, maxPowerKw, o
           <Badge variant="secondary" className="shrink-0">{d.type}</Badge>
         </div>
         {offline && d.sinEnlace && !excedido ? <SinEnlaceBadge name={d.sinEnlace} /> : (
-          <Badge variant="outline" className={`shrink-0 px-3 py-1 text-xs font-bold tracking-wide ${chip.prioridad || d.running ? '' : 'text-muted-foreground'}`}>
-            {chip.prioridad ? <Estado prioridad={chip.prioridad} blink={chip.prioridad === 'alta'}>{chip.txt}</Estado> : chip.txt}
-          </Badge>
+          excedido ? <Badge variant="outline" className="shrink-0 px-3 py-1 text-xs text-muted-foreground">Fuera de licencia</Badge>
+            : <EstadoEquipo e={estadoE} className="shrink-0 justify-end" />
         )}
       </div>
 
@@ -125,7 +118,7 @@ export default memo(function DriveCard({ d, gaugeZones, energyKwh, maxPowerKw, o
       ) : (
         <div className="text-center py-8 text-muted-foreground">
           <PowerOff className="h-9 w-9 mx-auto mb-1 opacity-50" />
-          <div className="text-sm">{excedido ? 'Fuera de licencia' : d.sinEnlace ? 'Sin enlace' : 'Bomba sin conexión'}</div>
+          <div className="text-sm">{excedido ? 'Fuera de licencia' : d.sinEnlace ? 'Sin enlace' : 'Sin comunicación'}</div>
         </div>
       )}
 

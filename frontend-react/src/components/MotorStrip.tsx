@@ -3,7 +3,9 @@ import { Link } from 'react-router'
 import type { Drive } from '../types'
 import type { GaugeZone } from '../lib/gaugeDefaults'
 import { resolveZone } from '../lib/gaugeDefaults'
-import { isStale, driveHasAnyAlarm } from '../store/drives'
+import { isStale, driveHasAnyAlarm, driveAlarmLabel } from '../store/drives'
+import EstadoEquipo from './EstadoEquipo'
+import { estadoEquipo, estadoDrive } from '@/lib/estadoEquipo'
 import { useNow } from '@/lib/useNow'
 import { fmt } from '@/lib/utils'
 import { barra } from './HalfGauge'
@@ -20,7 +22,7 @@ const STOP: Estado = { txt: 'DETENIDO', bg: 'transparent', fg: 'hsl(var(--muted-
 export const FALLA: Estado = { txt: 'FALLA', bg: 'transparent', fg: 'hsl(var(--foreground))', bd: 'hsl(var(--border))', sym: 'var(--p1)', symFill: 'none', letra: 'var(--p1-text)', tile: { borderColor: 'var(--p1)', borderWidth: 2 }, prioridad: 'alta' }
 const SINCOM: Estado = { txt: 'SIN COMUNICACIÓN', bg: 'transparent', fg: 'hsl(var(--foreground))', bd: 'hsl(var(--border))', sym: 'var(--st-com)', symFill: 'none', letra: 'var(--st-com)', dash: '4 3', tile: { borderColor: 'var(--st-com)', borderStyle: 'dashed' }, dim: true, prioridad: 'invalido' }
 // Dato viejo: mismo símbolo que sin comunicación (dato no válido)
-const DESACT: Estado = { ...STOP, txt: 'DESACTUALIZADO', fg: 'hsl(var(--foreground))', dim: true, prioridad: 'invalido' }
+const DESACT: Estado = { ...STOP, txt: 'SIN COMUNICACIÓN', fg: 'hsl(var(--foreground))', dim: true, prioridad: 'invalido' }
 // Fuera de servicio: gris rayado, sin color (no es una anomalía)
 const RAYADO = 'repeating-linear-gradient(135deg, transparent 0 6px, hsl(var(--muted-foreground) / 0.14) 6px 12px)'
 const FUERA: Estado = { ...STOP, txt: 'FUERA DE SERVICIO', dash: '2 3', tile: { backgroundImage: RAYADO }, dim: true, prioridad: 'fuera-de-servicio' }
@@ -33,6 +35,13 @@ export function RotuloEstado({ e, className = '' }: { e: Estado; className?: str
       {e.txt}
     </span>
   )
+}
+
+// Rótulo del rediseño: fuera de servicio sigue con su rótulo gris; el resto, estado en dos piezas (EstadoEquipo)
+export function RotuloMotor({ d, e, stale, className = '' }: { d: Drive; e: Estado; stale: boolean; className?: string }) {
+  if (e === FUERA) return <RotuloEstado e={e} className="font-sans text-[11px] px-1.5 py-0.5" />
+  const alarma = d.online && !stale && driveHasAnyAlarm(d) ? driveAlarmLabel(d) || 'Alarma' : null
+  return <EstadoEquipo e={estadoEquipo(estadoDrive(d, stale, alarma))} chico className={className} />
 }
 
 export function estado(d: Drive, stale: boolean): Estado {
@@ -98,9 +107,9 @@ export default memo(function MotorStrip({ grupos, gaugeZones, tarjetas = {} }: {
           {g.items.map(d => {
             const stale = d.online && isStale(d._ts, now, d.pollMs)
             const e = estado(d, stale)
+            const sinDato = !d.online || stale
             const z = resolveZone(d.type, 'corriente', gaugeZones?.[d.name]?.corriente)
             const b = barra({ value: d.current || 0, ...z })
-            const alarma = d.online && !stale && !d.hasFault && driveHasAnyAlarm(d)
             const fill = b.nivel === 'ok' ? 'var(--bar-fill)' : b.nivel === 'warn' ? 'var(--p3)' : 'var(--p1)'
             const tj = tarjetas[d.name]
             const desde = desdeTxt(tj, e, now)
@@ -117,14 +126,13 @@ export default memo(function MotorStrip({ grupos, gaugeZones, tarjetas = {} }: {
                     <text x="26" y="28" textAnchor="middle" style={{ fill: e.letra, font: "700 17px 'Inter', sans-serif" }}>M</text>
                     <text x="26" y="40" textAnchor="middle" style={{ fill: e.letra, font: "600 9px 'JetBrains Mono', monospace" }}>3~</text>
                   </svg>
-                  {alarma && <span className="absolute right-0 top-0"><SimboloEstado prioridad="baja" tamano={16} titulo="Alarma baja, sin reconocer" /></span>}
                 </div>
-                <RotuloEstado e={e} className="text-center text-[10px] tracking-normal leading-tight py-0.5 px-0.5" />
+                <RotuloMotor d={d} e={e} stale={stale} className="justify-center text-center" />
                 {desde && <span className="-mt-1 text-center text-[10px] font-mono text-muted-foreground tabular-nums" title="Tiempo en el estado actual">{desde}</span>}
-                <div className={`flex flex-col gap-1 ${e.dim ? 'opacity-45' : ''}`}>
+                <div className={`flex flex-col gap-1 ${d.fueraServicio ? 'opacity-45' : ''}`}>
                   <div className="flex justify-between font-mono text-[13px] tabular-nums">
-                    <span className="whitespace-nowrap">{fmt(d.current || 0, 0)} <span className="text-[11px] text-muted-foreground">A</span></span>
-                    <span className="whitespace-nowrap">{fmt(d.power || 0, 0)} <span className="text-[11px] text-muted-foreground">kW</span></span>
+                    <span className="whitespace-nowrap">{sinDato ? <span className="hlc-texto-invalido">N/D</span> : fmt(d.current || 0, 0)} <span className="text-[11px] text-muted-foreground">A</span></span>
+                    <span className="whitespace-nowrap">{sinDato ? <span className="hlc-texto-invalido">N/D</span> : fmt(d.power || 0, 0)} <span className="text-[11px] text-muted-foreground">kW</span></span>
                   </div>
                   <div className="relative h-2 border" style={{ background: 'var(--bar-track)' }}>
                     <div className="absolute inset-y-0" style={{ left: `${b.bandL}%`, width: `${b.bandW}%`, background: 'var(--bar-band)' }} />

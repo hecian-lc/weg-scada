@@ -1,5 +1,7 @@
 import { memo } from 'react'
 import { Card } from './ui/card'
+import EstadoEquipo from './EstadoEquipo'
+import { estadoEquipo } from '../lib/estadoEquipo'
 import { EstadoConexion, Alarmas, SinLectura, LibresPrincipales, fmt, Chip, bordeCampo, senalDe, medDe } from './CampoBase'
 import { recoCerrado } from '../lib/reco'
 import type { CampoState, CampoConfig } from '../types'
@@ -22,10 +24,10 @@ export function recoDatos(st: CampoState | undefined) {
   const tierra = medDe(st, /corriente de tierra/i)
   const vida = medDe(st, /vida de contactos/i)
 
-  const sym = e === 'cerrado' ? { fill: 'var(--st-run)', stroke: 'var(--st-run)', txt: 'CERRADO', tono: 'run' as const }
-    : e === 'disparo' ? { fill: 'var(--p1)', stroke: 'var(--p1)', txt: 'DISPARO', tono: 'p1' as const }
-    : e === 'abierto' ? { fill: 'none', stroke: 'hsl(var(--muted-foreground))', txt: 'ABIERTO', tono: 'off' as const }
-    : { fill: 'none', stroke: 'hsl(var(--muted-foreground))', txt: 'ESTADO —', tono: 'off' as const }
+  const sym = e === 'cerrado' ? { fill: 'var(--st-run)', stroke: 'var(--st-run)', txt: 'CERRADO' }
+    : e === 'disparo' ? { fill: 'var(--p1)', stroke: 'var(--p1)', txt: 'DISPARO' }
+    : e === 'abierto' ? { fill: 'none', stroke: 'hsl(var(--muted-foreground))', txt: 'ABIERTO' }
+    : { fill: 'none', stroke: 'hsl(var(--muted-foreground))', txt: 'ESTADO —' }
   return { v, live, e, alarma, bloqueado, proteccion, recierre, tierra, vida, sym }
 }
 export { VIDA_MIN }
@@ -54,7 +56,8 @@ export default memo(function RecoCard({ st, cfg, onOpen }: { st?: CampoState; cf
               <rect x="6" y="6" width="32" height="32" style={{ fill: sym.fill, stroke: sym.stroke, strokeWidth: 2.5 }} />
             </svg>
             <div className="flex flex-col items-start gap-1.5">
-              <Chip tono={sym.tono} blink={e === 'disparo'}>{sym.txt}</Chip>
+              {e ? <EstadoEquipo e={estadoEquipo({ online: true, marcha: e === 'cerrado' ? 'cerrado' : 'abierto', falla: e === 'disparo' ? 'Disparo' : null })} />
+                : <Chip tono="off">{sym.txt}</Chip>}
               <div className="flex flex-wrap content-start gap-1.5 min-h-[52px]">
                 {proteccion != null && <Chip tono={proteccion ? 'off' : 'p3'}>{proteccion ? 'PROTECCIÓN ACTIVA' : 'SIN PROTECCIÓN'}</Chip>}
                 {recierre != null && <Chip tono={recierre ? 'off' : 'p3'}>{recierre ? 'RECIERRE ON' : 'RECIERRE OFF'}</Chip>}

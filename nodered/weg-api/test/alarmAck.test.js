@@ -135,3 +135,33 @@ test('toLine del ack lleva tag ev=ack, usuario e inicio', () => {
     'alarm_events,device=SAER\\ 3,type=FALLA,ev=ack status="ack",text="",user="de\\"mo",start="1000" 7'
   );
 });
+
+test('activas: varios pedidos seguidos leen Influx una sola vez', async () => {
+  const alarmLog = require('../src/services/alarmLog');
+  let lecturas = 0;
+  const io = { read: async () => { lecturas++; return []; }, write: async () => {} };
+  await Promise.all([alarmLog.active(io), alarmLog.active(io), alarmLog.active(io)]);
+  assert.equal(lecturas, 1);
+});
+
+test('activas: reconocer invalida la caché y la próxima lectura ya trae el reconocimiento', async () => {
+  const alarmLog = require('../src/services/alarmLog');
+  const io = fakeIo(base());
+  assert.equal((await alarmLog.active(io)).find((a) => a.type === 'FALLA').pendiente, true);
+  await alarmLog.acknowledge({ device: 'SAER 3', type: 'FALLA', start: 1000 }, 'demo', io);
+  assert.equal((await alarmLog.active(io)).find((a) => a.type === 'FALLA').pendiente, false);
+});
+
+test('activas: una lectura vieja que falla no borra la más nueva de la caché', async () => {
+  const alarmLog = require('../src/services/alarmLog');
+  let falla, lecturas = 0;
+  const io = { read: () => { lecturas++; return lecturas === 1 ? new Promise((_, r) => { falla = r; }) : Promise.resolve([]); }, write: async () => {} };
+  const vieja = alarmLog.active(io);
+  await alarmLog.acknowledge(null, 'demo', io).catch(() => {}); // invalida mientras la vieja sigue en curso
+  const nueva = alarmLog.active(io);
+  falla(new Error('influx'));
+  await assert.rejects(vieja);
+  await nueva;
+  await alarmLog.active(io);
+  assert.equal(lecturas, 3); // vieja, la del reconocimiento y la nueva; la última vino de la caché
+});

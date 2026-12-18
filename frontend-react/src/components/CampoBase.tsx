@@ -34,7 +34,7 @@ export function EstadoConexion({ st }: { st?: CampoState }) {
 export function SinLectura({ st }: { st?: CampoState }) {
   return (
     <div className="text-center py-8 text-muted-foreground text-sm">
-      {!st ? 'Esperando lectura' : st.fueraServicio ? 'Fuera de servicio' : st.license === 'excedido' ? 'Fuera de licencia' : st.sinEnlace ? 'Sin enlace' : 'Equipo sin conexión'}
+      {!st ? 'Esperando lectura' : st.fueraServicio ? 'Fuera de servicio' : st.license === 'excedido' ? 'Fuera de licencia' : st.sinEnlace ? 'Sin enlace' : 'Sin comunicación'}
     </div>
   )
 }
