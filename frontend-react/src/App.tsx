@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useState, Component, type ReactNode, type ErrorInfo } from 'react'
-import { Routes, Route, NavLink, Navigate, useLocation, useSearchParams } from 'react-router'
+import { Routes, Route, NavLink, Navigate, useLocation, useSearchParams, useNavigate } from 'react-router'
 import { Lock, WifiOff, SlidersHorizontal } from 'lucide-react'
 import StatusBar, { Reloj } from './components/StatusBar'
 import MenuUsuario from './components/MenuUsuario'
-import { navVisible, rutaNueva } from './lib/nav'
+import { navVisible, rutaNueva, repartirMas, pestanaDe, NAV_FIJAS } from './lib/nav'
+import MenuMas from './components/MenuMas'
 import { Button } from './components/ui/button'
 import { cn } from './lib/utils'
 import { useDrivesStore } from './store/drives'
@@ -124,6 +125,7 @@ export default function App() {
   const lic = useLicense(s => s.lic)
   // Personalizar el Dashboard: ícono al final de la barra, solo en el Dashboard (?personalizar=1 activa la edición)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const prefsError = usePrefs(s => s.estado === 'error')
   const visibleNav = navVisible(isAdmin, hasModule)
@@ -210,7 +212,8 @@ export default function App() {
             <MenuUsuario onAyuda={() => setTutorial(true)} onAcercaDe={() => setAcerca(true)} backupErr={backupErr.length > 0} />
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto overflow-y-hidden px-1 sm:px-4 border-t border-border" aria-label="Navegación principal">
+        {/* Celular: Dashboard, Equipos, Alarmas y «Más ▾» con el resto (sin desplazamiento, así el menú no se recorta) */}
+        <nav className="nav-app flex gap-1 max-md:gap-0 px-1 sm:px-4 border-t border-border md:overflow-x-auto md:overflow-y-hidden" aria-label="Navegación principal">
           {visibleNav.map((item) => (
             <NavLink
               key={item.to}
@@ -219,11 +222,15 @@ export default function App() {
               data-tour={`nav-${item.to}`}
               onMouseEnter={() => precargar(precargaDe(item.to))}
               onFocus={() => precargar(precargaDe(item.to))}
-              className={({ isActive }) => cn('hlc-sel hlc-sel--pestana pestana-app shrink-0', isActive && 'is-sel')}
+              className={({ isActive }) => cn('hlc-sel hlc-sel--pestana pestana-app shrink-0', isActive && 'is-sel', !NAV_FIJAS.includes(item.to) && 'max-md:hidden')}
             >
               {item.label}
             </NavLink>
           ))}
+          <MenuMas etiqueta="Más secciones" activa={pestanaDe(pathname, visibleNav)}
+            items={repartirMas(visibleNav.map(i => ({ key: i.to, label: i.label })), NAV_FIJAS).resto}
+            onElegir={to => navigate(to)}
+            claseBoton={activo => cn('hlc-sel hlc-sel--pestana pestana-app', activo && 'is-sel')} />
           {pathname === '/' && (
             // el title va en un span: el Button deshabilitado tiene pointer-events-none y no muestra tooltip
             <span className="ml-auto sticky right-0 flex items-center pl-2 bg-card" title={prefsError ? 'No se pudieron cargar tus preferencias' : 'Personalizar dashboard'}>

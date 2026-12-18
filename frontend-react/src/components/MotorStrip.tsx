@@ -89,7 +89,8 @@ export default memo(function MotorStrip({ grupos, gaugeZones, tarjetas = {} }: {
       <header className="flex items-center gap-3 px-3 py-2 border-b flex-wrap">
         <h2 id="t-linea" className="text-xs font-bold tracking-widest">LÍNEA DE BOMBEO</h2>
         <span className="text-[11px] text-muted-foreground font-mono">{running} / {drives.filter(d => !d.fueraServicio).length} en marcha</span>
-        <span className="ml-auto flex gap-3 flex-wrap text-[11px] text-muted-foreground">
+        {/* En el celular las filas dicen el estado con texto: la leyenda no hace falta */}
+        <span className="ml-auto flex gap-3 flex-wrap text-[11px] text-muted-foreground max-md:hidden">
           <span className="flex items-center gap-1"><i className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: 'var(--st-run)' }} />Marcha</span>
           <span className="flex items-center gap-1"><i className="inline-block w-2.5 h-2.5 rounded-full border border-muted-foreground" />Detenido</span>
           <EstadoSimbolo prioridad="alta" tamano="chico">Falla</EstadoSimbolo>
@@ -103,7 +104,25 @@ export default memo(function MotorStrip({ grupos, gaugeZones, tarjetas = {} }: {
         <section key={g.sitio ?? ''} aria-label={g.sitio ? `Banco ${g.sitio}` : 'Sin sitio'}>
         <h3 className="text-xs font-bold tracking-widest uppercase text-muted-foreground mb-1.5">{g.sitio ? `Banco ${g.sitio}` : 'Sin sitio'}</h3>
         <div className="h-1 mb-2" style={{ background: 'hsl(var(--muted-foreground) / 0.5)' }} aria-hidden />
-        <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))' }}>
+        {/* Celular (canvas MovilPantallas): una fila por bomba con el estado en dos piezas y la potencia */}
+        <ul className="md:hidden flex flex-col">
+          {g.items.map(d => {
+            const stale = d.online && isStale(d._ts, now, d.pollMs)
+            return (
+              <li key={d.name} className={`border-b border-border/60 last:border-b-0 ${d.fueraServicio ? 'opacity-45' : ''}`}>
+                <Link to={`/motor/${encodeURIComponent(d.name)}`} className="flex min-h-12 items-center gap-2 px-1 py-1.5">
+                  <span className="w-20 shrink-0 truncate text-sm font-semibold">{d.displayName || d.name}</span>
+                  <RotuloMotor d={d} e={estado(d, stale)} stale={stale} />
+                  <span className="ml-auto whitespace-nowrap font-mono text-sm tabular-nums">
+                    {!d.online || stale ? <span className="hlc-texto-invalido">N/D</span> : fmt(d.power || 0, 0)} <span className="text-[11px] text-muted-foreground">kW</span>
+                  </span>
+                  <span aria-hidden className="text-muted-foreground">›</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+        <div className="hidden md:grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))' }}>
           {g.items.map(d => {
             const stale = d.online && isStale(d._ts, now, d.pollMs)
             const e = estado(d, stale)

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useMemo } from 'react'
+import { useMenu } from '../lib/useMenu'
 import { useNavigate } from 'react-router'
 import { ChevronDown, HelpCircle, Info, Moon, Sun, LogOut, HardDrive } from 'lucide-react'
 import { useAuthStore, isAdminRole, ROLE_LABEL } from '../store/auth'
@@ -7,7 +8,7 @@ import { useTheme } from '../lib/theme'
 import { useNow } from '../lib/useNow'
 
 // Menú de usuario de la franja superior (rediseño 2026-12): reemplaza los botones sueltos de ayuda, acerca de,
-// tema y salir. Menú propio (no hay popover de Radix instalado): flechas, Inicio/Fin, Esc y el foco vuelve al botón.
+// tema y salir. El teclado y el cierre los maneja useMenu.
 export default function MenuUsuario({ onAyuda, onAcercaDe, backupErr }: {
   onAyuda: () => void; onAcercaDe: () => void; backupErr: boolean
 }) {
@@ -16,45 +17,16 @@ export default function MenuUsuario({ onAyuda, onAcercaDe, backupErr }: {
   const logout = useAuthStore(s => s.logout)
   const { theme, toggle } = useTheme()
   const navigate = useNavigate()
-  const [abierto, setAbierto] = useState(false)
-  const boton = useRef<HTMLButtonElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
+  const { abierto, setAbierto, boton, menu, teclaMenu, teclaBoton, elegir } = useMenu()
   const rol = ROLE_LABEL[role] || 'Operador'
   const inicial = (user || '?').charAt(0).toUpperCase()
-
-  const items = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
-  const cerrar = (volverAlBoton = true) => { setAbierto(false); if (volverAlBoton) boton.current?.focus() }
-
-  // Al abrir, el foco va al primer ítem; un clic afuera lo cierra
-  useEffect(() => {
-    if (!abierto) return
-    items()[0]?.focus()
-    const fuera = (e: PointerEvent) => {
-      if (!menu.current?.contains(e.target as Node) && !boton.current?.contains(e.target as Node)) setAbierto(false)
-    }
-    document.addEventListener('pointerdown', fuera)
-    return () => document.removeEventListener('pointerdown', fuera)
-  }, [abierto])
-
-  const teclaMenu = (e: KeyboardEvent) => {
-    const lista = items()
-    const i = lista.indexOf(document.activeElement as HTMLElement)
-    const ir = (j: number) => { e.preventDefault(); lista[(j + lista.length) % lista.length]?.focus() }
-    if (e.key === 'ArrowDown') ir(i + 1)
-    else if (e.key === 'ArrowUp') ir(i - 1)
-    else if (e.key === 'Home') ir(0)
-    else if (e.key === 'End') ir(lista.length - 1)
-    else if (e.key === 'Escape') { e.preventDefault(); cerrar() }
-    else if (e.key === 'Tab') cerrar(false)
-  }
-  const elegir = (f: () => void) => () => { cerrar(); f() }
 
   return (
     <div className="relative">
       <button ref={boton} type="button" aria-haspopup="menu" aria-expanded={abierto} aria-controls={abierto ? 'menu-usuario' : undefined}
         aria-label={`Menú de usuario: ${user}, ${rol}${backupErr ? '. Backup con error' : ''}`}
         onClick={() => setAbierto(a => !a)}
-        onKeyDown={e => { if (e.key === 'ArrowDown' && !abierto) { e.preventDefault(); setAbierto(true) } }}
+        onKeyDown={teclaBoton}
         data-tour="menu"
         className="flex h-10 items-center gap-2.5 rounded-sm border border-border bg-card pl-[5px] pr-3 text-foreground max-sm:h-11 max-sm:w-11 max-sm:justify-center max-sm:border-0 max-sm:bg-transparent max-sm:p-0">
         <span className="relative grid h-[30px] w-[30px] place-items-center rounded-sm bg-muted text-[13px] font-semibold">

@@ -59,7 +59,18 @@ export default function ConfigView() {
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-start">
       <h1 className="sr-only">Ajustes</h1>
-      <nav aria-label="Secciones de ajustes" className="hlc-panel flex shrink-0 flex-col gap-3 p-2 md:sticky md:top-2 md:w-60">
+      {/* Celular: un desplegable con grupos en lugar del menú lateral, que apilaba toda la lista arriba del contenido */}
+      <label className="hlc-campo hlc-campo--tactil md:hidden">
+        <span className="hlc-etiqueta">Sección</span>
+        <select value={tab} onChange={e => ir(e.target.value)} className="hlc-desplegable">
+          {grupos.map(g => (
+            <optgroup key={g} label={g}>
+              {secciones.filter(x => x.grupo === g).map(x => <option key={x.key} value={x.key}>{x.label}{x.soloLectura && !replica ? ' · solo lectura' : ''}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <nav aria-label="Secciones de ajustes" className="hlc-panel hidden shrink-0 flex-col gap-3 p-2 md:sticky md:top-2 md:flex md:w-60">
         {grupos.map(g => (
           <div key={g} className="flex flex-col gap-0.5">
             <span className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g}</span>
