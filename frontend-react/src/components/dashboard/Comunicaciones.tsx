@@ -2,11 +2,14 @@ import { Link } from 'react-router'
 import { useDrivesStore } from '../../store/drives'
 import { useConfigStore } from '../../store/config'
 import { Chip } from '../CampoBase'
+import { enlacesVisibles, selComms } from '@/lib/comunicaciones'
 
 // Enlaces de radio y celulares: resumen arriba (siempre se ve, aunque haya un solo enlace) y una fila por enlace
 export default function Comunicaciones() {
-  const lista = useConfigStore(s => s.config?.comms ?? [])
+  const todos = useConfigStore(selComms)
   const comms = useDrivesStore(s => s.comms)
+  // Igual que la pestaña Comunicaciones: sin desactivados y un radioenlace una sola vez
+  const { visibles: lista } = enlacesVisibles(todos, comms)
   if (!lista.length) return <div className="text-sm text-muted-foreground">No hay enlaces configurados.</div>
   const caidos = lista.filter(c => comms.get(c.name)?.online === false).length
   return (
