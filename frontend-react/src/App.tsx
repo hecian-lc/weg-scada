@@ -213,7 +213,7 @@ export default function App() {
           </div>
         </div>
         {/* Celular: Dashboard, Equipos, Alarmas y «Más ▾» con el resto (sin desplazamiento, así el menú no se recorta) */}
-        <nav className="nav-app flex gap-1 px-1 sm:px-4 border-t border-border md:overflow-x-auto md:overflow-y-hidden" aria-label="Navegación principal">
+        <nav className="nav-app flex gap-1 max-md:gap-0 px-1 sm:px-4 border-t border-border md:overflow-x-auto md:overflow-y-hidden" aria-label="Navegación principal">
           {visibleNav.map((item) => (
             <NavLink
               key={item.to}

@@ -283,6 +283,8 @@
 .pestana-app.is-sel, .pestana-app[aria-current]:not([aria-current="false"]) { border-bottom-color: var(--hlc-producto-weg-sobre-fondo); }
 /* Pestañas de la app: se desplazan de costado sin la barra nativa (blanca en oscuro, tapaba la raya activa) */
 .nav-app { scrollbar-width: none; }
+/* Celular: sin desplazamiento (así «Más ▾» no se recorta), las pestañas más angostas entran en 360 px con el ícono de personalizar */
+@media (max-width: 767px) { .nav-app .pestana-app { padding: 0 10px; } }
 .nav-app::-webkit-scrollbar { display: none; }
 /* Contadores de la franja: 44 px en el celular (blanco táctil); 32 px en escritorio, como la marca */
 @media (max-width: 639px) { .franja-contadores .hlc-contador { --lado: 44px; font-size: 20px; padding: 0 8px; } }
