@@ -22,6 +22,8 @@ import { useDailyStats } from '@/lib/useDailyEnergy'
 const DESBALANCE_TAPS = 2
 
 type Tab = 'variables' | 'motores' | 'medidores' | 'reguladores' | 'reconectadores' | 'generadores'
+// Celular: estas quedan a la vista y el resto va a «Más ▾» (canvas MovilPantallas)
+const EQUIPOS_FIJAS: Tab[] = ['variables', 'motores', 'medidores']
 
 // Equipos: el detalle que no entra en la vista general del Dashboard. La
 // pestaña queda en la URL (?tab=) para poder enlazarla.
@@ -71,7 +73,7 @@ export default function Equipos() {
 
   return (
     <div className="flex flex-col gap-2">
-      <Segmentado etiqueta="Tipo de equipo" items={tabs.map(t => ({ key: t.key, label: t.label, n: t.count }))} valor={tab}
+      <Segmentado etiqueta="Tipo de equipo" items={tabs.map(t => ({ key: t.key, label: t.label, n: t.count }))} valor={tab} fijas={EQUIPOS_FIJAS}
         onCambio={k => setParams({ tab: k }, { replace: true })} />
 
       {tab === 'variables' ? (

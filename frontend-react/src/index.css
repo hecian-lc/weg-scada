@@ -290,7 +290,7 @@
    Distinto de .hlc-segmentado de la marca, que pinta el elegido en --hlc-accion. */
 .segmentado { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--hlc-panel-2); border-radius: 4px; max-width: 100%; }
 .segmentado .hlc-sel { min-height: 30px; color: var(--hlc-texto-2); }
-.segmentado .hlc-sel[aria-pressed="true"] { background: var(--hlc-panel); border-color: transparent; box-shadow: 0 0 0 1px var(--hlc-linea); color: var(--hlc-texto); font-weight: 600; }
+.segmentado .hlc-sel[aria-pressed="true"], .segmentado .hlc-sel.is-sel { background: var(--hlc-panel); border-color: transparent; box-shadow: 0 0 0 1px var(--hlc-linea); color: var(--hlc-texto); font-weight: 600; }
 .segmentado-n { font: 500 11px/1 var(--hlc-fuente-mono, monospace); color: var(--hlc-texto-2); }
 @media (max-width: 767px) { .segmentado .hlc-sel { min-height: 44px; } }
 /* Dashboard en edición: la grilla de 12 × 120 px se ve de fondo (celdas suaves, huecos en el color del fondo) */
