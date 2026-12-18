@@ -10,6 +10,7 @@ import { downloadXlsx } from '../lib/xlsx'
 import { filasGrafico, nombreExport } from '../lib/exportar'
 import { ultimoValor } from '@/lib/stale'
 import { useNow } from '@/lib/useNow'
+import { guionSerie } from '@/lib/paleta'
 
 // ¿El período de la página llega hasta ahora? Históricos lo pone en false con un rango pasado,
 // para que la leyenda no marque como viejos datos que lo son a propósito.
@@ -114,6 +115,9 @@ function TickTiempo({ x, y, payload, fmt }: { x?: number; y?: number; payload?: 
     </text>
   )
 }
+
+// Consignas rayadas largas; el resto, trazo por índice (continuo, rayado, punteado) además del color
+const trazo = (s: SeriesDef, i: number) => (s.dashed ? '10 4' : guionSerie(i))
 
 function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = true, decimals = 0, rangeFetch, step = false, stacked = false, yWidth = 55, fill = false }: TrendChartProps) {
   const Chart = stacked ? ComposedChart : LineChart
@@ -394,7 +398,7 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
               itemStyle={{ color: 'inherit', padding: 0 }}
             />
           )}
-          {series.map(s => stacked && !s.line ? (
+          {series.map((s, i) => stacked && !s.line ? (
             <Area
               key={s.key}
               type={step ? 'stepAfter' : 'monotone'}
@@ -415,7 +419,7 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
               dataKey={s.key}
               name={s.label}
               stroke={s.color}
-              strokeDasharray={s.dashed ? '5 4' : undefined}
+              strokeDasharray={trazo(s, i)}
               dot={false}
               activeDot={{ r: 3, strokeWidth: 0 }}
               strokeWidth={1.6}
@@ -460,7 +464,7 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
         </button>
         {legendOpen && (
           <div className="w-44 self-center flex flex-col gap-1 max-h-[260px] overflow-y-auto scrollbar-thin pr-0.5 pl-2">
-            {series.map(s => {
+            {series.map((s, i) => {
               const isHidden = hidden.has(s.key)
               const v = lastVal(s.key)
               return (
@@ -471,7 +475,7 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
                   style={{ opacity: isHidden ? 0.4 : 1 }}
                   title={isHidden ? 'Mostrar' : 'Ocultar'}
                 >
-                  <span className="inline-block w-3 h-[3px] shrink-0" style={{ backgroundColor: s.color }} />
+                  <svg width="18" height="6" aria-hidden="true" className="shrink-0"><line x1="0" y1="3" x2="18" y2="3" stroke={s.color} strokeWidth="2" strokeDasharray={trazo(s, i)} /></svg>
                   <span className="font-mono font-medium tabular-nums shrink-0 min-w-18 text-right" style={v == null ? { color: 'var(--bar-stale)' } : undefined}>
                     {v == null ? '—' : `${v.toFixed(decimals)}${unit ? ' ' + unit : ''}`}
                   </span>

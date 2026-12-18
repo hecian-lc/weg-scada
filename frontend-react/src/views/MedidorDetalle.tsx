@@ -5,9 +5,10 @@ import { useDrivesStore, selectMeterList } from '../store/drives'
 import { useConfigStore } from '../store/config'
 import PM8000Card from '../components/PM8000Card'
 import FormaOnda from './FormaOnda'
+import EventosEquipo from '../components/EventosEquipo'
 import { useDailyStats } from '@/lib/useDailyEnergy'
 
-// Detalle de un medidor: su medición y la forma de onda (solo PM8000/PM7400 la leen)
+// Detalle de un medidor: su medición, la forma de onda (solo PM8000/PM7400 la leen) y sus eventos
 export default function MedidorDetalle() {
   const { name = '' } = useParams()
   const meters = useDrivesStore(s => s.meters)
@@ -45,6 +46,7 @@ export default function MedidorDetalle() {
             : <div className="bg-card border px-4 py-6 text-sm text-muted-foreground">Este modelo de medidor no entrega forma de onda.</div>}
         </div>
       </div>
+      <EventosEquipo device={name} />
     </div>
   )
 }

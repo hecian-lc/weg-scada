@@ -5,7 +5,7 @@ import { authFetch } from '../store/auth'
 const DATA_MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 
 interface Tramo { desde: number; hasta: number; estado: string }
-interface Linea { desde: number; hasta: number; tramos: Tramo[]; resumen: Record<string, number> }
+export interface Linea { desde: number; hasta: number; tramos: Tramo[]; resumen: Record<string, number> }
 
 // Texto y color de cada estado (ISA-101: color solo para lo que importa; parado / abierto en gris)
 const ESTADOS: Record<string, { txt: string; bg: string; patron?: boolean }> = {
@@ -39,14 +39,12 @@ function demo(desde: number, hasta: number, motor: boolean): Linea {
   return { desde, hasta, tramos, resumen }
 }
 
-// Línea de tiempo de estados de un equipo: barra con un tramo por estado, marcas de tiempo y totales
-export default function LineaEstados({ name, motor = true }: { name: string; motor?: boolean }) {
-  const [rango, setRango] = useState(RANGOS[0])
+// Tramos de estado de un equipo en las últimas `ms` (en demo, inventados). La usan esta línea y las de Tendencias.
+export function useLinea(name: string, ms: number, motor: boolean) {
   const [linea, setLinea] = useState<Linea | null>(null)
   const [error, setError] = useState('')
-
   useEffect(() => {
-    const hasta = Date.now(), desde = hasta - rango.ms
+    const hasta = Date.now(), desde = hasta - ms
     if (DATA_MODE !== 'live') { setLinea(demo(desde, hasta, motor)); return }
     let vivo = true
     setLinea(null); setError('')
@@ -55,7 +53,14 @@ export default function LineaEstados({ name, motor = true }: { name: string; mot
       .then(j => { if (vivo) setLinea(j) })
       .catch(e => { if (vivo) setError(e.message) })
     return () => { vivo = false }
-  }, [name, rango, motor])
+  }, [name, ms, motor])
+  return { linea, error }
+}
+
+// Línea de tiempo de estados de un equipo: barra con un tramo por estado, marcas de tiempo y totales
+export default function LineaEstados({ name, motor = true }: { name: string; motor?: boolean }) {
+  const [rango, setRango] = useState(RANGOS[0])
+  const { linea, error } = useLinea(name, rango.ms, motor)
 
   const span = linea ? linea.hasta - linea.desde : 1
   const pct = (t: number) => ((t - (linea?.desde ?? 0)) / span) * 100
