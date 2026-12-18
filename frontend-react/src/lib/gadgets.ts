@@ -1,10 +1,17 @@
 // Catálogo de gadgets del Dashboard y saneo del layout (puro, sin React ni store).
 import { sanearGauges } from './gauges'
 
-export type Ancho = 4 | 6 | 8 | 12 // columnas de una grilla de 12 (S, M, L, XL)
+// Grilla de 12 columnas × filas de 120 px (v2). v1 guardaba solo el ancho, en 4, 6, 8 o 12: se migra al leer.
+export type Ancho = 3 | 6 | 9 | 12
+export type Alto = 1 | 2 | 3 | 4
+export type Tamano = { ancho: Ancho; alto: Alto }
 export type TipoGadget = 'alarmas' | 'kpis' | 'bombas' | 'medidor' | 'generadores' | 'tendencia' | 'misGrafico' | 'gauges' | 'costo' | 'bomba' | 'caudales'
-export type ItemGadget = { id: string; tipo: TipoGadget; ancho: Ancho; opciones?: Record<string, unknown> }
-export type Layout = { v: 1; items: ItemGadget[] }
+  | 'diagrama' | 'comunicaciones' | 'demanda' | 'regulRecos'
+export type ItemGadget = { id: string; tipo: TipoGadget; ancho: Ancho; alto: Alto; opciones?: Record<string, unknown> }
+export type Layout = { v: 2; items: ItemGadget[] }
+export type LayoutV1 = { v: 1; items: { id?: unknown; tipo?: unknown; ancho?: unknown; opciones?: unknown }[] }
+const ANCHOS: readonly Ancho[] = [3, 6, 9, 12]
+const ALTOS: readonly Alto[] = [1, 2, 3, 4]
 
 export const KPI_IDS = ['motores', 'potencia', 'caudal', 'energia', 'kwhL', 'frecuencia', 'perdida'] as const
 
@@ -23,8 +30,8 @@ export type CtxGadgets = {
 
 type Entrada = {
   titulo: string
-  anchos: Ancho[]
-  anchoDefecto: Ancho
+  min: Tamano
+  defecto: Tamano
   modulo?: string
   multiple: boolean
   sanear: (o: unknown, ctx: CtxGadgets) => Record<string, unknown>
@@ -45,11 +52,11 @@ const nombres = (v: unknown): string[] | null => {
 }
 
 export const CATALOGO: Record<TipoGadget, Entrada> = {
-  alarmas: { titulo: 'ALARMAS ACTIVAS', anchos: [12], anchoDefecto: 12, multiple: false, sanear: () => ({}) },
+  alarmas: { titulo: 'ALARMAS ACTIVAS', min: { ancho: 6, alto: 1 }, defecto: { ancho: 12, alto: 2 }, multiple: false, sanear: () => ({}) },
   kpis: {
     titulo: 'INDICADORES',
-    anchos: [6, 8, 12],
-    anchoDefecto: 12,
+    min: { ancho: 3, alto: 1 },
+    defecto: { ancho: 12, alto: 1 },
     multiple: false,
     sanear: (o) => {
       const oc = obj(o).ocultos
@@ -59,8 +66,8 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
   },
   bombas: {
     titulo: 'BOMBAS POR SITIO',
-    anchos: [6, 8, 12],
-    anchoDefecto: 8,
+    min: { ancho: 6, alto: 2 },
+    defecto: { ancho: 6, alto: 3 },
     multiple: false,
     sanear: (o, ctx) => {
       const s = obj(o).sitios
@@ -70,8 +77,8 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
   },
   medidor: {
     titulo: 'MEDIDOR',
-    anchos: [4, 6, 8],
-    anchoDefecto: 4,
+    min: { ancho: 3, alto: 2 },
+    defecto: { ancho: 6, alto: 2 },
     modulo: 'medidores',
     multiple: true,
     sanear: (o, ctx) => {
@@ -81,16 +88,16 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
   },
   generadores: {
     titulo: 'GENERADORES',
-    anchos: [4, 6, 8, 12],
-    anchoDefecto: 6,
+    min: { ancho: 6, alto: 2 },
+    defecto: { ancho: 6, alto: 2 },
     modulo: 'generadores',
     multiple: false,
     sanear: () => ({}),
   },
   tendencia: {
     titulo: 'TENDENCIA',
-    anchos: [6, 8, 12],
-    anchoDefecto: 6,
+    min: { ancho: 3, alto: 2 },
+    defecto: { ancho: 9, alto: 2 },
     multiple: true,
     sanear: (o, ctx) => {
       const { magnitud, ventanaH } = obj(o)
@@ -102,8 +109,8 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
   },
   misGrafico: {
     titulo: 'MIS GRÁFICOS',
-    anchos: [6, 8, 12],
-    anchoDefecto: 6,
+    min: { ancho: 3, alto: 2 },
+    defecto: { ancho: 6, alto: 2 },
     multiple: true,
     // se conserva el id aunque ya no exista: el gadget avisa «Este gráfico ya no existe.»
     sanear: (o) => {
@@ -113,8 +120,8 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
   },
   gauges: {
     titulo: 'GAUGES',
-    anchos: [4, 6, 8, 12],
-    anchoDefecto: 6,
+    min: { ancho: 3, alto: 1 },
+    defecto: { ancho: 3, alto: 2 },
     multiple: true,
     // equipos que ya no existen se conservan: el gauge muestra «—»
     sanear: (o) => {
@@ -128,8 +135,8 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
   },
   costo: {
     titulo: 'COSTO DE ENERGÍA',
-    anchos: [4, 6, 8, 12],
-    anchoDefecto: 4,
+    min: { ancho: 3, alto: 2 },
+    defecto: { ancho: 3, alto: 2 },
     multiple: true,
     sanear: (o, ctx) => {
       const { periodos, indicadores, sitios } = obj(o)
@@ -143,8 +150,8 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
   },
   bomba: {
     titulo: 'BOMBA',
-    anchos: [4, 6, 8],
-    anchoDefecto: 4,
+    min: { ancho: 3, alto: 2 },
+    defecto: { ancho: 3, alto: 2 },
     multiple: true,
     // una bomba que ya no existe se conserva: el gadget avisa «Esta bomba ya no existe.»
     sanear: (o) => {
@@ -156,10 +163,14 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
       }
     },
   },
+  diagrama: { titulo: 'DIAGRAMA UNIFILAR', min: { ancho: 6, alto: 2 }, defecto: { ancho: 6, alto: 4 }, modulo: 'unifilar', multiple: false, sanear: () => ({}) },
+  comunicaciones: { titulo: 'COMUNICACIONES', min: { ancho: 6, alto: 1 }, defecto: { ancho: 6, alto: 2 }, modulo: 'comunicaciones', multiple: false, sanear: () => ({}) },
+  demanda: { titulo: 'DEMANDA Y ENERGÍA', min: { ancho: 3, alto: 2 }, defecto: { ancho: 6, alto: 2 }, modulo: 'medidores', multiple: false, sanear: () => ({}) },
+  regulRecos: { titulo: 'REGULADORES Y RECONECTADORES', min: { ancho: 6, alto: 2 }, defecto: { ancho: 6, alto: 2 }, modulo: 'unifilar', multiple: false, sanear: () => ({}) },
   caudales: {
     titulo: 'CAUDALES',
-    anchos: [4, 6, 8, 12],
-    anchoDefecto: 6,
+    min: { ancho: 6, alto: 2 },
+    defecto: { ancho: 6, alto: 2 },
     modulo: 'caudales',
     multiple: true,
     sanear: (o) => {
@@ -180,13 +191,34 @@ export const tituloPropio = (o: unknown): string => {
 }
 
 export const DEFECTO_CODIGO: Layout = {
-  v: 1,
+  v: 2,
   items: [
-    { id: 'alarmas', tipo: 'alarmas', ancho: 12 },
-    { id: 'kpis', tipo: 'kpis', ancho: 12 },
-    { id: 'bombas', tipo: 'bombas', ancho: 8 },
-    { id: 'medidor', tipo: 'medidor', ancho: 4 },
+    { id: 'alarmas', tipo: 'alarmas', ancho: 12, alto: 2 },
+    { id: 'kpis', tipo: 'kpis', ancho: 12, alto: 1 },
+    { id: 'bombas', tipo: 'bombas', ancho: 6, alto: 3 },
+    { id: 'medidor', tipo: 'medidor', ancho: 6, alto: 3 },
   ],
+}
+
+// Redondea al paso de la grilla (3 columnas o 1 fila) dentro de [min, máximo]
+export function encastrar(n: number, eje: 'ancho', min: number): Ancho
+export function encastrar(n: number, eje: 'alto', min: number): Alto
+export function encastrar(n: number, eje: 'ancho' | 'alto', min: number): Ancho | Alto {
+  const [paso, max] = eje === 'ancho' ? [3, 12] : [1, 4]
+  return Math.min(max, Math.max(min, Math.round(n / paso) * paso)) as Ancho | Alto
+}
+
+// v1 → v2: 4→3, 6→6, 8→9, 12→12 y el alto por defecto del tipo (tipos desconocidos los descarta el saneo)
+const ANCHO_V1: Record<number, Ancho> = { 4: 3, 6: 6, 8: 9, 12: 12 }
+export function migrarV1(l: LayoutV1): Layout {
+  return {
+    v: 2,
+    items: l.items.map((x) => {
+      const it = obj(x)
+      const c = Object.prototype.hasOwnProperty.call(CATALOGO, it.tipo as string) ? CATALOGO[it.tipo as TipoGadget] : null
+      return { ...it, ancho: ANCHO_V1[it.ancho as number] ?? c?.defecto.ancho, alto: c?.defecto.alto } as ItemGadget
+    }),
+  }
 }
 
 const idNuevo = (tipo: string) => `${tipo}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -194,13 +226,13 @@ const idNuevo = (tipo: string) => `${tipo}-${Date.now().toString(36)}${Math.rand
 export function nuevoItem(tipo: TipoGadget): ItemGadget {
   const c = CATALOGO[tipo]
   // ctx vacío a propósito: solo queremos los valores por defecto de las opciones
-  return { id: idNuevo(tipo), tipo, ancho: c.anchoDefecto, opciones: c.sanear(undefined, { hasModule: () => false, medidores: [], sitios: [], graficos: [] }) }
+  return { id: idNuevo(tipo), tipo, ...c.defecto, opciones: c.sanear(undefined, { hasModule: () => false, medidores: [], sitios: [], graficos: [] }) }
 }
 
 export function sanearLayout(l: unknown, ctx: CtxGadgets): Layout {
-  const raw = obj(l)
   const items: ItemGadget[] = []
-  if (raw.v !== 1 || !Array.isArray(raw.items)) return { v: 1, items }
+  if (!valido(l)) return { v: 2, items }
+  const raw = obj(l).v === 1 ? migrarV1(l as LayoutV1) : (l as Layout)
   const ids = new Set<string>()
   const tipos = new Set<string>()
   for (const x of raw.items) {
@@ -214,17 +246,19 @@ export function sanearLayout(l: unknown, ctx: CtxGadgets): Layout {
     let id = typeof it.id === 'string' && it.id ? it.id : idNuevo(tipo)
     while (ids.has(id)) id = idNuevo(tipo)
     ids.add(id)
-    const ancho = c.anchos.includes(it.ancho as Ancho) ? (it.ancho as Ancho) : c.anchoDefecto
+    // tamaño inválido = el defecto; menor que el mínimo = el mínimo
+    const ancho = Math.max(ANCHOS.includes(it.ancho as Ancho) ? (it.ancho as Ancho) : c.defecto.ancho, c.min.ancho) as Ancho
+    const alto = Math.max(ALTOS.includes(it.alto as Alto) ? (it.alto as Alto) : c.defecto.alto, c.min.alto) as Alto
     const titulo = tituloPropio(it.opciones)
-    items.push({ id, tipo, ancho, opciones: { ...c.sanear(it.opciones, ctx), ...(titulo ? { titulo } : {}) } })
+    items.push({ id, tipo, ancho, alto, opciones: { ...c.sanear(it.opciones, ctx), ...(titulo ? { titulo } : {}) } })
   }
-  return { v: 1, items }
+  return { v: 2, items }
 }
 
 // Un layout guardado malformado no debe dejar el Dashboard en blanco: cae al siguiente.
-const valido = (l: unknown) => {
+function valido(l: unknown) {
   const r = obj(l)
-  return r.v === 1 && Array.isArray(r.items)
+  return (r.v === 1 || r.v === 2) && Array.isArray(r.items)
 }
 
 // Sitios configurados (no solo los que ya reportaron por MQTT)

@@ -12,11 +12,12 @@ export type DatosDashboard = { driveList: Drive[]; meterList: Meter[]; daily: Ma
 export const DatosDashboardCtx = createContext<DatosDashboard>({ driveList: [], meterList: [], daily: new Map() })
 export const useDatosDashboard = () => useContext(DatosDashboardCtx)
 
+// Anatomía común: título en una línea y cuerpo que llena el alto de la celda (con scroll si no entra)
 export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <Card className="p-3 h-full flex flex-col gap-2">
-      <h2 className="text-xs font-bold tracking-widest uppercase">{titulo}</h2>
-      {children}
+    <Card className="p-3 h-full min-h-0 flex flex-col gap-2">
+      <h2 className="truncate text-xs font-bold tracking-widest uppercase">{titulo}</h2>
+      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
     </Card>
   )
 }
@@ -37,7 +38,7 @@ class Boundary extends Component<{ titulo: string; children: ReactNode }, { erro
 // `encabezado`: el usuario le puso título propio a un gadget sin marco → se dibuja arriba.
 export default function GadgetMarco({ titulo, sinMarco, encabezado, children }: { titulo: string; sinMarco?: boolean; encabezado?: boolean; children: ReactNode }) {
   const cuerpo = !sinMarco ? <Seccion titulo={titulo}>{children}</Seccion>
-    : encabezado ? <div className="flex flex-col gap-2"><h2 className="text-xs font-bold tracking-widest uppercase">{titulo}</h2>{children}</div>
-    : children
+    : encabezado ? <div className="flex h-full min-h-0 flex-col gap-2"><h2 className="truncate text-xs font-bold tracking-widest uppercase">{titulo}</h2><div className="min-h-0 flex-1 overflow-auto">{children}</div></div>
+    : <div className="h-full min-h-0 overflow-auto empty:hidden">{children}</div>
   return <Boundary titulo={titulo}>{cuerpo}</Boundary>
 }

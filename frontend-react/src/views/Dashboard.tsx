@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState, type ComponentType } from 'react'
 import { useSearchParams } from 'react-router'
 import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCorners, pointerWithin, useSensor, useSensors, type Announcements, type CollisionDetection, type DragEndEvent, type KeyboardCoordinateGetter, type UniqueIdentifier } from '@dnd-kit/core'
 import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable'
@@ -9,7 +9,7 @@ import { useLicense } from '../store/license'
 import { usePrefs } from '../store/prefs'
 import { useAuthStore } from '../store/auth'
 import { useDailyStats } from '@/lib/useDailyEnergy'
-import { CATALOGO, tituloPropio, disponiblesParaAgregar, layoutEfectivo, paraPredeterminado, sitiosConfig, mover, moverA, nuevoItem, vecinoPorTecla, type Ancho, type ItemGadget, type Layout, type TipoGadget } from '@/lib/gadgets'
+import { CATALOGO, tituloPropio, disponiblesParaAgregar, layoutEfectivo, paraPredeterminado, sitiosConfig, mover, moverA, nuevoItem, vecinoPorTecla, type Alto, type Ancho, type ItemGadget, type Layout, type TipoGadget } from '@/lib/gadgets'
 import { SkeletonVista } from '../components/ui/skeleton'
 import { Button } from '../components/ui/button'
 import { ConfirmarDialog } from '../components/ui/confirmar-dialog'
@@ -29,14 +29,23 @@ import Gauges from '../components/dashboard/Gauges'
 import Costo from '../components/dashboard/Costo'
 import Bomba from '../components/dashboard/Bomba'
 import Caudales from '../components/dashboard/Caudales'
+import Comunicaciones from '../components/dashboard/Comunicaciones'
+import Demanda from '../components/dashboard/Demanda'
+import RegulRecos from '../components/dashboard/RegulRecos'
+// El diagrama trae React Flow: se carga solo si el gadget está en el Dashboard
+const Diagrama = lazy(() => import('../components/dashboard/Diagrama'))
 
 // Las opciones ya vienen saneadas por el catálogo con la forma que espera cada gadget
-const GADGETS = { alarmas: Alarmas, kpis: Indicadores, bombas: Bombas, medidor: Medidor, generadores: Generadores, tendencia: Tendencia, misGrafico: MisGrafico, gauges: Gauges, costo: Costo, bomba: Bomba, caudales: Caudales } as unknown as
+const GADGETS = { alarmas: Alarmas, kpis: Indicadores, bombas: Bombas, medidor: Medidor, generadores: Generadores, tendencia: Tendencia, misGrafico: MisGrafico, gauges: Gauges, costo: Costo, bomba: Bomba, caudales: Caudales, diagrama: Diagrama, comunicaciones: Comunicaciones, demanda: Demanda, regulRecos: RegulRecos } as unknown as
   Record<TipoGadget, ComponentType<GadgetProps<Record<string, unknown>>>>
 // Sin tarjeta del Dashboard: conservan su aspecto actual o ya traen su propia tarjeta con título
 const SIN_MARCO = new Set<TipoGadget>(['alarmas', 'kpis', 'bombas', 'medidor', 'tendencia', 'misGrafico'])
-// Clases literales: Tailwind solo genera las que ve escritas
-const SPAN: Record<Ancho, string> = { 4: 'md:col-span-4', 6: 'md:col-span-6', 8: 'md:col-span-8', 12: 'md:col-span-12' }
+// Clases literales: Tailwind solo genera las que ve escritas. En el celular todo va a 12 columnas y alto automático.
+const COLS: Record<Ancho, string> = { 3: 'md:col-span-3', 6: 'md:col-span-6', 9: 'md:col-span-9', 12: 'md:col-span-12' }
+const FILAS: Record<Alto, string> = { 1: 'md:row-span-1', 2: 'md:row-span-2', 3: 'md:row-span-3', 4: 'md:row-span-4' }
+const celda = (it: ItemGadget) => `col-span-12 ${COLS[it.ancho]} ${FILAS[it.alto]} min-w-0 min-h-0`
+// Filas de 120 px y `dense`: lo de abajo sube a los huecos que deja un gadget más chico
+const GRILLA = 'grid grid-cols-12 gap-2 md:auto-rows-[120px] md:grid-flow-row-dense'
 const lista = (s: string) => (s ? s.split('\n') : [])
 const INSTRUCCIONES = { draggable: 'Para mover un gadget, presioná Espacio o Enter, usá las flechas y volvé a presionar Espacio o Enter para soltarlo; Escape cancela.' }
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -171,7 +180,9 @@ export default function Dashboard() {
     const G = GADGETS[it.tipo]
     return (
       <GadgetMarco titulo={tituloPropio(it.opciones) || CATALOGO[it.tipo].titulo} sinMarco={SIN_MARCO.has(it.tipo)} encabezado={!!tituloPropio(it.opciones)}>
-        <G opciones={it.opciones ?? {}} editando={editando} />
+        <Suspense fallback={<div className="text-sm text-muted-foreground">Cargando…</div>}>
+          <G opciones={it.opciones ?? {}} editando={editando} />
+        </Suspense>
       </GadgetMarco>
     )
   }
@@ -193,18 +204,18 @@ export default function Dashboard() {
         )}
 
         {!editando ? (
-          <div className="grid grid-cols-12 gap-2">
-            {/* `empty:hidden`: un gadget sin nada que mostrar (p. ej. sin alarmas) no deja hueco */}
-            {items.map(it => <div key={it.id} className={`col-span-12 ${SPAN[it.ancho]} min-w-0 empty:hidden`}>{contenido(it)}</div>)}
+          <div className={GRILLA}>
+            {/* Un gadget sin nada que mostrar (p. ej. sin alarmas) no deja hueco: su envoltorio queda vacío */}
+            {items.map(it => <div key={it.id} className={`${celda(it)} [&:has(>:empty)]:hidden`}>{contenido(it)}</div>)}
           </div>
         ) : (
           <DndContext sensors={sensors} collisionDetection={colision} onDragStart={() => { destinoTeclado.current = null }} onDragCancel={() => { destinoTeclado.current = null }} onDragEnd={e => { destinoTeclado.current = null; alSoltar(e) }} accessibility={{ announcements, screenReaderInstructions: INSTRUCCIONES }}>
             <SortableContext items={items.map(it => it.id)} strategy={rectSortingStrategy}>
-              <div className="grid grid-cols-12 gap-2">
+              <div data-grilla className={`${GRILLA} grilla-edicion`}>
                 {items.map((it, i) => (
-                  <EdicionGadget key={it.id} item={it} className={`col-span-12 ${SPAN[it.ancho]} min-w-0`}
+                  <EdicionGadget key={it.id} item={it} className={celda(it)}
                     primero={i === 0} ultimo={i === items.length - 1} conOpciones
-                    onMover={d => ed.set(v => mover(v, it.id, d))} onAncho={ancho => cambiar(it.id, x => ({ ...x, ancho }))}
+                    onMover={d => ed.set(v => mover(v, it.id, d))} onTamano={t => cambiar(it.id, x => ({ ...x, ...t }))}
                     onOpciones={() => setOpciones(it)} onQuitar={() => cambiar(it.id, () => null)}>
                     {contenido(it)}
                   </EdicionGadget>

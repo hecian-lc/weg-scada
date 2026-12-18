@@ -10,9 +10,8 @@ import { variante, tipoLabel } from '../lib/alarmas'
 // mismo símbolo y variante que la vista Alarmas: relleno y negrita si nadie la reconoció. Sin nada vigente no se
 // muestra. Sin la raya de color: el color va solo en el símbolo. Sin respuesta de la API, sale del estado en vivo.
 export default function AlarmBanner() {
-  const activas = useAlarmasStore(s => (s.error ? null : s.activas))
+  const vigentes = useVigentes()
   const drives = useDrivesStore(s => s.drives)
-  const vigentes = activas ? activas.filter(a => a.end === null) : enVivo(selectDriveList(drives))
   const top = vigentes[0]
   if (!top) return null
   const p = prioridadAlarma(top.type)
@@ -26,6 +25,13 @@ export default function AlarmBanner() {
       <Link to="/alarmas" className="hlc-btn hlc-btn--secundario ml-auto no-underline">Ver alarmas ({vigentes.length})</Link>
     </div>
   )
+}
+
+// Alarmas vigentes, la más grave primero (las usan la franja y el gadget del Dashboard)
+export function useVigentes(): Alarm[] {
+  const activas = useAlarmasStore(s => (s.error ? null : s.activas))
+  const drives = useDrivesStore(s => s.drives)
+  return activas ? activas.filter(a => a.end === null) : enVivo(selectDriveList(drives))
 }
 
 // Respaldo: falla > sin comunicación > alarma, como pendientes (no se sabe si alguien las reconoció)

@@ -12,7 +12,10 @@ const CONFIG_PATH = process.env.CONFIG_PATH || '/app/config/config.json';
 const PREFS_PATH = path.join(path.dirname(CONFIG_PATH), 'prefs.json');
 const CLAVES = ['dashboard', 'misGraficos'];
 const MAX_BYTES = 65536;
-const ANCHOS = [4, 6, 8, 12];
+// v1: grilla de 12 en anchos S/M/L/XL (clientes viejos que siguen abiertos). v2: grilla de 12 × 120 px con alto.
+// Se guarda tal cual: el frontend migra v1 a v2 al leer.
+const ANCHOS = { 1: [4, 6, 8, 12], 2: [3, 6, 9, 12] };
+const ALTOS = [1, 2, 3, 4];
 
 const httpError = (msg) => Object.assign(new Error(msg), { status: 400 });
 const esObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -32,14 +35,15 @@ function write(obj) {
 }
 
 function validarDashboard(v) {
-  if (!esObjeto(v) || v.v !== 1) throw httpError('Dashboard: versión no soportada');
+  if (!esObjeto(v) || (v.v !== 1 && v.v !== 2)) throw httpError('Dashboard: versión no soportada');
   if (!Array.isArray(v.items) || v.items.length > 30) throw httpError('Dashboard: máximo 30 gadgets');
   for (const it of v.items) {
     if (!esObjeto(it)) throw httpError('Dashboard: gadget inválido');
     for (const c of ['id', 'tipo']) {
       if (typeof it[c] !== 'string' || !it[c] || it[c].length > 40) throw httpError(`Dashboard: ${c} inválido`);
     }
-    if (!ANCHOS.includes(it.ancho)) throw httpError('Dashboard: ancho inválido (4, 6, 8 o 12)');
+    if (!ANCHOS[v.v].includes(it.ancho)) throw httpError(`Dashboard: ancho inválido (${ANCHOS[v.v].join(', ')})`);
+    if (v.v === 2 && !ALTOS.includes(it.alto)) throw httpError('Dashboard: alto inválido (1 a 4)');
     if (it.opciones !== undefined && !esObjeto(it.opciones)) throw httpError('Dashboard: opciones inválidas');
   }
 }
