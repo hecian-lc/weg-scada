@@ -299,3 +299,8 @@
     padding-bottom: 128px; /* una fila libre abajo: se ve hasta dónde se puede agrandar */
   }
 }
+
+/* Ítem del menú lateral de Ajustes: ancho completo, raya de acento a la izquierda en el elegido */
+.hlc-sel--item { justify-content: flex-start; width: 100%; min-height: 36px; border: 0; text-align: left; white-space: normal; }
+.hlc-sel--item[aria-current]:not([aria-current="false"]) { background: var(--hlc-panel-2); color: var(--hlc-texto); font-weight: 600; box-shadow: inset 3px 0 0 var(--hlc-producto-weg-sobre-fondo); }
+@media (max-width: 767px) { .hlc-sel--item { min-height: 44px; } }

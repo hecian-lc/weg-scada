@@ -7,7 +7,7 @@ import { useLicense } from '../store/license'
 import { Chip } from '../components/CampoBase'
 import { SimboloEstado } from '../components/SimboloEstado'
 import BusSerie from '../components/BusSerie'
-import { ArrowLeft, ArrowRight, RadioTower } from 'lucide-react'
+import { ArrowLeft, ArrowRight, RadioTower, Eye } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { conteoEnlaces, enlacesVisibles } from '@/lib/comunicaciones'
 import type { AppConfig, CommState } from '../types'
@@ -105,7 +105,8 @@ function EnlaceAirmax({ c, s }: { c: { name: string; ip: string }; s: CommState 
   )
 }
 
-export default function Comunicaciones() {
+// soloLectura: el operador la ve en Ajustes sin poder cambiar nada (lo aclara y dice a quién pedirle)
+export default function Comunicaciones({ soloLectura = false }: { soloLectura?: boolean }) {
   const hasModule = useLicense(s => s.hasModule('comunicaciones'))
   const config = useConfigStore(s => s.config)
   const comms = useDrivesStore(s => s.comms)
@@ -153,10 +154,12 @@ export default function Comunicaciones() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-3 flex-wrap bg-card border px-3 min-h-[44px] py-1.5">
-        <h1 className="text-xs font-bold tracking-widest">COMUNICACIONES</h1>
+        <h2 className="text-xs font-bold tracking-widest">COMUNICACIONES</h2>
         <span className="text-[11px] font-mono text-muted-foreground">{enLinea} / {visibles.length} EN LÍNEA</span>
         {caidos > 0 && <Chip tono="com">{caidos} SIN COMUNICACIÓN</Chip>}
+        {soloLectura && <span className="ml-auto inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs text-muted-foreground"><Eye className="h-3.5 w-3.5" aria-hidden />Solo lectura</span>}
       </div>
+      {soloLectura && <p className="text-sm text-muted-foreground">Para cambiar direcciones, gateways o enlaces, pedíselo a un administrador.</p>}
       <BusSerie />
     <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
       {visibles.map(c => {

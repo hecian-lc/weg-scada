@@ -70,7 +70,6 @@ const vistas = {
   reportes: () => import('./views/Reportes'),
   alarmas: () => import('./views/Alarmas'),
   config: () => import('./views/config/ConfigView'),
-  comunicaciones: () => import('./views/Comunicaciones'),
   unifilar: () => import('./views/Unifilar'),
   motor: () => import('./views/MotorDetalle'),
   equipos: () => import('./views/Equipos'),
@@ -81,7 +80,6 @@ const MedidorDetalle = lazy(vistas.medidor)
 const Reportes      = lazy(vistas.reportes)
 const Alarmas       = lazy(vistas.alarmas)
 const Config        = lazy(vistas.config)
-const Comunicaciones = lazy(vistas.comunicaciones)
 const Unifilar      = lazy(vistas.unifilar)
 const MotorDetalle  = lazy(vistas.motor)
 const Equipos       = lazy(vistas.equipos)
@@ -129,8 +127,9 @@ export default function App() {
   const [params, setParams] = useSearchParams()
   const prefsError = usePrefs(s => s.estado === 'error')
   const visibleNav = navVisible(isAdmin, hasModule)
-  const ajustes = isAdmin ? <Config /> : hasModule('comunicaciones') ? <Comunicaciones /> : <NoAutorizado />
-  const precargaDe = (to: string) => to === '/ajustes' ? (isAdmin ? vistas.config : vistas.comunicaciones) : PRECARGA[to]
+  // Ajustes: qué secciones ve cada rol lo decide lib/ajustes (el operador, solo Comunicaciones en solo lectura)
+  const ajustes = isAdmin || hasModule('comunicaciones') ? <Config /> : <NoAutorizado />
+  const precargaDe = (to: string) => to === '/ajustes' ? vistas.config : PRECARGA[to]
   const logoUrl = useBrandingStore(s => s.logoUrl)
   const brandName = useBrandingStore(s => s.name)
   const brandFooter = useBrandingStore(s => s.footer)
