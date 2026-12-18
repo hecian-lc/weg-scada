@@ -1,15 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
 import { useAuthStore } from '../store/auth'
 import { useBrandingStore } from '../store/branding'
-import { Button } from '../components/ui/button'
-import { Input } from '../components/ui/input'
-import { Label } from '../components/ui/label'
-import { FirmaIngreso } from '../components/FirmaHecian'
-import { Lock, User, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react'
+import { FirmaPie } from '../components/FirmaHecian'
+import { Loader2 } from 'lucide-react'
 
-// Texto secundario sobre el negro mate del panel: blanco frío atenuado (contraste ≥ 4,5:1)
-const TEXTO_2_PANEL = 'color-mix(in srgb, var(--hlc-blanco-frio) 62%, var(--hlc-negro-mate))'
-
+// Ingreso: tarjeta centrada con el logo del cliente y la planta, campos de 44 px e «Ingresar» como única primaria.
+// El error va sin rojo (.hlc-error: borde de 2 px en los campos e ícono «!»).
 export default function Login() {
   const login = useAuthStore(s => s.login)
   const { name, subtitle, logoUrl, footer } = useBrandingStore()
@@ -17,7 +13,6 @@ export default function Login() {
   const [pass, setPass] = useState('')
   const [showPass, setShowPass] = useState(false)
   const [error, setError] = useState('')
-  const [shake, setShake] = useState(false)
   const [loading, setLoading] = useState(false)
   const userRef = useRef<HTMLInputElement>(null)
 
@@ -32,119 +27,58 @@ export default function Login() {
     setLoading(false)
     if (!res.ok) {
       setError(res.error || 'No se pudo iniciar sesión')
-      setShake(true)
       setPass('')
-      setTimeout(() => setShake(false), 500)
     }
   }
 
+  const invalido = error ? { 'aria-invalid': true, 'aria-describedby': 'login-error' } : {}
+
   return (
-    <div className="h-screen w-screen flex bg-background">
-      {/* ── Panel del cliente (izquierda, siempre en negro mate de la marca HECIAN LC, colores de src/marca/colores.css) ── */}
-      <div className="hidden lg:flex flex-col justify-between w-[44%] max-w-[600px] p-14 relative overflow-hidden"
-        style={{ background: 'var(--hlc-negro-mate)', color: 'var(--hlc-blanco-frio)', borderRight: '1px solid var(--hlc-carbon)' }}>
-        <div className="absolute inset-0 opacity-[0.06]"
-          style={{ backgroundImage: 'radial-gradient(circle at 20% 20%, var(--hlc-blanco-frio) 1.5px, transparent 1.5px)', backgroundSize: '30px 30px' }} />
-        <div className="relative self-start bg-white px-6 py-4">
-          <img src={logoUrl} alt={name} className="h-14 w-auto max-w-[360px] object-contain block" />
-        </div>
-        <div className="relative space-y-5">
-          <div className="font-titulo text-base font-semibold tracking-[0.18em]" style={{ color: 'var(--hlc-cian)' }}>SISTEMA DE MONITOREO</div>
-          <h1 className="text-6xl font-semibold leading-[1.08] wrap-break-word">{name}</h1>
-          {subtitle && (
-            <p className="text-xl leading-relaxed max-w-[480px]" style={{ color: TEXTO_2_PANEL }}>
-              {subtitle}
-            </p>
+    <div className="flex min-h-screen w-full flex-col bg-background">
+      <main className="flex flex-1 items-center justify-center p-4">
+        <form onSubmit={handleSubmit} className="hlc-panel flex w-full max-w-[400px] flex-col gap-4 p-6 sm:p-8">
+          <span className="self-start rounded-[3px] border bg-white px-3 py-2">
+            <img src={logoUrl} alt={name} className="block h-10 w-auto max-w-[260px] object-contain" />
+          </span>
+          <div className="flex flex-col gap-1">
+            <h1 className="font-titulo text-2xl font-semibold leading-tight wrap-break-word">{name}</h1>
+            <p className="text-sm text-muted-foreground">{subtitle || 'Ingresá con tu usuario de la planta.'}</p>
+          </div>
+          {import.meta.env.VITE_DEMO === '1' && (
+            <p className="hlc-aviso hlc-aviso--destacado">Demo con datos de prueba: entrá con cualquier usuario y contraseña.</p>
           )}
-        </div>
-        <div className="relative flex items-center gap-2 text-sm" style={{ color: TEXTO_2_PANEL }}>
-          <ShieldCheck className="h-4 w-4" />
-          Acceso seguro por roles{footer && <> · Powered by <strong style={{ color: 'var(--hlc-blanco-frio)' }}>{footer}</strong></>}
-        </div>
-      </div>
 
-      {/* ── Formulario (derecha) ───────────────────────────────────── */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6">
-        {/* Marca en mobile */}
-        <div className="lg:hidden flex flex-col items-center gap-2">
-          <img src={logoUrl} alt={name} className="h-16 w-auto max-w-[280px] object-contain" />
-          <h1 className="text-2xl font-semibold tracking-tight text-center">{name}</h1>
-        </div>
+          {error && <p id="login-error" role="alert" className="hlc-error text-sm">{error}</p>}
 
-        <div className={`w-full max-w-[420px] ${shake ? 'animate-shake' : ''}`}>
-          <div className="flex flex-col items-start gap-1.5 mb-6 border-b pb-4">
-            <h2 className="text-sm font-bold tracking-widest">INICIAR SESIÓN</h2>
-            <p className="text-sm text-muted-foreground">Ingresá tus credenciales para continuar</p>
-            {import.meta.env.VITE_DEMO === '1' && (
-              <p className="hlc-aviso hlc-aviso--destacado mt-2 w-full">Demo con datos de prueba: entrá con cualquier usuario y contraseña.</p>
-            )}
+          <div className="hlc-campo hlc-campo--tactil">
+            <label htmlFor="username">Usuario o correo</label>
+            <input id="username" ref={userRef} value={user} autoComplete="username" className="hlc-entrada" {...invalido}
+              onChange={e => { setUser(e.target.value); setError('') }} />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-1.5">
-              <Label htmlFor="username">Usuario o correo</Label>
-              <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                <Input
-                  id="username"
-                  ref={userRef}
-                  value={user}
-                  onChange={e => { setUser(e.target.value); setError('') }}
-                  autoComplete="username"
-                  className="h-12 text-base pl-10" aria-invalid={!!error} aria-describedby={error ? 'login-error' : undefined}
-                  placeholder="usuario o correo"
-                />
-              </div>
+          <div className="hlc-campo hlc-campo--tactil">
+            <label htmlFor="password">Contraseña</label>
+            <div className="flex gap-2">
+              <input id="password" type={showPass ? 'text' : 'password'} value={pass} autoComplete="current-password" className="hlc-entrada" {...invalido}
+                onChange={e => { setPass(e.target.value); setError('') }} />
+              <button type="button" onClick={() => setShowPass(v => !v)} aria-pressed={showPass}
+                className="hlc-btn hlc-btn--secundario shrink-0 [--alto:44px]">{showPass ? 'Ocultar' : 'Mostrar'}</button>
             </div>
+          </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="password">Contraseña</Label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                <Input
-                  id="password"
-                  type={showPass ? 'text' : 'password'}
-                  value={pass}
-                  onChange={e => { setPass(e.target.value); setError('') }}
-                  autoComplete="current-password"
-                  className="h-12 text-base pl-10 pr-10" aria-invalid={!!error} aria-describedby={error ? 'login-error' : undefined}
-                  placeholder="••••••••"
-                />
-                <button type="button" onClick={() => setShowPass(v => !v)} tabIndex={-1}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  title={showPass ? 'Ocultar' : 'Mostrar'}>
-                  {showPass ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
-            </div>
+          <button type="submit" disabled={!user || !pass || loading} className="hlc-btn hlc-btn--primario w-full gap-2 [--alto:44px]">
+            {loading ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Ingresando…</> : 'Ingresar'}
+          </button>
+        </form>
+      </main>
 
-            {error && (
-              <p id="login-error" role="alert" className="hlc-error text-sm">{error}</p>
-            )}
-
-            <Button type="submit" size="lg" className="w-full text-sm tracking-widest" disabled={!user || !pass || loading}>
-              {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Ingresando…</> : 'Ingresar'}
-            </Button>
-          </form>
-        </div>
-
-        {footer && <p className="text-xs text-muted-foreground lg:hidden">
-          Powered by <strong>{footer}</strong>
-        </p>}
-        {/* Firma HECIAN LC debajo del formulario (marca v0.2.0): SVG en curvas, 140 px de ancho como mínimo */}
-        <FirmaIngreso className="mt-2" />
-      </div>
-
-      <style>{`
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          20% { transform: translateX(-8px); }
-          40% { transform: translateX(8px); }
-          60% { transform: translateX(-5px); }
-          80% { transform: translateX(5px); }
-        }
-        .animate-shake { animation: shake 0.45s ease; }
-      `}</style>
+      {/* Pie: Powered by del cliente · firma HECIAN LC · versión (igual que el pie de la app) */}
+      <footer className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 px-4 py-3 text-xs text-muted-foreground">
+        {footer && <><span>Powered by <strong className="font-semibold">{footer}</strong></span><span aria-hidden="true">·</span></>}
+        <FirmaPie />
+        <span aria-hidden="true">·</span>
+        <span className="font-mono">{__APP_VERSION__}</span>
+      </footer>
     </div>
   )
 }

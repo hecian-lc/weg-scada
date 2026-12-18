@@ -4,7 +4,7 @@ import { useDrivesStore, selectDriveList, selectMeterList } from '../store/drive
 import { useConfigStore } from '../store/config'
 import { authFetch } from '../store/auth'
 import type { HistoryPoint, MeterPoint } from '../store/drives'
-import { Download, FileSpreadsheet, Sheet as SheetIcon, WifiOff, Loader2, ClipboardList, FileDown, FileText } from 'lucide-react'
+import { Download, FileSpreadsheet, Sheet as SheetIcon, WifiOff, Loader2, ClipboardList, FileDown, FileText, Check } from 'lucide-react'
 import { Card } from '../components/ui/card'
 import { Button } from '../components/ui/button'
 import { Checkbox } from '../components/ui/checkbox'
@@ -508,12 +508,9 @@ ${pie ? `<p style="margin-top:24px; font-size:9px; color:#888;">Powered by ${pie
               {RESOLUCIONES.map(r => (
                 <button key={r.v} type="button" aria-pressed={resolucion === r.v}
                   onClick={() => { setResol(r.v); setResolManual(true) }}
-                  className={cn(
-                    'border px-2 min-h-[28px] text-[11px] font-semibold tracking-wider',
-                    resolucion === r.v
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border bg-background text-muted-foreground hover:text-foreground hover:bg-accent'
-                  )}>{r.label}</button>
+                  className="hlc-sel hlc-sel--chip">
+                  {/* La tilde marca la elegida sin depender solo del color */}
+                  {resolucion === r.v && <Check aria-hidden />}{r.label}</button>
               ))}
             </div>
           </div>

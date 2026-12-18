@@ -2,7 +2,6 @@ import { useEffect, type JSX } from 'react'
 import { useConfigStore } from '../../store/config'
 import { useAuthStore } from '../../store/auth'
 import { SkeletonTabla } from '../../components/ui/skeleton'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/ui/tabs'
 import BrandingTab from './BrandingTab'
 import ConexionTab from './ConexionTab'
 import ReplicasTab from './ReplicasTab'
@@ -26,6 +25,7 @@ import { useSearchParams } from 'react-router'
 import { useLicense } from '../../store/license'
 import { useServerStore } from '../../store/server'
 import { useAvisoSalida } from '../../components/config'
+import { seccionesAjustes, seccionPedida } from '../../lib/ajustes'
 
 // ponytail: estado de módulo (hay una sola ConfigView montada); pasar a useRef si eso cambia
 let ultimoIr = { t: '', at: 0 }
@@ -33,23 +33,17 @@ let ultimoIr = { t: '', at: 0 }
 export default function ConfigView() {
   const store = useConfigStore()
   const replica = useServerStore(s => s.replica)
-  // Marca, Conexión y Réplicas: solo el superadmin
-  const superadmin = useAuthStore(s => s.role === 'superadmin')
-  // Backups: admin/superadmin (la ruta ya es solo-admin), con módulo, fuera de réplica
-  const backups = useLicense(l => l.hasModule('backup')) && !replica
-  const caudales = useLicense(l => l.hasModule('caudales'))
-  const unifilar = useLicense(l => l.hasModule('unifilar'))
-  const generadores = useLicense(l => l.hasModule('generadores'))
-  const comms = useLicense(l => l.hasModule('comunicaciones'))
-  // ?tab=… permite enlazar a una pestaña (p. ej. el aviso de backup de la App)
+  const rol = useAuthStore(s => s.role)
+  const hasModule = useLicense(l => l.hasModule)
+  // ?tab=… permite enlazar a una sección (p. ej. el aviso de backup de la App)
   const [params, setParams] = useSearchParams()
   const { confirmarSalida } = useAvisoSalida()
 
   useEffect(() => { if (!store.config) store.load() }, [])
 
-  // Sin gate de contraseña propio: la ruta /ajustes ya es solo-admin (por rol).
+  // Sin gate de contraseña propio: qué ve cada rol lo decide lib/ajustes (y el backend rechaza las escrituras del operador)
 
-  // Con config ya cargada (falló una recarga tras un guardado) no se desmontan las pestañas ni lo editado
+  // Con config ya cargada (falló una recarga tras un guardado) no se desmontan las secciones ni lo editado
   if (store.error && !store.config) {
     return <div role="alert" className="hlc-error justify-center py-16">Error al cargar configuración: {store.error}</div>
   }
@@ -58,76 +52,69 @@ export default function ConfigView() {
     return <SkeletonTabla filas={8} />
   }
 
-  // Grupos con subpestañas; ?tab= sigue siendo la subpestaña (los enlaces viejos, como ?tab=backups, siguen andando)
-  // En réplica, lo que se sincroniza desde planta (equipos y supervisión) es solo lectura
-  const soloLectura = (el: JSX.Element) => <fieldset disabled={replica} className="min-w-0">{el}</fieldset>
-  const GRUPOS: { id: string; label: string; subs: { id: string; label: string; el: JSX.Element }[] }[] = [
-    // Estado de los enlaces (antes, pestaña Comunicaciones de la barra; rediseño 2026-12)
-    ...(comms ? [{ id: 'comunicaciones', label: 'Comunicaciones', subs: [{ id: 'comunicaciones', label: 'Estado', el: <Comunicaciones /> }] }] : []),
-    { id: 'equipos', label: 'Equipos', subs: [
-      { id: 'devices', label: 'Bombas', el: soloLectura(<BombasTab />) },
-      { id: 'meters', label: 'Medidores', el: soloLectura(<MedidoresTab />) },
-      { id: 'gateways', label: 'Gateways', el: soloLectura(<GatewaysTab />) },
-      ...(caudales ? [{ id: 'flow', label: 'Caudalímetros', el: soloLectura(<CaudalimetrosTab />) }] : []),
-      ...(unifilar ? [{ id: 'campo', label: 'Reconectadores y reguladores', el: soloLectura(<CampoTab />) }] : []),
-      ...(generadores ? [{ id: 'generadores', label: 'Generadores', el: soloLectura(<GeneradoresTab />) }] : []),
-      ...(comms ? [{ id: 'comms', label: 'Enlaces', el: soloLectura(<EnlacesTab />) }] : []),
-    ] },
-    { id: 'supervision', label: 'Supervisión', subs: [
-      { id: 'zones', label: 'Zonas de gauges', el: soloLectura(<ZonasTab />) },
-      { id: 'alarms', label: 'Alarmas', el: soloLectura(<AlarmasTab />) },
-      { id: 'balance', label: 'Balance', el: soloLectura(<BalanceTab />) },
-      { id: 'tarifas', label: 'Tarifas', el: <TarifasTab /> },
-    ] },
-    { id: 'acceso', label: 'Usuarios y correo', subs: [
-      { id: 'users', label: 'Usuarios', el: <UsuariosTab /> },
-      { id: 'smtp', label: 'Correo', el: <CorreoTab /> },
-    ] },
-    { id: 'sistema', label: 'Sistema', subs: [
-      { id: 'licencia', label: 'Licencia', el: <LicenciaTab /> },
-      ...(backups ? [{ id: 'backups', label: 'Backups', el: <BackupsTab /> }] : []),
-      ...(superadmin ? [{ id: 'brand', label: 'Marca', el: <BrandingTab /> }, { id: 'conexion', label: 'Conexión', el: <ConexionTab /> }] : []),
-      ...(superadmin && !replica ? [{ id: 'replicas', label: 'Réplicas', el: <ReplicasTab /> }] : []),
-    ] },
-  ]
-  const tab = params.get('tab') || 'devices'
-  const grupo = GRUPOS.find(g => g.subs.some(s => s.id === tab)) || GRUPOS[0]
-  const sub = grupo.subs.find(s => s.id === tab) || grupo.subs[0]
-  // Con cambios sin guardar, cambiar de grupo o subpestaña pide confirmación (desmonta la edición)
-  // Radix pide el cambio en mousedown y otra vez en focus: el segundo pedido del mismo clic se ignora
-  // para que el aviso no salga dos veces (aceptado o rechazado)
+  const secciones = seccionesAjustes(rol ?? '', hasModule, replica)
+  const tab = seccionPedida(params.get('tab'), secciones)
+  const sec = secciones.find(x => x.key === tab)
+  const grupos = [...new Set(secciones.map(x => x.grupo))]
+  // Con cambios sin guardar, cambiar de sección pide confirmación (desmonta la edición).
+  // Un segundo pedido de la misma sección en medio segundo se ignora (el aviso no sale dos veces)
   const ir = (t: string) => {
-    if (t === sub.id || (ultimoIr.t === t && performance.now() - ultimoIr.at < 500)) return
+    if (t === tab || (ultimoIr.t === t && performance.now() - ultimoIr.at < 500)) return
     const ok = confirmarSalida()
     ultimoIr = { t, at: performance.now() } // después del confirm: el diálogo nativo puede tardar
     if (ok) setParams({ tab: t }, { replace: true })
   }
 
   return (
-    <Tabs value={grupo.id} onValueChange={g => { if (g !== grupo.id) ir(GRUPOS.find(x => x.id === g)!.subs[0].id) }} className="space-y-2">
-      <TabsList>
-        {GRUPOS.map(g => <TabsTrigger key={g.id} value={g.id}>{g.label}</TabsTrigger>)}
-      </TabsList>
+    <div className="flex flex-col gap-3 md:flex-row md:items-start">
+      <h1 className="sr-only">Ajustes</h1>
+      <nav aria-label="Secciones de ajustes" className="hlc-panel flex shrink-0 flex-col gap-3 p-2 md:sticky md:top-2 md:w-60">
+        {grupos.map(g => (
+          <div key={g} className="flex flex-col gap-0.5">
+            <span className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g}</span>
+            {secciones.filter(x => x.grupo === g).map(x => (
+              <button key={x.key} type="button" onClick={() => ir(x.key)} aria-current={x.key === tab ? 'page' : undefined} className="hlc-sel hlc-sel--item">
+                {x.label}
+                {x.soloLectura && !replica && <span className="ml-auto text-[11px] text-muted-foreground">solo lectura</span>}
+              </button>
+            ))}
+          </div>
+        ))}
+      </nav>
 
-      {replica && (
-        <div className="border bg-muted/40 px-3 py-2 text-sm">
-          Servidor réplica: equipos, zonas y balance se sincronizan desde planta y son solo lectura.
-          Usuarios, correo y marca son de este servidor.
-        </div>
-      )}
-      {/* fieldset disabled deshabilita inputs/botones (incl. Switch/Select de Radix, que son <button>) */}
-      {GRUPOS.map(g => (
-        <TabsContent key={g.id} value={g.id} className="mt-0">
-          <Tabs value={sub.id} onValueChange={ir}>
-            <TabsList aria-label={`Secciones de ${g.label}`} className="border-t-0 bg-muted/30">
-              {g.subs.map(s => (
-                <TabsTrigger key={s.id} value={s.id} className="min-h-[36px] px-3 text-[11px] tracking-wider normal-case data-[state=active]:bg-card">{s.label}</TabsTrigger>
-              ))}
-            </TabsList>
-            {g.subs.map(s => <TabsContent key={s.id} value={s.id}>{s.el}</TabsContent>)}
-          </Tabs>
-        </TabsContent>
-      ))}
-    </Tabs>
+      <div className="min-w-0 flex-1 space-y-2">
+        {replica && (
+          <div className="border bg-muted/40 px-3 py-2 text-sm">
+            Servidor réplica: equipos, zonas y balance se sincronizan desde planta y son solo lectura.
+            Usuarios, correo y marca son de este servidor.
+          </div>
+        )}
+        {/* fieldset disabled deshabilita inputs y botones (incl. Switch y Select de Radix, que son <button>) */}
+        {sec && <fieldset key={sec.key} disabled={sec.soloLectura} className="min-w-0">{SECCION[sec.key]?.(sec.soloLectura)}</fieldset>}
+      </div>
+    </div>
   )
+}
+
+// Contenido de cada sección de lib/ajustes
+const SECCION: Record<string, (soloLectura: boolean) => JSX.Element> = {
+  devices: () => <BombasTab />,
+  meters: () => <MedidoresTab />,
+  flow: () => <CaudalimetrosTab />,
+  campo: () => <CampoTab />,
+  generadores: () => <GeneradoresTab />,
+  comunicaciones: ro => <Comunicaciones soloLectura={ro} />,
+  gateways: () => <GatewaysTab />,
+  comms: () => <EnlacesTab />,
+  alarms: () => <AlarmasTab />,
+  zones: () => <ZonasTab />,
+  balance: () => <BalanceTab />,
+  tarifas: () => <TarifasTab />,
+  users: () => <UsuariosTab />,
+  smtp: () => <CorreoTab />,
+  licencia: () => <LicenciaTab />,
+  backups: () => <BackupsTab />,
+  brand: () => <BrandingTab />,
+  conexion: () => <ConexionTab />,
+  replicas: () => <ReplicasTab />,
 }

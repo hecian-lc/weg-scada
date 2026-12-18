@@ -33,13 +33,3 @@ export function FirmaHecian({ ancho = 140, className }: { ancho?: number; classN
     <img src={firmaOscura} alt="HECIAN LC" style={estilo} className={cn('hidden h-auto dark:block', className)} />
   </>
 }
-
-// Login: «Desarrollado por» + la firma, debajo del formulario.
-export function FirmaIngreso({ className }: { className?: string }) {
-  return (
-    <div className={cn('flex flex-col items-center gap-1.5 text-xs text-muted-foreground', className)}>
-      <span>Desarrollado por</span>
-      <FirmaHecian />
-    </div>
-  )
-}
