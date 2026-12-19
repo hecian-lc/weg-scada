@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { Link } from 'react-router'
 import { useDrivesStore } from '../store/drives'
 import { useConfigStore } from '../store/config'
 import { useAuthStore, isAdminRole } from '../store/auth'
@@ -7,9 +6,15 @@ import { useLicense } from '../store/license'
 import { Chip } from '../components/CampoBase'
 import { SimboloEstado } from '../components/SimboloEstado'
 import BusSerie from '../components/BusSerie'
+import EquiposCompatibles from '../components/EquiposCompatibles'
+import TablaEquiposCom from '../components/TablaEquiposCom'
+import { useAlarmasStore } from '../store/alarmas'
+import { useServerStore } from '../store/server'
+import { seccionesAjustes } from '@/lib/ajustes'
+import { useNow } from '@/lib/useNow'
 import { ArrowLeft, ArrowRight, RadioTower, Eye } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { conteoEnlaces, enlacesVisibles } from '@/lib/comunicaciones'
+import { conteoCom, conteoEnlaces, enlacesVisibles, gruposCom } from '@/lib/comunicaciones'
 import type { AppConfig, CommState } from '../types'
 
 type Kind = 'drive' | 'meter' | 'flowmeter' | 'campo'
@@ -114,7 +119,13 @@ export default function Comunicaciones({ soloLectura = false }: { soloLectura?: 
   const meters = useDrivesStore(s => s.meters)
   const flowmeters = useDrivesStore(s => s.flowmeters)
   const campo = useDrivesStore(s => s.campo)
-  const isAdmin = isAdminRole(useAuthStore(s => s.role))
+  const rol = useAuthStore(s => s.role)
+  const isAdmin = isAdminRole(rol)
+  const activas = useAlarmasStore(s => s.activas)
+  const now = useNow(1000)
+  const replica = useServerStore(s => s.replica)
+  const moduloDe = useLicense(s => s.hasModule)
+  const agregables = new Set(seccionesAjustes(rol ?? '', moduloDe, replica).filter(s => !s.soloLectura).map(s => s.key))
 
   // enlace → equipos detrás, con su estado online
   const detras = useMemo(() => {
@@ -138,36 +149,39 @@ export default function Comunicaciones({ soloLectura = false }: { soloLectura?: 
   }, [config, drives, meters, flowmeters, campo])
 
   if (!hasModule) return <div className="py-16 text-center text-sm text-muted-foreground">Módulo no incluido en la licencia.</div>
-  const { lista, unido, visibles } = enlacesVisibles(config?.comms ?? [], comms)
-  if (!lista.length) {
-    return (
-      <div className="py-16 text-center text-sm text-muted-foreground">
-        No hay equipos de comunicación.{' '}
-        {isAdmin ? <>Cargalos en <Link to="/ajustes" className="underline">Ajustes → Equipos</Link>.</> : 'Cargalos en Ajustes → Equipos.'}
-      </div>
-    )
-  }
-
+  const { unido, visibles } = enlacesVisibles(config?.comms ?? [], comms)
   // Los dos extremos de un enlace cargados: una sola tarjeta; sus equipos se suman a la tarjeta visible
   const { enLinea, caidos } = conteoEnlaces(visibles, comms)
+  const grupos = config ? gruposCom(config, { drives, meters, flowmeters, campo }, activas ?? [], now) : []
+  const equipos = conteoCom(grupos.filter(g => g.titulo !== 'Gateways').flatMap(g => g.filas))
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-3 flex-wrap bg-card border px-3 min-h-[44px] py-1.5">
-        <h2 className="text-xs font-bold tracking-widest">COMUNICACIONES</h2>
-        <span className="text-[11px] font-mono text-muted-foreground">{enLinea} / {visibles.length} EN LÍNEA</span>
-        {caidos > 0 && <Chip tono="com">{caidos} SIN COMUNICACIÓN</Chip>}
+    <div className={cn('grid items-start gap-2', isAdmin && '2xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_300px]')}>
+    <div className="flex min-w-0 flex-col gap-2">
+      <section aria-labelledby="t-com" className="border bg-card">
+      <header className="flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-1.5">
+        <h2 id="t-com" className="text-xl font-semibold">Comunicaciones</h2>
+        <span className="text-xs text-muted-foreground">{equipos.enLinea} de {equipos.total} equipos en línea</span>
         {soloLectura && <span className="ml-auto inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs text-muted-foreground"><Eye className="h-3.5 w-3.5" aria-hidden />Solo lectura</span>}
-      </div>
-      {soloLectura && <p className="text-sm text-muted-foreground">Para cambiar direcciones, gateways o enlaces, pedíselo a un administrador.</p>}
+      </header>
+      {grupos.length ? <TablaEquiposCom grupos={grupos} now={now} /> : <p className="px-4 py-6 text-sm text-muted-foreground">Todavía no hay equipos cargados.</p>}
+      {soloLectura && <p className="px-4 py-3 text-xs text-muted-foreground">Para cambiar direcciones, gateways o enlaces, pedíselo a un administrador.</p>}
+      </section>
       <BusSerie />
-    <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+      {visibles.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 px-1 pt-1">
+          <h2 className="text-lg font-semibold">Enlaces de radio y celular</h2>
+          <span className="text-xs text-muted-foreground">{enLinea} de {visibles.length} en línea</span>
+          {caidos > 0 && <Chip tono="com">{caidos} SIN COMUNICACIÓN</Chip>}
+        </div>
+      )}
+    <div className="grid gap-2 md:grid-cols-2">
       {visibles.map(c => {
         const s: CommState | undefined = comms.get(c.name)
         const eq = [c.name, ...[...unido].filter(([, v]) => v === c.name).map(([k]) => k)].flatMap(n => detras.get(n) ?? [])
         const caido = !!s && !s.online
         return (
-          <section key={c.name} aria-label={c.name} className={cn('bg-card border p-4 space-y-3', c.tipo === 'airmax' && 'md:col-span-2 xl:col-span-3')}
+          <section key={c.name} aria-label={c.name} className={cn('bg-card border p-4 space-y-3', c.tipo === 'airmax' && 'md:col-span-2')}
             style={caido ? { borderColor: 'var(--st-com)', borderStyle: 'dashed' } : undefined}>
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -212,6 +226,8 @@ export default function Comunicaciones({ soloLectura = false }: { soloLectura?: 
         )
       })}
     </div>
+    </div>
+    {isAdmin && <EquiposCompatibles agregables={agregables} />}
     </div>
   )
 }
