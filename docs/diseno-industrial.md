@@ -69,6 +69,9 @@ Al necesitar un componente que no existe: se agrega a `components/ui/` con este 
 
 - **Franja superior** (60 px, una sola franja): logo del cliente y «Planta de bombeo» a la izquierda; a la derecha solo lo anormal (réplica, «Reconectando»), los contadores, la hora y `MenuUsuario`. Debajo, las pestañas: Dashboard, Diagramas, Equipos, Tendencias, Alarmas, Reportes y Ajustes (`lib/nav.ts`), sin íconos, Inter 14 y raya de 3 px en `--hlc-producto-weg-sobre-fondo` solo en la activa (`.pestana-app`). Comunicaciones es una pestaña de Ajustes; las rutas viejas (`/unifilar`, `/config`, `/comunicaciones`) redirigen.
 
+- **Celular** (< 768 px): la franja deja el logo, los contadores de 44 px y el avatar; la hora y «N de M equipos en línea» pasan a `MenuUsuario`. Una sola navegación: Dashboard, Equipos y Alarmas a la vista y «Más ▾» con el resto (`components/MenuMas`, `NAV_FIJAS` y `repartirMas` en `lib/nav.ts`); «Más» queda marcado si la vista actual está en el menú. Las subpestañas siguen el mismo patrón con `Segmentado fijas` (Equipos: Variables, Motores, Medidores y «Más ▾»). El menú es el de `lib/useMenu` (el mismo de `MenuUsuario`): flechas, Esc cierra y el foco vuelve al botón. Las tablas anchas pasan a una lista de fichas (Alarmas activas, Variables de proceso): símbolo con el número, equipo y hora arriba; el estado en dos piezas; tres valores clave; acciones de 44 px. Las tablas de configuración siguen con desplazamiento lateral.
+- **Ajustes**: menú lateral agrupado (Equipos, Comunicaciones, Supervisión, Usuarios y correo, Sistema) con `.hlc-sel--item` y raya de acento en la elegida; en celular, un desplegable con los mismos grupos. Qué secciones ve cada rol lo decide `lib/ajustes.ts` (el operador, solo Comunicaciones en solo lectura).
+
 - **Sección**: `Card p-4` con título `h2 text-xs font-bold tracking-widest uppercase`, ayuda opcional debajo y acciones a la derecha del título (Configuración: `components/config/SeccionConfig`).
 - **Guardado**: botón por sección; barra «Cambios sin guardar · Descartar · Guardar» cuando hay cambios; aviso al salir con cambios pendientes. Acciones operativas (habilitar, fuera de servicio) inmediatas con `ConfirmarDialog`.
 - **Panel lateral de equipo**: el del unifilar (`components/panel/`) es el patrón para cualquier detalle lateral: encabezado + chip de estado, alarmas solo si hay, 4–6 valores clave, tendencia, acciones al pie.
@@ -106,5 +109,5 @@ Al necesitar un componente que no existe: se agrega a `components/ui/` con este 
 - [ ] Clases de la marca en controles; sin sombras; mayúsculas solo en rótulos (botones, etiquetas, pestañas y diálogos en oración normal); errores sin rojo.
 - [ ] Colores solo de tokens; estados ISA-101 sin cambios; gráficos vía `lib/paleta.ts`.
 - [ ] Sin comunicación: «N/D» en celeste (`hlc-texto-invalido`) para el valor que falta; «—» solo para lo que el equipo no mide; unidades visibles.
-- [ ] Revisado en tema claro **y** oscuro.
+- [ ] Revisado en tema claro **y** oscuro, a 1440 y a 390 px.
 - [ ] Si se agregó un patrón o componente nuevo, quedó documentado en esta guía.

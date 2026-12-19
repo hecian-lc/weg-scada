@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { navVisible, rutaNueva } from './nav'
+import { navVisible, rutaNueva, repartirMas, pestanaDe } from './nav'
 
 const todos = () => true
 const sin = (...m: string[]) => (x: string) => !m.includes(x)
@@ -45,4 +45,32 @@ describe('rutaNueva (enlaces viejos)', () => {
     expect(rutaNueva('/unifilares', '')).toBeNull()
     expect(rutaNueva('/equipos', '')).toBeNull()
   })
+})
+
+describe('repartirMas', () => {
+  const items = ['dash', 'diag', 'equipos', 'tend', 'alarmas', 'rep', 'ajustes'].map(key => ({ key }))
+  const fijas = ['dash', 'equipos', 'alarmas']
+
+  it('deja las fijas en la barra, en su orden, y el resto en «Más»', () => {
+    const r = repartirMas(items, fijas)
+    expect(r.visibles.map(i => i.key)).toEqual(['dash', 'equipos', 'alarmas'])
+    expect(r.resto.map(i => i.key)).toEqual(['diag', 'tend', 'rep', 'ajustes'])
+  })
+
+  it('sin nada para el menú no hay «Más»', () => {
+    expect(repartirMas(items.slice(0, 1), fijas).resto).toEqual([])
+  })
+
+  it('una fija que no está (módulo sin licencia) no deja hueco', () => {
+    const r = repartirMas(items.filter(i => i.key !== 'equipos'), fijas)
+    expect(r.visibles.map(i => i.key)).toEqual(['dash', 'alarmas'])
+  })
+})
+
+describe('pestanaDe', () => {
+  const items = navVisible(true, todos)
+  it('la raíz es solo el Dashboard', () => expect(pestanaDe('/', items)).toBe('/'))
+  it('las subrutas cuentan como su pestaña', () => expect(pestanaDe('/diagramas/general', items)).toBe('/diagramas'))
+  it('una ruta sin pestaña (detalle de motor) no marca ninguna', () => expect(pestanaDe('/motor/SAER%201', items)).toBeNull())
+  it('no confunde prefijos parecidos', () => expect(pestanaDe('/equiposx', items)).toBeNull())
 })
