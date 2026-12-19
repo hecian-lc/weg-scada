@@ -77,13 +77,14 @@ function PlantaCelular() {
   const meters = useDrivesStore(s => s.meters)
   const listo = useDrivesStore(s => s.listo)
   const s = useMemo(() => computeStats(drives), [drives])
-  const metersOn = useMemo(() => [...meters.values()].filter(m => m.online).length, [meters])
+  const leidos = useMemo(() => [...meters.values()].filter(m => m.license !== 'excedido'), [meters])
+  const metersOn = leidos.filter(m => m.online).length
   const hora = new Date(useNow(1000)).toLocaleTimeString('es-AR', { hour12: false })
   return (
     <div className="hlc-menu__rotulo border-b border-border pb-2.5 mb-1.5 text-[13px] sm:hidden">
       <span className="font-mono font-semibold">{hora}</span>
       <small className="block text-xs text-muted-foreground">
-        {listo ? `${s.online + metersOn} de ${s.total + meters.size} equipos en línea` : 'Equipos en línea: —'}
+        {listo ? `${s.online + metersOn} de ${s.total + leidos.length} equipos en línea` : 'Equipos en línea: —'}
       </small>
     </div>
   )

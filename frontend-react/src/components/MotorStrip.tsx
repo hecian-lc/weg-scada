@@ -26,6 +26,8 @@ const DESACT: Estado = { ...STOP, txt: 'SIN COMUNICACIÓN', fg: 'hsl(var(--foreg
 // Fuera de servicio: gris rayado, sin color (no es una anomalía)
 const RAYADO = 'repeating-linear-gradient(135deg, transparent 0 6px, hsl(var(--muted-foreground) / 0.14) 6px 12px)'
 const FUERA: Estado = { ...STOP, txt: 'FUERA DE SERVICIO', dash: '2 3', tile: { backgroundImage: RAYADO }, dim: true, prioridad: 'fuera-de-servicio' }
+// Fuera de licencia: el poller no lo lee a propósito; gris y sin símbolo (no es una falla de comunicación)
+const LICENCIA: Estado = { ...STOP, txt: 'FUERA DE LICENCIA', dash: '2 3', dim: true }
 
 // Rótulo de estado del motor: símbolo (si corresponde) + texto neutro. chico = tablas densas
 export function RotuloEstado({ e, className = '' }: { e: Estado; className?: string }) {
@@ -37,15 +39,16 @@ export function RotuloEstado({ e, className = '' }: { e: Estado; className?: str
   )
 }
 
-// Rótulo del rediseño: fuera de servicio sigue con su rótulo gris; el resto, estado en dos piezas (EstadoEquipo)
+// Rótulo del rediseño: fuera de servicio y fuera de licencia van con su rótulo gris; el resto, estado en dos piezas (EstadoEquipo)
 export function RotuloMotor({ d, e, stale, className = '' }: { d: Drive; e: Estado; stale: boolean; className?: string }) {
-  if (e === FUERA) return <RotuloEstado e={e} className="font-sans text-[11px] px-1.5 py-0.5" />
+  if (e === FUERA || e === LICENCIA) return <RotuloEstado e={e} className="font-sans text-[11px] px-1.5 py-0.5" />
   const alarma = d.online && !stale && driveHasAnyAlarm(d) ? driveAlarmLabel(d) || 'Alarma' : null
   return <EstadoEquipo e={estadoEquipo(estadoDrive(d, stale, alarma))} chico className={className} />
 }
 
 export function estado(d: Drive, stale: boolean): Estado {
   if (d.fueraServicio) return FUERA
+  if (d.license === 'excedido') return LICENCIA
   if (!d.online) return SINCOM
   if (stale) return DESACT
   if (d.hasFault) return FALLA

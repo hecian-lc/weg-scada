@@ -43,7 +43,7 @@ export function resumenEquipo(n: Nodo, v: Vivos, opts: { generadores: boolean })
   if (n.tipo === 'bomba') {
     const d = eq.drive, ok = !!d && !d.fueraServicio && fresco(d, v)
     const x = ok ? d! : undefined
-    const estado = d?.fueraServicio ? FUERA : !x ? { tono: 'com' as Tono, texto: 'SIN COMUNICACIÓN' }
+    const estado = d?.fueraServicio ? FUERA : d?.license === 'excedido' ? { tono: 'off' as Tono, texto: 'FUERA DE LICENCIA' } : !x ? { tono: 'com' as Tono, texto: 'SIN COMUNICACIÓN' }
       : x.fault ? { tono: 'p1' as Tono, texto: 'FALLA' }
       : x.running ? { tono: 'run' as Tono, texto: 'EN MARCHA' } : { tono: 'off' as Tono, texto: 'PARADA' }
     const alarmas: ResumenEquipo['alarmas'] = []
