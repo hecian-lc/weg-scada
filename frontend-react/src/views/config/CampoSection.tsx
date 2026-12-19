@@ -24,14 +24,10 @@ import { FueraServicioBtn, PedidoDialog, pedidoBorrar, pedidoHabilitar, type Ped
 import { editarEquipo, guardarEquipo } from './equipos'
 import { MapaEditor } from '../MapaEditor'
 import { API_BASE } from './comun'
+import { MODELOS_UI } from '@/lib/compatibles'
 
 type Modelos = Record<string, { kind: CampoKind; nombre: string; descripcion?: string; protocolo?: 'dnp3'; port?: number; dnp3?: { outstation: number; maestro: number }; mapa: Punto[] }>
 
-const MODELOS_UI = {
-  reco: [['pmsetu', 'Schneider ADVC (U-Series)'], ['otro', 'Otro']],
-  reg: [['tsea', 'TSEA'], ['tsea-dnp3', 'TSEA (DNP3)'], ['tapelectro', 'Tapelectro'], ['otro', 'Otro']],
-  gen: [['dse8610', 'Deep Sea DSE 8610 MKII'], ['il4', 'ComAp InteliLite 4 (AMF9/20/25)'], ['hgm6120', 'SmartGen HGM6120NC'], ['otro', 'Otro']],
-}
 const TITULO = { reco: 'RECONECTADORES', reg: 'REGULADORES', gen: 'GENERADORES' }
 const SINGULAR = { reco: 'Reconectador', reg: 'Regulador', gen: 'Generador' }
 const VACIO = { reco: 'Todavía no hay reconectadores.', reg: 'Todavía no hay reguladores.', gen: 'Todavía no hay generadores.' }
