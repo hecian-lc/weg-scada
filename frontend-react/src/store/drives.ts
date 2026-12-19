@@ -323,7 +323,7 @@ export function selectMeterList(meters: Map<string, Meter>): Meter[] {
   return Array.from(meters.values())
 }
 
-// Razones de alarma por setpoint (corriente/temp/comm sobre umbral), con el
+// Razones de alarma por setpoint (corriente/temp/potencia/comm sobre umbral), con el
 // valor medido y el límite, para mostrar texto legible en vez de un código.
 export function spAlarmReasons(d: Drive): string[] {
   const out: string[] = []
@@ -332,6 +332,7 @@ export function spAlarmReasons(d: Drive): string[] {
     const t = d.type === 'SSW900' ? d.scrTemp : d.igbtTemp
     out.push(`Temp alta ${Math.round(t || 0)}°C (>${d.spTempHigh})`)
   }
+  if (d.alarmPowerHigh) out.push(`Potencia alta ${(d.power || 0).toFixed(1)}kW (>${d.spPowerHigh})`)
   if (d.alarmCommHigh) out.push(`Errores comm ${d.commErrors} (>${d.spCommErrorMax})`)
   return out
 }

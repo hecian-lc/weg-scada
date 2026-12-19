@@ -10,7 +10,7 @@ describe('prioridadAlarma', () => {
   it('bloqueo y errores de comunicación son media; umbrales y alarmas del equipo, baja', () => {
     expect(prioridadAlarma('BLOQUEO')).toBe('media')
     expect(prioridadAlarma('ERRORES_COMM')).toBe('media')
-    for (const t of ['CORRIENTE_ALTA', 'TEMP_ALTA', 'ALARMA_EQUIPO', 'ALARMA_3']) expect(prioridadAlarma(t)).toBe('baja')
+    for (const t of ['CORRIENTE_ALTA', 'TEMP_ALTA', 'POTENCIA_ALTA', 'ALARMA_EQUIPO', 'ALARMA_3']) expect(prioridadAlarma(t)).toBe('baja')
   })
   it('ordena alta primero y baja al final', () => {
     expect(ORDEN_PRIO.alta).toBeLessThan(ORDEN_PRIO.media)

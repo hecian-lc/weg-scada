@@ -12,6 +12,7 @@ import { conSetpoints, soloCampos, type Mapa } from './supervision'
 const ALARM_FIELDS: { key: string; label: string; step: string; hint?: string }[] = [
   { key: 'tempHigh', label: 'Temp. alta (°C)', step: '1', hint: 'IGBT en CFW900, SCR en SSW900' },
   { key: 'currentHigh', label: 'Corriente alta (A)', step: '1' },
+  { key: 'powerHigh', label: 'Potencia alta (kW)', step: '1' },
   { key: 'commErrorMax', label: 'Máx. errores com.', step: '1', hint: 'Ciclos seguidos sin respuesta' },
 ]
 const CAMPOS = ALARM_FIELDS.map(f => f.key)

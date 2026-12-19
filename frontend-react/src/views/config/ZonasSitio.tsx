@@ -76,7 +76,6 @@ export function Plegable({ abierto, onToggle, titulo, children }: { abierto: boo
 }
 
 const SP_FIELDS = [
-  { key: 'powerHigh', label: 'Potencia alta (kW)', step: '1' },
   { key: 'frequencyHigh', label: 'Frec. alta (Hz)', step: '0.1' },
 ]
 const SP_CAMPOS = SP_FIELDS.map(f => f.key)
@@ -141,7 +140,7 @@ export function ZonasSitio({ site, drives, ayuda }: { site: string; drives: Arra
 
             <div className="pt-3 mt-1 border-t space-y-2">
               <Label>Setpoints — colores</Label>
-              <p className="text-[11px] text-muted-foreground">Los umbrales de alarma (temperatura, corriente, errores de comunicación) están en la pestaña <strong>Alarmas</strong>.</p>
+              <p className="text-[11px] text-muted-foreground">Los umbrales de alarma (temperatura, corriente, potencia, errores de comunicación) están en la pestaña <strong>Alarmas</strong>.</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2">
                 {SP_FIELDS.map((f) => (
                   <div key={f.key} className="text-xs flex flex-col gap-1">

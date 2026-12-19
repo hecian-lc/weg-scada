@@ -8,7 +8,7 @@ export type Variante = 'sin-reconocer' | 'reconocida' | 'normalizada'
 
 const TYPE_LABEL: Record<string, string> = {
   FALLA: 'Falla', DISPARO: 'Disparo', BLOQUEO: 'Bloqueado', ALARMA_EQUIPO: 'Alarma del equipo', CORRIENTE_ALTA: 'Corriente alta',
-  TEMP_ALTA: 'Temperatura alta', ERRORES_COMM: 'Errores de comunicación', SIN_COMUNICACION: 'Sin comunicación',
+  TEMP_ALTA: 'Temperatura alta', POTENCIA_ALTA: 'Potencia alta', ERRORES_COMM: 'Errores de comunicación', SIN_COMUNICACION: 'Sin comunicación',
 }
 // ALARMA_<n>: punto de alarma de reconectador/regulador
 export const tipoLabel = (t: string) => TYPE_LABEL[t] || (t.startsWith('ALARMA_') ? 'Alarma del equipo' : t)

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { variante, ordenarActivas, conteoActivas, reconocimiento, type Alarm } from './alarmas'
+import { variante, ordenarActivas, conteoActivas, reconocimiento, tipoLabel, type Alarm } from './alarmas'
 
 const a = (x: Partial<Alarm>): Alarm => ({ device: 'SAER 1', type: 'FALLA', text: '', start: 0, end: null, ack: null, pendiente: true, ...x })
+
+describe('tipoLabel', () => {
+  it('potencia alta se lee en español, no como código', () => {
+    expect(tipoLabel('POTENCIA_ALTA')).toBe('Potencia alta')
+  })
+})
 
 describe('variante', () => {
   it('relleno si está activa y pendiente, punteado si se normalizó sin reconocer y contorno si está reconocida', () => {

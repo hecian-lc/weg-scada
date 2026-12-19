@@ -2,7 +2,7 @@ import type { Prioridad } from '../marca/hecian-estados.js'
 
 // Prioridad de cada tipo de evento de /api/alarms con los símbolos unificados HECIAN LC (src/marca/hecian-estados.*):
 // alta = falla/disparo, media = bloqueo y errores de comunicación, dato no válido (círculo «?») = sin comunicación,
-// baja = el resto (umbrales de corriente y temperatura, alarmas del equipo, ALARMA_<n> de reconectadores).
+// baja = el resto (umbrales de corriente, temperatura y potencia, alarmas del equipo, ALARMA_<n> de reconectadores).
 export type PrioAlarma = Extract<Prioridad, 'alta' | 'media' | 'baja' | 'invalido'>
 export const prioridadAlarma = (tipo: string): PrioAlarma =>
   tipo === 'FALLA' || tipo === 'DISPARO' ? 'alta'

@@ -50,7 +50,7 @@ function evaluate(now = Date.now()) {
     // Fuera de servicio: sin alarmas; al volver arranca de cero (sin falso "Reconectado")
     if (d.fueraServicio) { prevStates.delete(name); continue; }
     try {
-      const prev = prevStates.get(name) || { hasFault: false, online: true, alarmCurrent: false, alarmTemp: false, seen: false };
+      const prev = prevStates.get(name) || { hasFault: false, online: true, alarmCurrent: false, alarmTemp: false, alarmPower: false, seen: false };
       const typeSP = sp.defaults[d.type] || {};
       const devSP = { ...typeSP, ...(sp.overrides[name] || {}) };
       const alarms = [];
@@ -60,6 +60,7 @@ function evaluate(now = Date.now()) {
       // el poller y muestra el dashboard). motorTemp suele venir en 0.
       const rawTemp = d.type === 'SSW900' ? d.scrTemp : d.igbtTemp;
       const motorTemp = Number.isFinite(rawTemp) ? rawTemp : 0;
+      const power = Number.isFinite(d.power) ? d.power : 0;
       const online = d.online !== false;
       const hasFault = !!d.hasFault;
 
@@ -76,6 +77,11 @@ function evaluate(now = Date.now()) {
       // Temperature high
       if (devSP.tempHigh && motorTemp > devSP.tempHigh && !prev.alarmTemp) {
         alarms.push({ device: name, type: 'TEMP_ALTA', text: `${motorTemp.toFixed(1)}°C > SP ${devSP.tempHigh}°C` });
+      }
+
+      // Power high
+      if (devSP.powerHigh && power > devSP.powerHigh && !prev.alarmPower) {
+        alarms.push({ device: name, type: 'POTENCIA_ALTA', text: `${power.toFixed(1)}kW > SP ${devSP.powerHigh}kW` });
       }
 
       // Offline sostenido OFFLINE_DELAY_MS (dispara aunque el device arranque caido, siempre que hayamos visto al menos un poll)
@@ -114,6 +120,7 @@ function evaluate(now = Date.now()) {
         offAlarm,
         alarmCurrent: devSP.currentHigh ? current > devSP.currentHigh : false,
         alarmTemp: devSP.tempHigh ? motorTemp > devSP.tempHigh : false,
+        alarmPower: devSP.powerHigh ? power > devSP.powerHigh : false,
         sinEnlace: d.sinEnlace,
         alarmas: online ? claves : prevClaves,
         seen: true
