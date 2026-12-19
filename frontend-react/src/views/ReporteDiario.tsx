@@ -232,8 +232,8 @@ function AvgMaxCell({ p }: { p: PhaseStat | null | undefined }) {
 function Kpi({ label, value, unit, nota }: { label: string; value: string; unit?: string; nota?: string }) {
   return (
     <div className="bg-card px-3.5 py-2.5 flex flex-col justify-between gap-0.5">
-      <span className="text-[11px] text-muted-foreground tracking-widest">{label}</span>
-      <span className="font-mono text-2xl font-medium tabular-nums">{value} <span className="text-[13px] text-muted-foreground">{unit}</span></span>
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="font-mono text-[26px] font-semibold leading-tight tabular-nums">{value} <span className="text-[13px] text-muted-foreground">{unit}</span></span>
       <span className="min-h-4 text-xs text-muted-foreground">{nota}</span>
     </div>
   )
@@ -291,11 +291,11 @@ function ManualCard({ date, isAdmin }: { date: string; isAdmin: boolean }) {
     finally { setSaving(false) }
   }
 
-  const input = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm font-mono tabular-nums disabled:opacity-60'
+  const input = 'hlc-entrada font-mono tabular-nums max-md:min-h-[44px]'
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Datos del día (carga manual)</p>
+        <h2 className="text-[17px]">Datos del día (carga manual)</h2>
         {data && !data.future && data.closeAt && (
           <span className={cn('flex items-center gap-1 text-[11px]', data.locked ? 'text-muted-foreground' : 'text-(--p3-text)')}>
             {data.locked && <Lock className="h-3 w-3" />}
@@ -305,7 +305,7 @@ function ManualCard({ date, isAdmin }: { date: string; isAdmin: boolean }) {
           </span>
         )}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] xl:grid-cols-1 gap-3 items-end">
         <label className="space-y-1">
           <span className="flex items-center gap-1.5 text-xs font-medium">Lluvia (mm)</span>
           <input type="number" inputMode="decimal" step="0.1" min="0" placeholder="Sin cargar" value={rain}
@@ -317,7 +317,7 @@ function ManualCard({ date, isAdmin }: { date: string; isAdmin: boolean }) {
             onChange={e => setRiver(e.target.value)} disabled={!canEdit || loading} className={input} />
         </label>
         <button onClick={save} disabled={!canEdit || !dirty || saving}
-          className="flex items-center justify-center gap-2 h-9 rounded-md px-4 text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50">
+          className="hlc-btn hlc-btn--primario gap-2 max-md:[--alto:44px]">
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
           Guardar
         </button>
@@ -455,78 +455,101 @@ export default function DailyReport() {
 
       {error && <Card role="alert" className="hlc-aviso hlc-aviso--error text-sm">Error al cargar el resumen: {error}</Card>}
 
-      {/* Datos cargados a mano del día */}
-      <ManualCard date={date} isAdmin={isAdmin} />
-
       {/* KPIs */}
       <section aria-label="Indicadores del día" className="grid gap-px border bg-border" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
-        <Kpi label="ENERGÍA CONSUMIDA" value={fmtNum(totalDriveEnergy, 0)} unit="kWh" nota={nota(totalDriveEnergy, a => a.totals?.driveEnergyKwh)} />
-        {showVol && (() => { const v = volumenCorto(summary?.totals?.volumeM3); return <Kpi label="AGUA BOMBEADA" value={v ? fmtNum(v.valor, v.dec) : fmtNum(null, 0)} unit={v?.unidad ?? 'L'} nota={nota(summary?.totals?.volumeM3, a => a.totals?.volumeM3)} /> })()}
-        {showVol && <Kpi label="ENERGÍA POR m³" value={fmtNum(kwhM3(summary), 3)} unit="kWh/m³" nota={nota(kwhM3(summary), kwhM3)} />}
-        <Kpi label="HORAS DE MARCHA" value={fmtNum(totalOpHours, 1)} unit="h" nota={summary?.drives.length ? `suma de las ${summary.drives.length} bombas` : ''} />
-        <Kpi label="DEMANDA MÁXIMA" value={fmtNum(demanda?.kw, 0)} unit="kW" nota={demanda ? `a las ${new Date(demanda.from).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })}` : ''} />
-        <Kpi label="PÉRDIDA" value={fmtNum(loss?.energyKwh, 0)} unit="kWh" nota={pctLoss != null ? `${fmtNum(pctLoss, 1)} % de la entrada` : ''} />
-        {costos && <Kpi label="COSTO BOMBAS" value={fmtNum(costos.costoBombas, 0)} unit={costos.moneda} nota={nota(costos.costoBombas, a => a.costos?.costoBombas)} />}
+        <Kpi label="Energía consumida" value={fmtNum(totalDriveEnergy, 0)} unit="kWh" nota={nota(totalDriveEnergy, a => a.totals?.driveEnergyKwh)} />
+        {showVol && (() => { const v = volumenCorto(summary?.totals?.volumeM3); return <Kpi label="Agua bombeada" value={v ? fmtNum(v.valor, v.dec) : fmtNum(null, 0)} unit={v?.unidad ?? 'L'} nota={nota(summary?.totals?.volumeM3, a => a.totals?.volumeM3)} /> })()}
+        {showVol && <Kpi label="Energía por m³" value={fmtNum(kwhM3(summary), 3)} unit="kWh/m³" nota={nota(kwhM3(summary), kwhM3)} />}
+        <Kpi label="Horas de marcha" value={fmtNum(totalOpHours, 1)} unit="h" nota={summary?.drives.length ? `suma de las ${summary.drives.length} bombas` : ''} />
+        <Kpi label="Demanda máxima" value={fmtNum(demanda?.kw, 0)} unit="kW" nota={demanda ? `a las ${new Date(demanda.from).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })}` : ''} />
+        <Kpi label="Pérdida" value={fmtNum(loss?.energyKwh, 0)} unit="kWh" nota={pctLoss != null ? `${fmtNum(pctLoss, 1)} % de la entrada` : ''} />
+        {costos && <Kpi label="Costo bombas" value={fmtNum(costos.costoBombas, 0)} unit={costos.moneda} nota={nota(costos.costoBombas, a => a.costos?.costoBombas)} />}
       </section>
 
-      {/* Bombas */}
-      <Card className="p-4">
-        <p className="text-xs font-bold tracking-widest uppercase mb-3">
-          Bombas — energía, horas y valores medios del día
-        </p>
-        <div className="overflow-auto">
-          <table className="w-full border-collapse text-xs">
-            <thead>
-              <tr className="border-b-2 border-border">
-                {['Bomba', 'Tipo'].map(h => <th key={h} className="py-1.5 px-2 text-left font-semibold text-muted-foreground whitespace-nowrap">{h}</th>)}
-                {['Energía kWh', ...(showVol ? ['Volumen (L)'] : []), ...(costos ? [`Costo ${costos.moneda}`, ...(showVol ? [`${costos.moneda}/L`] : [])] : []), 'Horím. inicio', 'Horím. fin', 'Hrs marcha', 'Corriente A', 'Potencia kW', 'Temp °C', 'Errores'].map(h => (
-                  <th key={h} className="py-1.5 px-2 text-center font-semibold text-muted-foreground whitespace-nowrap">{h}</th>
+      {/* Bombas, con la carga manual y la pérdida al costado (debajo en pantallas angostas) */}
+      <div className="grid items-start gap-2 xl:grid-cols-[minmax(0,1fr)_360px]">
+        {/* Bombas */}
+        <Card className="min-w-0 p-4">
+          <h2 className="mb-3 text-[17px]">Bombas <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">energía, horas y valores medios del día</span></h2>
+          <div className="overflow-auto">
+            <table className="w-full border-collapse text-xs">
+              <thead>
+                <tr className="border-b-2 border-border">
+                  {['Bomba', 'Tipo'].map(h => <th key={h} className="py-1.5 px-2 text-left font-semibold text-muted-foreground whitespace-nowrap">{h}</th>)}
+                  {['Energía kWh', ...(showVol ? ['Volumen (L)'] : []), ...(costos ? [`Costo ${costos.moneda}`, ...(showVol ? [`${costos.moneda}/L`] : [])] : []), 'Horím. inicio', 'Horím. fin', 'Hrs marcha', 'Corriente A', 'Potencia kW', 'Temp °C', 'Errores'].map(h => (
+                    <th key={h} className="py-1.5 px-2 text-center font-semibold text-muted-foreground whitespace-nowrap">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(summary?.drives ?? []).map(d => (
+                  <tr key={d.name} className="border-b border-border/40 hover:bg-muted/30">
+                    <td className="py-1.5 px-2 font-medium whitespace-nowrap">{d.name}</td>
+                    <td className="py-1.5 px-2 text-muted-foreground">{d.type}</td>
+                    <td className="py-1.5 px-2 text-center font-mono tabular-nums font-semibold">{fmtNum(d.energyKwh, 1)}</td>
+                    {showVol && (
+                      <td className="py-1.5 px-2 text-center font-mono tabular-nums font-semibold" title={d.volumeSource ? SOURCE_LABEL[d.volumeSource] ?? d.volumeSource : undefined}>
+                        {d.volumeM3 == null ? '-' : fmtNum(aLitros(d.volumeM3), 0)}
+                      </td>
+                    )}
+                    {costos && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(costos.bombas[d.name]?.costo, 0)}</td>}
+                    {costos && showVol && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(costos.bombas[d.name]?.porLitro, 4)}</td>}
+                    <td className="py-1.5 px-2 text-center font-mono tabular-nums" title="Totalizador del equipo al inicio del día">{fmtNum(d.runHoursStart, 1)}</td>
+                    <td className="py-1.5 px-2 text-center font-mono tabular-nums" title="Última lectura del totalizador en el día">{fmtNum(d.runHoursEnd, 1)}</td>
+                    <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(d.opHours, 1)}</td>
+                    <td className="py-1.5 px-2"><StatCell s={d.stats.current} /></td>
+                    <td className="py-1.5 px-2"><StatCell s={d.stats.power} /></td>
+                    <td className="py-1.5 px-2"><StatCell s={d.stats.temp} d={1} /></td>
+                    <td className="py-1.5 px-2 text-center font-mono tabular-nums">{d.commErrors == null ? '—' : d.commErrors}</td>
+                  </tr>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {(summary?.drives ?? []).map(d => (
-                <tr key={d.name} className="border-b border-border/40 hover:bg-muted/30">
-                  <td className="py-1.5 px-2 font-medium whitespace-nowrap">{d.name}</td>
-                  <td className="py-1.5 px-2 text-muted-foreground">{d.type}</td>
-                  <td className="py-1.5 px-2 text-center font-mono tabular-nums font-semibold">{fmtNum(d.energyKwh, 1)}</td>
-                  {showVol && (
-                    <td className="py-1.5 px-2 text-center font-mono tabular-nums font-semibold" title={d.volumeSource ? SOURCE_LABEL[d.volumeSource] ?? d.volumeSource : undefined}>
-                      {d.volumeM3 == null ? '-' : fmtNum(aLitros(d.volumeM3), 0)}
-                    </td>
-                  )}
-                  {costos && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(costos.bombas[d.name]?.costo, 0)}</td>}
-                  {costos && showVol && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(costos.bombas[d.name]?.porLitro, 4)}</td>}
-                  <td className="py-1.5 px-2 text-center font-mono tabular-nums" title="Totalizador del equipo al inicio del día">{fmtNum(d.runHoursStart, 1)}</td>
-                  <td className="py-1.5 px-2 text-center font-mono tabular-nums" title="Última lectura del totalizador en el día">{fmtNum(d.runHoursEnd, 1)}</td>
-                  <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(d.opHours, 1)}</td>
-                  <td className="py-1.5 px-2"><StatCell s={d.stats.current} /></td>
-                  <td className="py-1.5 px-2"><StatCell s={d.stats.power} /></td>
-                  <td className="py-1.5 px-2"><StatCell s={d.stats.temp} d={1} /></td>
-                  <td className="py-1.5 px-2 text-center font-mono tabular-nums">{d.commErrors == null ? '—' : d.commErrors}</td>
-                </tr>
-              ))}
-              {(!summary || summary.drives.length === 0) && (
-                <tr><td colSpan={(showVol ? 11 : 10) + nExtra} className="py-6 text-center text-muted-foreground">{loading ? <SkeletonTabla filas={4} /> : 'Sin datos para este día'}</td></tr>
+                {(!summary || summary.drives.length === 0) && (
+                  <tr><td colSpan={(showVol ? 11 : 10) + nExtra} className="py-6 text-center text-muted-foreground">{loading ? <SkeletonTabla filas={4} /> : 'Sin datos para este día'}</td></tr>
+                )}
+              </tbody>
+              {(summary?.drives.length ?? 0) > 1 && (
+                <tfoot>
+                  <tr className="border-t-2 border-border font-semibold">
+                    <th scope="row" colSpan={2} className="py-1.5 px-2 text-left text-[11px] tracking-widest">TOTAL</th>
+                    <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(totalDriveEnergy, 1)}</td>
+                    {showVol && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(aLitros(volBombas), 0)}</td>}
+                    {costos && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(costos.costoBombas, 0)}</td>}
+                    {costos && showVol && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{(() => { const l = aLitros(volBombas); return costos.costoBombas != null && l ? fmtNum(costos.costoBombas / l, 4) : '' })()}</td>}
+                    <td /><td />
+                    <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(totalOpHours, 1)}</td>
+                    <td colSpan={4} />
+                  </tr>
+                </tfoot>
               )}
-            </tbody>
-            {(summary?.drives.length ?? 0) > 1 && (
-              <tfoot>
-                <tr className="border-t-2 border-border font-semibold">
-                  <th scope="row" colSpan={2} className="py-1.5 px-2 text-left text-[11px] tracking-widest">TOTAL</th>
-                  <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(totalDriveEnergy, 1)}</td>
-                  {showVol && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(aLitros(volBombas), 0)}</td>}
-                  {costos && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(costos.costoBombas, 0)}</td>}
-                  {costos && showVol && <td className="py-1.5 px-2 text-center font-mono tabular-nums">{(() => { const l = aLitros(volBombas); return costos.costoBombas != null && l ? fmtNum(costos.costoBombas / l, 4) : '' })()}</td>}
-                  <td /><td />
-                  <td className="py-1.5 px-2 text-center font-mono tabular-nums">{fmtNum(totalOpHours, 1)}</td>
-                  <td colSpan={4} />
-                </tr>
-              </tfoot>
-            )}
-          </table>
+            </table>
+          </div>
+        </Card>
+        <div className="flex min-w-0 flex-col gap-2">
+          {/* Datos cargados a mano del día */}
+          <ManualCard date={date} isAdmin={isAdmin} />
+          {/* Pérdida (balance de líneas) */}
+          {loss && (
+            <Card className="flex flex-col gap-2 p-4">
+              <h2 className="text-[17px]">Pérdida · balance de líneas</h2>
+              <div className="flex flex-wrap items-baseline gap-x-1.5">
+                <span className="font-mono text-[26px] font-semibold leading-tight tabular-nums">{fmtNum(loss.energyKwh, 0)}</span>
+                <span className="text-[13px] text-muted-foreground">kWh{pctLoss != null && ` · ${fmtNum(pctLoss, 1)} % de la entrada`}</span>
+              </div>
+              {pctLoss != null && <div aria-hidden className="h-2 overflow-hidden rounded bg-muted"><div className="h-full bg-muted-foreground" style={{ width: `${Math.min(100, Math.max(0, pctLoss))}%` }} /></div>}
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Media <b className="font-mono font-medium text-foreground">{fmtNum(loss.avgKw, 1)} kW</b></span>
+                <span>Máxima <b className="font-mono font-medium text-foreground">{fmtNum(loss.maxKw, 1)} kW</b></span>
+              </div>
+              <p className="text-xs text-muted-foreground">{loss.mainLabel} − ({loss.subtractLabels.length ? loss.subtractLabels.join(' + ') : 'nada'})</p>
+              {loss.incompleta && (
+                <p className="text-xs text-(--p3-text)">
+                  Energía sin calcular: el contador de {loss.incompleta.medidores.join(', ')} no tiene lectura al principio o al final del día (corte de comunicación).
+                </p>
+              )}
+            </Card>
+          )}
         </div>
-      </Card>
+      </div>
 
       {/* Caudalímetros (módulo caudales) */}
       {showVol && summary!.flowmeters!.length > 0 && (
@@ -661,38 +684,6 @@ export default function DailyReport() {
               </tbody>
             </table>
           </div>
-        </Card>
-      )}
-
-      {/* Pérdida (balance de líneas) */}
-      {loss && (
-        <Card className="p-4">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-2">
-              
-              <span className="text-xs font-bold tracking-widest">PÉRDIDA — BALANCE DE LÍNEAS</span>
-            </div>
-            <div className="flex items-center gap-3">
-              {[
-                { label: 'Energía', value: fmtNum(loss.energyKwh, 1), unit: 'kWh' },
-                { label: 'Potencia media', value: fmtNum(loss.avgKw, 1), unit: 'kW' },
-                { label: 'Potencia máx', value: fmtNum(loss.maxKw, 1), unit: 'kW' },
-              ].map(k => (
-                <div key={k.label} className="text-right">
-                  <div className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider">{k.label}</div>
-                  <div className="text-2xl font-semibold font-mono tabular-nums leading-tight">{k.value} <span className="text-sm font-normal text-muted-foreground">{k.unit}</span></div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="text-xs text-muted-foreground mt-2">
-            {loss.mainLabel} − ({loss.subtractLabels.length ? loss.subtractLabels.join(' + ') : 'nada'})
-          </div>
-          {loss.incompleta && (
-            <div className="text-xs mt-1" style={{ color: 'var(--p3-text)' }}>
-              Energía sin calcular: el contador de {loss.incompleta.medidores.join(', ')} no tiene lectura al principio o al final del día (corte de comunicación).
-            </div>
-          )}
         </Card>
       )}
 
