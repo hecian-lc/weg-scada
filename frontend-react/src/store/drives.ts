@@ -354,7 +354,7 @@ export function computeStats(drives: Map<string, Drive>): Stats {
   const faultTexts: string[] = []
   const alarmTexts: string[] = []
   for (const d of drives.values()) {
-    if (d.fueraServicio) continue  // ni cuenta para «x/y OK» ni alarma
+    if (d.fueraServicio || d.license === 'excedido') continue  // no se leen: ni cuentan para «x/y OK» ni alarman
     total++
     if (d.online) {
       online++

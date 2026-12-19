@@ -155,7 +155,7 @@ export default function MotorDetalle() {
         <section aria-labelledby="t-var" className="bg-card border min-w-0" style={{ flex: '1 1 380px' }}>
           <header className="flex items-center gap-2 px-3 py-2 border-b flex-wrap">
             <h2 id="t-var" className="text-xs font-bold tracking-widest">VARIABLES</h2>
-            <span className="ml-auto text-[11px] text-muted-foreground">{d.online ? (stale ? 'último valor recibido' : 'en vivo') : 'sin comunicación'}</span>
+            <span className="ml-auto text-[11px] text-muted-foreground">{d.online ? (stale ? 'último valor recibido' : 'en vivo') : d.license === 'excedido' ? 'fuera de licencia' : 'sin comunicación'}</span>
           </header>
           <div className="p-3 flex flex-col gap-3.5">
             {vars.map(({ k, ...g }) => (

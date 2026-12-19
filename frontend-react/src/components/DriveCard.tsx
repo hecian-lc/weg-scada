@@ -57,14 +57,14 @@ export default memo(function DriveCard({ d, gaugeZones, energyKwh, maxPowerKw, o
     return resolveZone(d.type, key, gaugeZones?.[d.name]?.[key])
   }
 
+  const excedido = d.license === 'excedido'
   // Borde: solo resalta lo anormal (falla en rojo, sin comunicación punteado)
   const cardStyle: CSSProperties | undefined =
-    offline ? { borderColor: 'var(--st-com)', borderStyle: 'dashed' }
+    offline && !excedido ? { borderColor: 'var(--st-com)', borderStyle: 'dashed' }
     : d.fault ? { borderColor: 'var(--p1)', borderWidth: 2 }
     : undefined
 
   // Estado en dos piezas (EstadoEquipo): qué hace el variador y, solo si hay algo anormal, la condición
-  const excedido = d.license === 'excedido'
   const estadoE = estadoEquipo(estadoDrive(d, stale, hasAnyAlarm ? alarmLabel || 'Alarma' : null))
 
   const tempVal = isCFW ? (d.igbtTemp || 0) : (d.scrTemp || 0)

@@ -4,7 +4,8 @@ import { describe, it, expect, vi } from 'vitest'
 const mem = new Map<string, string>()
 vi.stubGlobal('window', { location: { protocol: 'http:', host: 'localhost' } })
 vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) })
-const { useDrivesStore } = await import('./drives')
+const { useDrivesStore, computeStats } = await import('./drives')
+const { estado } = await import('../components/MotorStrip')
 
 describe('mensajes en vivo en lote', () => {
   it('los datos de todos los equipos de una vuelta llegan al store en pocas actualizaciones', () => {
@@ -18,5 +19,19 @@ describe('mensajes en vivo en lote', () => {
     quitar(); vi.useRealTimers()
     expect(equipos).toBeGreaterThan(3)
     expect(cambios).toBeLessThanOrEqual(3)
+  })
+})
+
+describe('motor fuera de licencia', () => {
+  const d = (x: object) => ({ name: 'SAER 1', online: false, running: false, hasFault: false, ...x }) as never
+
+  it('dice FUERA DE LICENCIA y no SIN COMUNICACIÓN', () => {
+    expect(estado(d({ license: 'excedido' }), false).txt).toBe('FUERA DE LICENCIA')
+    expect(estado(d({}), false).txt).toBe('SIN COMUNICACIÓN')
+  })
+
+  it('no cuenta como caído', () => {
+    const s = computeStats(new Map([['a', d({ license: 'excedido' })], ['b', d({})], ['c', d({ online: true })]]))
+    expect([s.total, s.online, s.offline]).toEqual([2, 1, 1])
   })
 })

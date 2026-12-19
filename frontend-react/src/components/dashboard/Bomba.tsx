@@ -23,10 +23,11 @@ export default function Bomba({ opciones }: GadgetProps<Op>) {
     </Link>
   )
 
-  const on = d.online
+  const on = d.online, excedido = d.license === 'excedido'
   // ISA-101: el estado normal va en gris; solo falla / alarma / sin comunicación se destacan
   // Símbolos unificados: sin comunicación = círculo «?», falla = alta, alarma = baja; marcha/detenida sin símbolo
-  const estado: { txt: string; prioridad?: Prioridad } = !on ? { txt: 'SIN COMUNICACIÓN', prioridad: 'invalido' }
+  const estado: { txt: string; prioridad?: Prioridad } = excedido ? { txt: 'FUERA DE LICENCIA' }
+    : !on ? { txt: 'SIN COMUNICACIÓN', prioridad: 'invalido' }
     : d.hasFault ? { txt: 'FALLA', prioridad: 'alta' }
     : d.hasAlarm ? { txt: 'ALARMA', prioridad: 'baja' }
     : { txt: d.running ? 'EN MARCHA' : 'DETENIDA' }
@@ -38,7 +39,7 @@ export default function Bomba({ opciones }: GadgetProps<Op>) {
     ['energia', 'ENERGÍA HOY', fmt(dia?.energyKwh, 0), 'kWh'],
   ]
   return (
-    <Link to={href} className="block border rounded-sm p-3 hover:bg-muted/40" style={on ? undefined : { borderStyle: 'dashed', borderColor: 'var(--st-com)' }}>
+    <Link to={href} className="block border rounded-sm p-3 hover:bg-muted/40" style={on || excedido ? undefined : { borderStyle: 'dashed', borderColor: 'var(--st-com)' }}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-semibold truncate">{d.displayName || d.name}</span>
         {opciones.campos.includes('estado') && <span className="text-[11px] font-semibold tracking-wider px-1 whitespace-nowrap">{estado.prioridad ? <Estado prioridad={estado.prioridad} tamano="chico">{estado.txt}</Estado> : estado.txt}</span>}

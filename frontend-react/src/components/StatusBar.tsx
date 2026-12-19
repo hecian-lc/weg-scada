@@ -19,7 +19,7 @@ export default function StatusBar() {
   useEffect(sondearAlarmas, [])
 
   // Medidores caídos: weg-api no registra eventos de medidores, se suman siempre desde el estado en vivo
-  const metersOff = useMemo(() => [...meters.values()].filter(m => !m.online).length, [meters])
+  const metersOff = useMemo(() => [...meters.values()].filter(m => !m.online && m.license !== 'excedido').length, [meters])
   const conteo = useMemo((): Conteo | null => {
     // sin MQTT en el navegador el estado de los medidores está congelado: no se suma
     if (activas) { const c = conteoActivas(activas); return { ...c, invalido: c.invalido + (conDato ? metersOff : 0) } }

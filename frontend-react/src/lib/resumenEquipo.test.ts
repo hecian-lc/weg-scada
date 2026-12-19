@@ -61,6 +61,10 @@ describe('resumenEquipo', () => {
     const r = resumenEquipo(nodo('reg', { ref: 'R1' }), vivos({ campo: [st], config: { reguladores: [{ name: 'R1', modelo: 'MR' }] } }), op)
     expect(r.estado).toEqual({ tono: 'p1', texto: 'ALARMA' })
   })
+  it('bomba fuera de licencia: no dice SIN COMUNICACIÓN', () => {
+    const r = resumenEquipo(nodo('bomba', { ref: 'SAER 1' }), vivos({ drives: [drive({ online: false, license: 'excedido' })] }), op)
+    expect(r.estado.texto).toBe('FUERA DE LICENCIA')
+  })
   it('bomba fuera de servicio: chip FUERA DE SERVICIO, todo en — y sin alarmas', () => {
     const r = resumenEquipo(nodo('bomba', { ref: 'SAER 1' }), vivos({ drives: [drive({ online: false, fueraServicio: true, fault: true })] }), op)
     expect(r.estado).toEqual({ tono: 'fds', texto: 'FUERA DE SERVICIO' })
