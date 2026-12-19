@@ -67,7 +67,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (!r.ok) {
         const body = await r.json().catch(() => null)
         if (r.status === 429) return { ok: false, error: body?.error || 'Demasiados intentos — esperá unos minutos' }
-        return { ok: false, error: 'Usuario, correo o contraseña incorrectos' }
+        if (r.status === 401) return { ok: false, error: 'El usuario o la contraseña no coinciden. Revisá los datos; si seguís sin poder entrar, pedile a un administrador que te dé acceso.' }
+        return { ok: false, error: body?.error || `No se pudo iniciar sesión (HTTP ${r.status})` }
       }
       const data = await r.json()
       if (!data.token) return { ok: false, error: 'Respuesta inválida del servidor' }

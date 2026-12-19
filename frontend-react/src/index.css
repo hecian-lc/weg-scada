@@ -82,7 +82,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: hsl(var(--border));
   }
 
   /* Tailwind 3 no anulaba el padding de 1px que el navegador da a las celdas sin clases */
@@ -286,8 +286,21 @@
 /* Celular: sin desplazamiento (así «Más ▾» no se recorta), las pestañas más angostas entran en 360 px con el ícono de personalizar */
 @media (max-width: 767px) { .nav-app .pestana-app { padding: 0 10px; } }
 .nav-app::-webkit-scrollbar { display: none; }
-/* Contadores de la franja: 44 px en el celular (blanco táctil); 32 px en escritorio, como la marca */
-@media (max-width: 639px) { .franja-contadores .hlc-contador { --lado: 44px; font-size: 20px; padding: 0 8px; } }
+/* Contadores de la franja: 32 px a la vista siempre; en el celular el ::after lleva el área de toque a 44 px */
+@media (max-width: 767px) {
+  .franja-contadores > div { gap: 12px; }
+  .franja-contadores .hlc-contador { position: relative; }
+  .franja-contadores .hlc-contador::after { content: ''; position: absolute; inset: -8px; }
+}
+/* Ingreso (canvas Login): imagen local a pantalla completa según el tema, con deriva lenta, y tarjeta de vidrio */
+@keyframes deriva { to { transform: translate(-20px, 10px) scale(1.02); } }
+.login-fondo { position: absolute; z-index: -1; inset: -24px; background: url('./assets/fondo-claro-1080.webp') center / cover; animation: deriva 40s ease-in-out infinite alternate; }
+.dark .login-fondo { background-image: url('./assets/fondo-oscuro-1080.webp'); }
+.login-vidrio { border: 1px solid rgb(255 255 255 / .9); border-radius: 6px; background: rgb(255 255 255 / .72); backdrop-filter: blur(24px); box-shadow: 0 20px 60px rgb(23 28 33 / .1); }
+.dark .login-vidrio { border-color: rgb(255 255 255 / .1); background: rgb(26 29 33 / .7); box-shadow: 0 20px 60px rgb(0 0 0 / .4); }
+.login-vidrio ::-ms-reveal { display: none; } /* Edge dibuja su propio ojo al lado de «Mostrar» */
+@media (max-width: 767px) { .login-fondo { background-position: 27% center; } } /* el encabezado queda sobre la parte lisa */
+@media (prefers-reduced-motion: reduce) { .login-fondo { animation: none; } }
 /* Control segmentado gris (canvas del rediseño): fondo suave, el elegido en el color del panel con un filete.
    Distinto de .hlc-segmentado de la marca, que pinta el elegido en --hlc-accion. */
 .segmentado { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--hlc-panel-2); border-radius: 4px; max-width: 100%; }
