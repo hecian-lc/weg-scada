@@ -12,6 +12,8 @@ export interface DailyStat {
   energyKwh: number
   maxPowerKw: number | null   // potencia máxima alcanzada en el día (kW)
   opHours: number | null      // horas de marcha del día (solo bombas)
+  demandaMax?: { kw: number; from: string } | null  // bloque de mayor demanda del día (solo medidores)
+  contadorKwh?: number | null // última lectura del contador del medidor
 }
 
 // Refresca cada 1 min con la pestaña visible (la API comparte el cálculo ~1 min). En modo mock devuelve un mapa vacío (el Dashboard estima).
@@ -33,7 +35,7 @@ export function useDailyEnergy(): Map<string, DailyStat> {
           if (d && d.name != null) m.set(d.name, { energyKwh: d.energyKwh || 0, maxPowerKw: d.stats?.power?.max ?? null, opHours: d.opHours ?? null })
         }
         for (const mt of (s.meters || [])) {
-          if (mt && mt.name != null) m.set(mt.name, { energyKwh: mt.energyKwh || 0, maxPowerKw: mt.stats?.power?.max ?? null, opHours: null })
+          if (mt && mt.name != null) m.set(mt.name, { energyKwh: mt.energyKwh || 0, maxPowerKw: mt.stats?.power?.max ?? null, opHours: null, demandaMax: mt.demandMax, contadorKwh: mt.energyEndKwh })
         }
         if (alive) setMap(m)
       } catch { /* silencioso: es informativo */ }

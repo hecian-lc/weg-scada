@@ -3,6 +3,7 @@ import { useDrivesStore, selectDriveList } from '../store/drives'
 import { useConfigStore } from '../store/config'
 import { authFetch } from '../store/auth'
 import type { MeterPoint } from '../store/drives'
+import { useSearchParams } from 'react-router'
 import Segmentado from '../components/Segmentado'
 import LineasMarcha from '../components/tendencias/LineasMarcha'
 import TrendChart, { SeriesDef, PeriodoPagina } from '../components/TrendChart'
@@ -137,7 +138,9 @@ export default function Historicos() {
   const refreshMs = useDrivesStore(s => s.refreshMs)
   const setRefreshMs = useDrivesStore(s => s.setRefreshMs)
   const [showRefresh, setShowRefresh] = useState(false)
-  const [chartTab, setChartTab] = useState<ChartTab>('drives')
+  // ?grupo=medidores: desde el detalle de un medidor
+  const [params] = useSearchParams()
+  const [chartTab, setChartTab] = useState<ChartTab>(params.get('grupo') === 'medidores' ? 'medidores' : 'drives')
   const [periodo, setPeriodo] = useState<Periodo>('24h')
   const VENTANA_MS = PERIODOS.find(p => p.key === periodo)!.ms
   const hasCaudales = useLicense(l => l.hasModule('caudales'))

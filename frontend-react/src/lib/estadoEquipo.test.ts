@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estadoEquipo, estadoDrive, TEXTO_MARCHA } from './estadoEquipo'
+import { condicionVigente, estadoEquipo, estadoDrive, TEXTO_MARCHA } from './estadoEquipo'
 
 const base = { online: true, falla: null, alarma: null, desde: null }
 
@@ -51,4 +51,17 @@ describe('estadoDrive', () => {
   it('la falla lleva el texto del variador', () => {
     expect(estadoDrive({ ...d, hasFault: true, faultText: 'F070' }, false).falla).toBe('F070')
   })
+})
+
+const a = (type: string, start: number) => ({ device: 'M', type, text: '', start, end: null })
+const vigentes = [a('FALLA', 1), a('SIN_COMUNICACION', 2), a('TEMP_ALTA', 3)]
+
+it('la hora sale de la alarma que corresponde a la condición que se muestra', () => {
+  expect(condicionVigente({ online: true, hasFault: true }, false, null, vigentes)).toMatchObject({ alarma: null, desde: 1 })
+  expect(condicionVigente({ online: false, hasFault: false }, false, null, vigentes)).toMatchObject({ alarma: null, desde: 2 })
+  expect(condicionVigente({ online: true, hasFault: false }, false, 'Torque alto', vigentes)).toMatchObject({ alarma: 'Torque alto', desde: 3 })
+  expect(condicionVigente({ online: true, hasFault: false }, false, null, vigentes)).toEqual({ alarma: 'Temperatura alta', media: false, desde: 3 })
+  expect(condicionVigente({ online: true, hasFault: false }, false, null, [])).toEqual({ alarma: null, media: false, desde: null })
+  const vig = condicionVigente({ online: true, hasFault: false }, false, null, [a('ERRORES_COMM', 4)])
+  expect(estadoEquipo({ online: true, marcha: 'en-marcha', ...vig }).condicion).toEqual({ prio: 'media', texto: 'Errores de comunicación', desde: 4 })
 })

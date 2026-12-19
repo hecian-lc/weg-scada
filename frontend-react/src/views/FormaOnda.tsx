@@ -7,8 +7,9 @@ import { Card } from '../components/ui/card'
 import { useConfigStore } from '../store/config'
 import { authFetch } from '../store/auth'
 import type { WaveformData, Harmonic } from '../types'
-import { RefreshCw, Waves, BarChart3, AlertTriangle, Compass } from 'lucide-react'
+import { RefreshCw, Waves, BarChart3, AlertTriangle } from 'lucide-react'
 import { colorFase, faseDeIndice } from '@/lib/paleta'
+import { num } from '@/lib/medidor'
 
 const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 // Botones de la barra: mismo alto y letra que el resto del portal
@@ -231,7 +232,7 @@ function computePhasors(data: WaveformData, channels: string[]): PhasorInfo[] {
 }
 
 function PhasorDiagram({ phasors }: { phasors: PhasorInfo[] }) {
-  const cx = 150, cy = 150, R = 120, LEN = 108
+  const cx = 150, cy = 150, R = 120, LEN = 92
   const vMax = Math.max(...phasors.filter(p => p.kind === 'V').map(p => p.magRms), 1e-9)
   const iMax = Math.max(...phasors.filter(p => p.kind === 'I').map(p => p.magRms), 1e-9)
 
@@ -251,7 +252,7 @@ function PhasorDiagram({ phasors }: { phasors: PhasorInfo[] }) {
   })
 
   return (
-    <svg viewBox="0 0 300 300" className="w-full max-w-[340px] mx-auto">
+    <svg viewBox="0 0 300 300" className="w-full max-w-[280px] mx-auto">
       {/* circulo y ejes */}
       <circle cx={cx} cy={cy} r={R} fill="currentColor" fillOpacity={0.04}
         stroke="currentColor" strokeOpacity={0.25} />
@@ -276,53 +277,54 @@ function PhasorDiagram({ phasors }: { phasors: PhasorInfo[] }) {
   )
 }
 
-function PhasorPanel({ data, channels }: { data: WaveformData; channels: string[] }) {
-  const phasors = useMemo(() => computePhasors(data, channels), [data, channels])
+// THD de tensión por fase (%), con la última lectura de armónicos; null si el medidor no mide tensiones
+export function thdTension(data: WaveformData): number[] | null {
+  const v = ['V1', 'V2', 'V3'].filter(c => data.channels[c]).map(c => channelStats(data.channels[c].harmonics).thd)
+  return v.length ? v : null
+}
+
+// Fasores de tensión y corriente con su tabla (detalle de medidor)
+export function PanelFasores({ data }: { data: WaveformData }) {
+  const phasors = useMemo(() => computePhasors(data, Object.keys(data.channels)), [data])
   // orden de la tabla: Va, Ia, Vb, Ib, Vc, Ic, (blank), I4
   const order = ['V1', 'I1', 'V2', 'I2', 'V3', 'I3', 'V4', 'I4']
   const rows = order.filter(c => phasors.some(p => p.c === c)).map(c => phasors.find(p => p.c === c)!)
   const fmtMag = (p: PhasorInfo) =>
-    p.kind === 'V' && p.magRms >= 1000 ? (p.magRms / 1000).toFixed(3) : p.magRms.toFixed(3)
+    p.kind === 'V' && p.magRms >= 1000 ? num(p.magRms / 1000, 2) : num(p.magRms, 1)
 
   return (
-    <Card className="p-4">
-      <div className="flex items-center gap-2 mb-3">
-        <Compass className="h-4 w-4 text-muted-foreground" />
-        <span className="text-sm font-bold">Diagrama fasorial</span>
-        <span className="text-[10px] text-muted-foreground">(ángulos relativos a Va, sentido antihorario)</span>
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 items-center">
+    <>
         <PhasorDiagram phasors={phasors} />
+        <p className="text-xs text-muted-foreground">Trazo lleno: tensión · Rayado: corriente. Ángulos relativos a Va, leídos {new Date(data.ts).toLocaleTimeString('es-AR', { hour12: false })}.</p>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-xs">
             <thead>
               <tr className="text-muted-foreground border-b">
-                <th className="text-left font-medium py-1.5 px-2">Fasor</th>
-                <th className="text-right font-medium py-1.5 px-2">Magnitud</th>
-                <th className="text-right font-medium py-1.5 px-2">Ángulo</th>
+                <th className="text-left font-medium py-1 px-2">Fasor</th>
+                <th className="text-right font-medium py-1 px-2">Magnitud</th>
+                <th className="text-right font-medium py-1 px-2">Ángulo</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((p, i) => (
                 <tr key={p.c} className={i % 2 ? 'bg-muted/40' : ''}>
-                  <td className="py-1.5 px-2 font-bold"><span className="inline-block h-2 w-2 mr-1.5 align-middle" style={{ background: colorCanal(p.c) }} />{label(p.c)}</td>
-                  <td className="py-1.5 px-2 text-right tabular-nums">
+                  <td className="py-1 px-2 font-bold"><span className="inline-block h-2 w-2 mr-1.5 align-middle" style={{ background: colorCanal(p.c) }} />{label(p.c)}</td>
+                  <td className="py-1 px-2 text-right tabular-nums">
                     {fmtMag(p)} <span className="text-[10px] text-muted-foreground">{p.kind === 'V' && p.magRms >= 1000 ? 'kV' : p.kind === 'V' ? 'V' : 'A'}</span>
                   </td>
-                  <td className="py-1.5 px-2 text-right tabular-nums">{p.angleRel.toFixed(1)}°</td>
+                  <td className="py-1 px-2 text-right tabular-nums">{num(p.angleRel, 1)}°</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
-    </Card>
+    </>
   )
 }
 
 // ─── Vista principal ───
-// meter: integrada en el detalle de un medidor (sin título ni selector)
-export default function FormaOnda({ meter }: { meter?: string }) {
+// meter: integrada en el detalle de un medidor (sin título ni selector), que recibe cada lectura por onDatos
+export default function FormaOnda({ meter, onDatos }: { meter?: string; onDatos?: (d: WaveformData) => void }) {
   const config = useConfigStore(s => s.config)
   const meters = useMemo(
     () => (config?.meters || []).filter(m => m.enabled !== false),
@@ -366,6 +368,8 @@ export default function FormaOnda({ meter }: { meter?: string }) {
     }
   }, [])
 
+  useEffect(() => { if (data) onDatos?.(data) }, [data, onDatos])
+
   // Primera lectura al elegir medidor
   useEffect(() => {
     if (selected) fetchWaveform(selected)
@@ -386,7 +390,6 @@ export default function FormaOnda({ meter }: { meter?: string }) {
     () => Object.keys(data?.channels || {}).filter(c => c.startsWith('I')),
     [data]
   )
-  const allChannels = useMemo(() => [...voltChannels, ...currChannels], [voltChannels, currChannels])
 
   return (
     <div className="space-y-2">
@@ -474,9 +477,6 @@ export default function FormaOnda({ meter }: { meter?: string }) {
               </div>
             )}
           </div>
-
-          {/* Diagrama fasorial */}
-          {allChannels.length > 0 && <PhasorPanel data={data} channels={allChannels} />}
         </>
       )}
     </div>

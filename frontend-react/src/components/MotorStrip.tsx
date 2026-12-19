@@ -5,12 +5,13 @@ import type { GaugeZone } from '../lib/gaugeDefaults'
 import { resolveZone } from '../lib/gaugeDefaults'
 import { isStale, driveHasAnyAlarm, driveAlarmLabel } from '../store/drives'
 import EstadoEquipo from './EstadoEquipo'
-import { estadoEquipo, estadoDrive } from '@/lib/estadoEquipo'
+import { condicionVigente, estadoEquipo, estadoDrive } from '@/lib/estadoEquipo'
 import { useNow } from '@/lib/useNow'
 import { fmt } from '@/lib/utils'
 import { barra } from './HalfGauge'
 import type { Tarjeta, EstadoHist } from '@/lib/useTarjetas'
 import { fmtDuracion } from '@/lib/duracion'
+import type { Alarm } from '@/lib/alarmas'
 import { Estado as EstadoSimbolo, SimboloEstado, type Prioridad } from './SimboloEstado'
 
 // prioridad: símbolo de estado unificado HECIAN LC que acompaña al texto. Marcha y detenido no llevan símbolo
@@ -19,7 +20,7 @@ type Estado = { txt: string; bg: string; fg: string; bd: string; sym: string; sy
 
 const RUN: Estado = { txt: 'MARCHA', bg: 'transparent', fg: 'hsl(var(--foreground))', bd: 'hsl(var(--border))', sym: 'var(--st-run)', symFill: 'var(--st-run)', letra: 'var(--st-run-fg)' }
 const STOP: Estado = { txt: 'DETENIDO', bg: 'transparent', fg: 'hsl(var(--muted-foreground))', bd: 'hsl(var(--border))', sym: 'hsl(var(--muted-foreground))', symFill: 'none', letra: 'hsl(var(--muted-foreground))' }
-export const FALLA: Estado = { txt: 'FALLA', bg: 'transparent', fg: 'hsl(var(--foreground))', bd: 'hsl(var(--border))', sym: 'var(--p1)', symFill: 'none', letra: 'var(--p1-text)', tile: { borderColor: 'var(--p1)', borderWidth: 2 }, prioridad: 'alta' }
+const FALLA: Estado = { txt: 'FALLA', bg: 'transparent', fg: 'hsl(var(--foreground))', bd: 'hsl(var(--border))', sym: 'var(--p1)', symFill: 'none', letra: 'var(--p1-text)', tile: { borderColor: 'var(--p1)', borderWidth: 2 }, prioridad: 'alta' }
 const SINCOM: Estado = { txt: 'SIN COMUNICACIÓN', bg: 'transparent', fg: 'hsl(var(--foreground))', bd: 'hsl(var(--border))', sym: 'var(--st-com)', symFill: 'none', letra: 'var(--st-com)', dash: '4 3', tile: { borderColor: 'var(--st-com)', borderStyle: 'dashed' }, dim: true, prioridad: 'invalido' }
 // Dato viejo: mismo símbolo que sin comunicación (dato no válido)
 const DESACT: Estado = { ...STOP, txt: 'SIN COMUNICACIÓN', fg: 'hsl(var(--foreground))', dim: true, prioridad: 'invalido' }
@@ -30,7 +31,7 @@ const FUERA: Estado = { ...STOP, txt: 'FUERA DE SERVICIO', dash: '2 3', tile: { 
 const LICENCIA: Estado = { ...STOP, txt: 'FUERA DE LICENCIA', dash: '2 3', dim: true }
 
 // Rótulo de estado del motor: símbolo (si corresponde) + texto neutro. chico = tablas densas
-export function RotuloEstado({ e, className = '' }: { e: Estado; className?: string }) {
+function RotuloEstado({ e, className = '' }: { e: Estado; className?: string }) {
   return (
     <span className={`inline-flex items-center justify-center gap-1 border font-bold whitespace-nowrap ${className}`} style={{ background: e.bg, color: e.fg, borderColor: e.bd }}>
       {e.prioridad && <span className="hlc-estado hlc-estado--chico"><SimboloEstado prioridad={e.prioridad} className={e === FALLA ? 'blink' : ''} /></span>}
@@ -39,11 +40,14 @@ export function RotuloEstado({ e, className = '' }: { e: Estado; className?: str
   )
 }
 
-// Rótulo del rediseño: fuera de servicio y fuera de licencia van con su rótulo gris; el resto, estado en dos piezas (EstadoEquipo)
-export function RotuloMotor({ d, e, stale, className = '' }: { d: Drive; e: Estado; stale: boolean; className?: string }) {
+// Rótulo del rediseño: fuera de servicio y fuera de licencia van con su rótulo gris; el resto, estado en dos piezas (EstadoEquipo).
+// Detalle del motor: vigentes (sus alarmas activas) y tarjeta (histórico) dicen desde cuándo está la condición que se muestra
+export function RotuloMotor({ d, e, stale, className = '', chico = true, vigentes = [], tarjeta }: { d: Drive; e: Estado; stale: boolean; className?: string; chico?: boolean; vigentes?: Alarm[]; tarjeta?: Tarjeta }) {
   if (e === FUERA || e === LICENCIA) return <RotuloEstado e={e} className="font-sans text-[11px] px-1.5 py-0.5" />
   const alarma = d.online && !stale && driveHasAnyAlarm(d) ? driveAlarmLabel(d) || 'Alarma' : null
-  return <EstadoEquipo e={estadoEquipo(estadoDrive(d, stale, alarma))} chico className={className} />
+  const vig = condicionVigente(d, stale, alarma, vigentes)
+  const desde = vig.desde ?? ((e === FALLA || e === SINCOM) && tarjeta && !tarjeta.mas24h && HIST.get(e) === tarjeta.estado ? tarjeta.desde : null)
+  return <EstadoEquipo e={estadoEquipo({ ...estadoDrive(d, stale, alarma), ...vig, desde })} chico={chico} className={className} />
 }
 
 export function estado(d: Drive, stale: boolean): Estado {
@@ -66,6 +70,12 @@ function desdeTxt(t: Tarjeta | undefined, e: Estado, now: number): string | null
   if (t.mas24h) return '> 24 h'
   if (e === SINCOM && now - t.desde >= 864e5) return `desde ${fmtFecha(t.desde)}`
   return fmtDuracion(now - t.desde)
+}
+
+// «En marcha hace 3 h 12 min»: en el detalle del motor; en falla y sin comunicación el inicio va con la condición
+export function textoHace(t: Tarjeta | undefined, e: Estado, now: number): string | null {
+  if ((e !== RUN && e !== STOP) || !t || HIST.get(e) !== t.estado) return null
+  return `${e === RUN ? 'En marcha' : 'Parado'} hace ${t.mas24h ? 'más de 24 h' : fmtDuracion(now - t.desde)}`
 }
 
 // Corriente de la última hora (un punto por minuto) en la escala de la barra
