@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
-import { ChevronLeft } from 'lucide-react'
+import { Link, useParams } from 'react-router'
 import { useDrivesStore, isStale } from '../store/drives'
 import { useConfigStore } from '../store/config'
 import { authFetch } from '../store/auth'
@@ -10,7 +9,11 @@ import HalfGauge from '../components/HalfGauge'
 import TrendChart from '../components/TrendChart'
 import { colorDeSerie, type Magnitud } from '@/lib/paleta'
 import FlowBox from '../components/FlowBox'
-import { estado, FALLA, RotuloEstado } from '../components/MotorStrip'
+import { estado, RotuloMotor, textoHace } from '../components/MotorStrip'
+import EncabezadoDetalle from '../components/EncabezadoDetalle'
+import VerEnUnifilar from '../components/unifilar/VerEnUnifilar'
+import { useAlarmasStore } from '../store/alarmas'
+import { useTarjetas } from '@/lib/useTarjetas'
 import EventosEquipo from '../components/EventosEquipo'
 import LineaEstados from '../components/LineaEstados'
 import type { Drive, NominalConfig } from '../types'
@@ -83,8 +86,6 @@ export default function MotorDetalle() {
   // Tendencia: en vivo, últimos 30 min de InfluxDB (los rangos del gráfico piden más); en demo, el buffer en memoria
   const [serie, setSerie] = useState<Fila[] | null>(null)
   const [variable, setVariable] = useState('current')
-  const location = useLocation()
-  const desde = (location.state as { from?: string } | null)?.from
   const fetchRango = (from: string, to: string, windowSec: number) =>
     authFetch('/api/reports/series', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to, windowSec, tipos: ['bombas'] }) })
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
@@ -99,19 +100,24 @@ export default function MotorDetalle() {
     const t = Date.now()
     fetchRango(new Date(t - 30 * 60_000).toISOString(), new Date(t).toISOString(), 10).then(setSerie).catch(() => setSerie(null))
   }, [name])
+  const activas = useAlarmasStore(s => s.activas)
+  const tarjeta = useTarjetas(useMemo(() => d ? [d] : [], [d]))[name]
   const buffer = useMemo(() => (hist || []).map(p => ({ ts: p.ts, current: p.current }) as Fila), [hist])
 
   if (!d) {
     return (
       <div className="flex flex-col items-center gap-3 py-16 text-muted-foreground">
         <div>No se encontró el motor «{name}».</div>
-        <Link to={desde || '/'} className="text-sm underline">Volver</Link>
+        <Link to="/equipos?tab=motores" className="text-sm underline">Volver a Equipos</Link>
       </div>
     )
   }
 
   const stale = d.online && isStale(d._ts, now, d.pollMs)
   const e = estado(d, stale)
+  const vigentes = (activas ?? []).filter(a => a.device === d.name && a.end === null)
+  const hace = textoHace(tarjeta, e, now)
+  const dev = cfg?.devices?.find(x => x.name === d.name)
   const cfw = d.type !== 'SSW900'
   const zona = (k: GaugeKey) => resolveZone(d.type, k, cfg?.gaugeZones?.[d.name]?.[k])
   const sp = { ...(cfg?.alarmSetpoints?.defaults?.[d.type] ?? {}), ...(cfg?.alarmSetpoints?.overrides?.[d.name] ?? {}) } as Record<string, number>
@@ -137,18 +143,16 @@ export default function MotorDetalle() {
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Encabezado del equipo */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-card border px-4 py-3" style={e.tile}>
-        <Link to={desde || '/'} className="hlc-btn hlc-btn--secundario max-md:[--alto:44px]"><ChevronLeft className="h-4 w-4" />{desde?.startsWith('/equipos') ? 'Equipos' : 'Resumen'}</Link>
-        <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label={`Motor ${d.displayName || d.name}: ${e.txt}`}>
-          <circle cx="20" cy="20" r="17" style={{ fill: e.symFill, stroke: e.sym, strokeWidth: 2, strokeDasharray: e.dash }} />
-          <text x="20" y="22" textAnchor="middle" style={{ fill: e.letra, font: "700 14px 'Inter', sans-serif" }}>M</text>
-          <text x="20" y="32" textAnchor="middle" style={{ fill: e.letra, font: "600 8px 'JetBrains Mono', monospace" }}>3~</text>
-        </svg>
-        <h1 className="text-[22px] font-bold tracking-wide">{d.displayName || d.name}</h1>
-        <RotuloEstado e={e} className="text-[13px] tracking-widest px-3 py-1" />
-        {e === FALLA && <span className="text-[13px]">{d.faultText}</span>}
-      </div>
+      <EncabezadoDetalle grupo="Motores" a="/equipos?tab=motores" nombre={d.displayName || d.name}
+        datos={[d.type, dev?.site, dev && (dev.gateway ? `${dev.gateway} slot ${dev.slot ?? '—'}` : `id ${dev.unitId}`)]}
+        estado={<>
+          <RotuloMotor d={d} e={e} stale={stale} chico={false} vigentes={vigentes} tarjeta={tarjeta} />
+          {hace && <span className="text-xs text-muted-foreground">{hace}</span>}
+        </>}
+        acciones={<>
+          <VerEnUnifilar equipo={d.name} boton />
+          <Link to="/historicos" className="hlc-btn hlc-btn--secundario max-md:[--alto:44px]">Abrir en Tendencias</Link>
+        </>} />
 
       <div className="flex flex-wrap gap-2 items-stretch">
         {/* Variables */}
@@ -191,7 +195,7 @@ export default function MotorDetalle() {
       <section aria-labelledby="t-datos" className="bg-card border">
         <header className="px-3 py-2 border-b"><h2 id="t-datos" className="text-xs font-bold tracking-widest">DATOS DEL EQUIPO</h2></header>
         <div className="p-3 grid gap-x-8 gap-y-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
-          {datosEquipo(d, sp, cfg?.devices?.find(x => x.name === d.name)?.nominal).map(g => (
+          {datosEquipo(d, sp, dev?.nominal).map(g => (
             <div key={g.titulo}>
               <h3 className="text-[11px] tracking-widest uppercase text-muted-foreground mb-1">{g.titulo}</h3>
               <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-[13px]">

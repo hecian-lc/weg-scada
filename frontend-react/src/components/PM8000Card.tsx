@@ -9,6 +9,7 @@ import { isStale } from '../store/drives'
 import { useNow } from '@/lib/useNow'
 import { useConfigStore } from '../store/config'
 import VerEnUnifilar from './unifilar/VerEnUnifilar'
+import { ZONAS_MEDIDOR } from '@/lib/medidor'
 import { IconoMedidor } from './IconosEquipo'
 
 interface Props {
@@ -29,10 +30,7 @@ export default memo(function PM8000Card({ m, zones, meterName, energyKwh, maxPow
   const plainMap = useConfigStore(s => s.config?.plainGauges?.[m.name])
   const pl = (k: string) => plainMap?.['*'] === true || plainMap?.[k] === true
 
-  const v = z.voltage || { min: 0, max: 36, redLow: 30, green: 33, yellow: 34.5 }
-  const i = z.current || { min: 0, max: 200, green: 120, yellow: 170 }
-  const p = z.power   || { min: 0, max: 2000, green: 1500, yellow: 1800 }
-  const f = z.pf      || { min: 0, max: 1, green: 0.85, yellow: 0.95 }
+  const { voltage: v, current: i, power: p, pf: f } = { ...ZONAS_MEDIDOR, ...z }
 
   const title = meterName || m.name
 

@@ -1,9 +1,12 @@
 // Estado de equipo en dos piezas (rediseño 2026-12): qué hace el equipo y, solo si hay algo anormal, la condición.
 // En marcha y cerrado van en verde relleno (IEC 60073); parado, listo, abierto y manual, en contorno gris.
 // Sin comunicación: «?» celeste con el último estado conocido (nunca en verde, porque no es actual) y desde cuándo.
+import { tipoLabel, type Alarm } from './alarmas'
+import { prioridadAlarma } from './prioridadAlarma'
+
 export type Marcha = 'en-marcha' | 'parado' | 'listo' | 'cerrado' | 'abierto' | 'manual'
-export type Condicion = { prio: 'alta' | 'baja' | 'invalido'; texto: string; desde: number | null }
-export type EntradaEstado = { online: boolean; marcha: Marcha; falla?: string | null; alarma?: string | null; desde?: number | null }
+export type Condicion = { prio: 'alta' | 'media' | 'baja' | 'invalido'; texto: string; desde: number | null }
+export type EntradaEstado = { online: boolean; marcha: Marcha; falla?: string | null; alarma?: string | null; media?: boolean; desde?: number | null }
 export type EstadoEquipoT = { pieza: Marcha; relleno: boolean; condicion: Condicion | null }
 
 export const TEXTO_MARCHA: Record<Marcha, string> = {
@@ -14,7 +17,7 @@ export function estadoEquipo(e: EntradaEstado): EstadoEquipoT {
   const desde = e.desde ?? null
   if (!e.online) return { pieza: e.marcha, relleno: false, condicion: { prio: 'invalido', texto: 'Sin comunicación', desde } }
   const condicion: Condicion | null = e.falla ? { prio: 'alta', texto: e.falla, desde }
-    : e.alarma ? { prio: 'baja', texto: e.alarma, desde } : null
+    : e.alarma ? { prio: e.media ? 'media' : 'baja', texto: e.alarma, desde } : null
   return { pieza: e.marcha, relleno: e.marcha === 'en-marcha' || e.marcha === 'cerrado', condicion }
 }
 
@@ -30,4 +33,11 @@ export function estadoDrive(
     alarma: alarma ?? null,
     desde,
   }
+}
+
+// Lo que agregan las alarmas registradas al estado en vivo: la hora de inicio y, si en vivo no hay condición, la más grave
+export function condicionVigente(d: { online: boolean; hasFault: boolean }, stale: boolean, alarma: string | null, vigentes: Alarm[]): { alarma: string | null; media: boolean; desde: number | null } {
+  const prio = !d.online || stale ? 'invalido' : d.hasFault ? 'alta' : null
+  const a = vigentes.find(x => prio ? prioridadAlarma(x.type) === prio : !['invalido', 'alta'].includes(prioridadAlarma(x.type)))
+  return { alarma: alarma ?? (prio || !a ? null : tipoLabel(a.type)), media: !prio && !!a && prioridadAlarma(a.type) === 'media', desde: a?.start ?? null }
 }
