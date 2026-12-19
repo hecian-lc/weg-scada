@@ -14,5 +14,7 @@ export async function apiJson<T = any>(path: string, init: RequestInit = {}): Pr
   const r = await authFetch(`${API_BASE}${path}`, { ...init, headers })
   const d = await r.json().catch(() => null)
   if (!r.ok) throw new ApiError(d?.error || `HTTP ${r.status}`, r.status, Array.isArray(d?.errors) ? d.errors : undefined)
+  // 2xx sin JSON (p. ej. el index.html que devuelve un proxy): error, no un null que rompa la vista
+  if (d === null) throw new ApiError('Respuesta inválida del servidor', r.status)
   return d as T
 }
