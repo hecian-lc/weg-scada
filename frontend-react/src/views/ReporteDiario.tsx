@@ -91,7 +91,7 @@ function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad(d.g
 function CampoTable({ title, heads, rows }: { title: string; heads: string[]; rows: string[][] }) {
   return (
     <Card className="p-4">
-      <p className="text-xs font-bold tracking-widest uppercase mb-3">{title}</p>
+      <h2 className="mb-3 text-[17px]">{title}</h2>
       <div className="overflow-auto">
         <table className="w-full border-collapse text-xs">
           <thead><tr className="border-b-2 border-border">
@@ -554,9 +554,7 @@ export default function DailyReport() {
       {/* Caudalímetros (módulo caudales) */}
       {showVol && summary!.flowmeters!.length > 0 && (
         <Card className="p-4">
-          <p className="text-xs font-bold tracking-widest uppercase mb-3">
-            Caudalímetros — volumen y caudal del día
-          </p>
+          <h2 className="mb-3 text-[17px]">Caudalímetros <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">volumen y caudal del día</span></h2>
           <div className="overflow-auto">
             <table className="w-full border-collapse text-xs">
               <thead>
@@ -614,9 +612,7 @@ export default function DailyReport() {
       {/* Medidores */}
       {(summary?.meters.length ?? 0) > 0 && (
         <Card className="p-4">
-          <p className="text-xs font-bold tracking-widest uppercase mb-3">
-            Medidores — energía y valores medios del día
-          </p>
+          <h2 className="mb-3 text-[17px]">Medidores <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">energía y valores medios del día</span></h2>
           <div className="overflow-auto">
             <table className="w-full border-collapse text-xs">
               <thead>
@@ -658,9 +654,7 @@ export default function DailyReport() {
       {/* Medidores — potencia por fase */}
       {(summary?.meters.length ?? 0) > 0 && (
         <Card className="p-4">
-          <p className="text-xs font-bold tracking-widest uppercase mb-3">
-            Medidores — potencia por fase <span className="normal-case font-normal">(kW, media / máx del día)</span>
-          </p>
+          <h2 className="mb-3 text-[17px]">Medidores · potencia por fase <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">kW, media y máximo del día</span></h2>
           <div className="overflow-auto">
             <table className="w-full border-collapse text-xs">
               <thead>

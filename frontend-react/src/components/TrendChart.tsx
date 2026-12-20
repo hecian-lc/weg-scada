@@ -273,9 +273,9 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
 
   return (
     <Card className={expanded ? 'p-4 fixed inset-0 z-50 rounded-none flex flex-col overflow-auto' : fill ? 'p-4 h-full flex flex-col' : 'p-4'}>
-      <div className="flex items-center justify-between mb-3 gap-2">
+      <div className="flex items-center justify-between mb-3 gap-2 max-sm:flex-wrap">
         <h3 className="text-xs font-bold tracking-widest uppercase truncate">{title}</h3>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 max-sm:w-full max-sm:flex-wrap">
           {xDomain && (
             <button onClick={resetZoom} title="Restablecer zoom" className={`${BTN} ${BTN_OFF}`}>
               <ZoomIn className="h-3 w-3" />SIN ZOOM
@@ -305,6 +305,8 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
               <Search className="h-3 w-3" />ANALIZAR
             </button>
           </div>
+          {/* en el celular, juntos a la derecha: el menú de exportar abre hacia la izquierda */}
+          <div className="flex items-center gap-1.5 max-sm:ml-auto">
           {displayData.length > 0 && (
             <div ref={expRef} className="relative">
               <button onClick={() => setMenuExp(v => !v)} aria-haspopup="menu" aria-expanded={menuExp}
@@ -329,6 +331,7 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
             {expanded ? <X className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
           {ovLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" aria-label="Cargando" />}
+          </div>
         </div>
       </div>
 

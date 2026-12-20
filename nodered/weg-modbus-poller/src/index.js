@@ -140,19 +140,20 @@ function syncDisabled() {
 // Publica "excedido" (retenido) solo cuando cambia el conjunto de excedidos.
 // Al volver a estar permitido, la publicación normal del equipo pisa el retenido.
 function syncExceded(exc) {
-  const key = exc.map((e) => e.topic).sort().join('|');
+  const key = exc.map((e) => JSON.stringify(e)).sort().join('|');
   if (key === excededKey) return;
   excededKey = key;
+  fueraKey = '';   // un equipo puede estar en los dos conjuntos: «fuera de servicio» se publica después y queda
   excededDrives.clear();
   excededMeters.clear();
   excededFlowmeters.clear();
   excededCampo.clear();
   const byKind = { meter: [excededMeters, meterStates], flowmeter: [excededFlowmeters, flowStates], reco: [excededCampo, campoStates], reg: [excededCampo, campoStates], gen: [excededCampo, campoStates], comm: [{ add() {} }, { delete: forgetComm }] };
-  for (const { topic, name, kind } of exc) {
+  for (const { topic, name, kind, type, site } of exc) {
     const [set, states] = byKind[kind] || [excededDrives, deviceStates];
     set.add(name);
     states.delete(name);
-    mqttClient.publish(topic, JSON.stringify({ name, ...(CAMPO[kind] ? { kind } : {}), online: false, license: 'excedido', ts: Date.now() }), { qos: 0, retain: true });
+    mqttClient.publish(topic, JSON.stringify({ name, type, site, ...(CAMPO[kind] ? { kind } : {}), online: false, license: 'excedido', ts: Date.now() }), { qos: 0, retain: true });
     console.log(`[LIC] ${name} excede la licencia — no se lee`);
   }
 }
@@ -161,12 +162,12 @@ function syncExceded(exc) {
 // la lectura normal del equipo pisa el retenido.
 function syncFueraServicio() {
   const fs = fueraServicioTopics(config);
-  const key = fs.map((e) => e.topic).sort().join('|');
+  const key = fs.map((e) => JSON.stringify(e)).sort().join('|');
   if (key === fueraKey) return;
   fueraKey = key;
-  for (const { topic, name, kind } of fs) {
+  for (const { topic, name, kind, type, site } of fs) {
     (kind === 'device' ? deviceStates : campoStates).delete(name);
-    mqttClient.publish(topic, JSON.stringify({ name, ...(kind === 'device' ? {} : { kind }), online: false, fueraServicio: true, ts: Date.now() }), { qos: 0, retain: true });
+    mqttClient.publish(topic, JSON.stringify({ name, type, site, ...(kind === 'device' ? {} : { kind }), online: false, fueraServicio: true, ts: Date.now() }), { qos: 0, retain: true });
     console.log(`[POLL] ${name} fuera de servicio — no se lee`);
   }
 }

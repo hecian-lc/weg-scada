@@ -94,6 +94,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     /* Tema claro ISA-101: gris neutro, el color queda para los estados */
     --background: 210 20% 97%;
     --foreground: 210 16% 10%;
@@ -164,6 +165,7 @@
   }
 
   .dark {
+    color-scheme: dark;  /* barras de desplazamiento y controles nativos */
     /* Tema oscuro grafito: los colores de la marca y del canvas (frames *Oscuro) */
     --background: 216 12% 8%;              /* #121417 */
     --foreground: 210 37% 97%;             /* #F4F7FA */

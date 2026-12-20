@@ -47,12 +47,15 @@ function topicsToClear(oldCfg, newCfg) {
   return out;
 }
 
+// Variador que no se lee: lleva tipo y sitio, que el portal usa para ordenarlo y dibujarlo.
+const sinLeer = (prefix, d) => ({ topic: `${prefix}/${sanitizeTopic(d.name)}`, name: d.name, kind: 'device', type: d.type, site: d.site });
+
 // Equipos habilitados que la licencia no deja leer: se publican como "excedido".
 function excededTopics(cfg, allowed) {
   const prefix = (cfg.mqtt && cfg.mqtt.topicPrefix) || 'weg/drives';
   const out = [];
   for (const d of cfg.devices || []) {
-    if (d.enabled !== false && !allowed.devices.has(d.name)) out.push({ topic: `${prefix}/${sanitizeTopic(d.name)}`, name: d.name, kind: 'device' });
+    if (d.enabled !== false && !allowed.devices.has(d.name)) out.push(sinLeer(prefix, d));
   }
   for (const name of activeMeters(cfg)) {
     if (!allowed.meters.has(name)) out.push({ topic: `weg/meters/${sanitizeTopic(name)}`, name, kind: 'meter' });
@@ -85,7 +88,7 @@ function pruneCampo(states, allowed) {
 function fueraServicioTopics(cfg) {
   const prefix = (cfg.mqtt && cfg.mqtt.topicPrefix) || 'weg/drives';
   const fs = (x) => x.enabled !== false && x.fueraServicio === true;
-  const out = (cfg.devices || []).filter(fs).map((d) => ({ topic: `${prefix}/${sanitizeTopic(d.name)}`, name: d.name, kind: 'device' }));
+  const out = (cfg.devices || []).filter(fs).map((d) => sinLeer(prefix, d));
   for (const kind of Object.keys(CAMPO)) {
     for (const x of (cfg[CAMPO[kind].list] || []).filter(fs)) out.push({ topic: `${CAMPO[kind].prefix}/${sanitizeTopic(x.name)}`, name: x.name, kind });
   }

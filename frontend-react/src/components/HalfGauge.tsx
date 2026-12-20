@@ -106,7 +106,7 @@ function HalfGauge({
         </span>
       </div>
       <div className={`relative mt-1.5 border border-border ${big ? 'h-3.5' : 'h-3'}`} style={{ background: 'var(--bar-track)' }} title={rangos}
-        role="meter" aria-label={label} aria-valuenow={shown} aria-valuemin={bipolar ? -1 : min} aria-valuemax={bipolar ? 1 : max}>
+        role="meter" aria-label={label} aria-valuenow={shown} aria-valuetext={vacio ? 'sin dato' : undefined} aria-valuemin={bipolar ? -1 : min} aria-valuemax={bipolar ? 1 : max}>
         {/* zonas en tonos suaves: normal sin color, alerta ámbar, alarma rojo */}
         {marcas && b.alerta.map(([a, c], i) => c > a && <div key={'a' + i} className="absolute inset-y-0" style={{ left: `${a}%`, width: `${c - a}%`, background: 'var(--zona-alerta)' }} />)}
         {marcas && b.alarma.map(([a, c], i) => c > a && <div key={'r' + i} className="absolute inset-y-0" style={{ left: `${a}%`, width: `${c - a}%`, background: 'var(--zona-alarma)' }} />)}
