@@ -127,10 +127,10 @@ export default function Unifilar() {
         <div className="ml-auto flex items-center gap-1.5">
           {dibujo.nodos.length > 0 && <Exportar area={area} rf={rf} titulo={dibujo.nombre} planta={planta} />}
           <button type="button" onClick={() => navigate(`/diagramas/${dibujo.id}?sala=1`)} title="Pantalla para dejar fija en un monitor"
-            className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[30px] text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent"><Monitor className="h-3.5 w-3.5" />Sala de control</button>
+            className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[30px] text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent"><Monitor className="h-3.5 w-3.5" />Sala de control</button>
           {puedeEditar && (
             <button type="button" onClick={() => setEditando(true)}
-              className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[30px] text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent"><Pencil className="h-3.5 w-3.5" />Editar</button>
+              className="inline-flex items-center gap-1 border border-border bg-background px-2.5 min-h-[30px] text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent"><Pencil className="h-3.5 w-3.5" />Editar</button>
           )}
         </div>
       </div>}

@@ -39,7 +39,7 @@ export const subtitulo = 'text-[11px] font-semibold uppercase tracking-wider tex
 function BotonEscanear({ cargando, onClick }: { cargando: boolean; onClick: () => void }) {
   return (
     <Button size="sm" variant="outline" disabled={cargando} onClick={onClick}>
-      {cargando ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanSearch className="h-4 w-4" />}ESCANEAR
+      {cargando ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanSearch className="h-4 w-4" />}Escanear
     </Button>
   )
 }
@@ -150,7 +150,7 @@ export function EscaneoAdam({ gw, bloqueado, pedir }: { gw: GatewayConfig; bloqu
             <span className="text-xs font-semibold">{plural(detectados.length, 'drive')} detectado{detectados.length !== 1 ? 's' : ''}</span>
             <Button size="sm" variant="outline" disabled={fullB || bloqueado || nuevas === 0}
               title={fullB ? limitMsg : bloqueado ? 'Guardá el gateway antes de crear las bombas' : undefined} onClick={pedirCrear}>
-              <Plus className="h-4 w-4" />CREAR {plural(nuevas, 'BOMBA')}
+              <Plus className="h-4 w-4" />Crear {plural(nuevas, 'bomba')}
             </Button>
           </div>
           {detectados.length === 0

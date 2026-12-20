@@ -1,3 +1,4 @@
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { memo } from 'react'
 import { Link } from 'react-router'
 import type { Drive } from '../types'
@@ -15,7 +16,7 @@ import { estado, RotuloMotor } from './MotorStrip'
 export default memo(function DriveTable({ drives, gaugeZones }: { drives: Drive[]; gaugeZones: Record<string, Record<string, Partial<GaugeZone>>> }) {
   const now = useNow()
   const sp = useConfigStore(s => s.config?.alarmSetpoints)
-  const th = 'font-medium px-3 py-2 border-b whitespace-nowrap'
+  const th = 'font-medium px-3 py-2 border-b max-xl:px-2'
   const filas = drives.map(d => {
     const stale = d.online && isStale(d._ts, now, d.pollMs)
     const cfw = d.type !== 'SSW900'
@@ -54,10 +55,10 @@ export default memo(function DriveTable({ drives, gaugeZones }: { drives: Drive[
           </li>
         ))}
       </ul>
-      <div className="hidden md:block overflow-x-auto">
+      <MarcoTabla className="hidden md:block">
         <table className="w-full min-w-[900px] table-fixed border-collapse text-[13px]">
           <thead>
-            <tr className="text-[11px] tracking-wider text-muted-foreground text-right">
+            <tr className="text-[11px] xl:tracking-wider text-muted-foreground text-right">
               <th scope="col" className={`${th} text-left w-[150px]`}>EQUIPO</th>
               <th scope="col" className={`${th} text-left w-[170px]`}>ESTADO</th>
               <th scope="col" className={th}>VELOC. rpm</th>
@@ -93,7 +94,7 @@ export default memo(function DriveTable({ drives, gaugeZones }: { drives: Drive[
             ))}
           </tbody>
         </table>
-      </div>
+      </MarcoTabla>
     </section>
   )
 })

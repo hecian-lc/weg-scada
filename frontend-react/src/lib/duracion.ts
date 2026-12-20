@@ -7,3 +7,10 @@ export function fmtDuracion(ms: number): string {
   if (h < 24) return `${h} h ${m % 60} min`
   return `${Math.floor(h / 24)} d ${h % 24} h`
 }
+
+// Desde cuándo: la hora si es de hoy; si no, con la fecha
+export const desdeTxt = (ms: number): string => {
+  const d = new Date(ms)
+  const hora = d.toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit', hour12: false })
+  return d.toDateString() === new Date().toDateString() ? hora : `${d.toLocaleDateString('es-PY', { day: '2-digit', month: '2-digit' })} ${hora}`
+}

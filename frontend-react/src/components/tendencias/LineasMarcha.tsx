@@ -20,7 +20,7 @@ function Fila({ name, label, ms, periodo }: { name: string; label: string; ms: n
   const conDatos = linea && linea.tramos.some(t => t.estado !== 'sin_datos' && t.estado !== 'sin_com')
   return (
     <div className="grid grid-cols-[80px_minmax(0,1fr)_70px] items-center gap-2.5 text-xs">
-      <span className="truncate font-semibold" title={label}>{label}</span>
+      <span className="font-semibold leading-tight">{label}</span>
       {error ? <span className="text-muted-foreground">No se pudo armar: {error}</span>
         : !linea ? <SkeletonBloque className="h-3" />
         : (

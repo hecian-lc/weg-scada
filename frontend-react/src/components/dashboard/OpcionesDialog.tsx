@@ -20,16 +20,16 @@ import GaugesOpciones from './GaugesOpciones'
 type Op = Record<string, unknown>
 
 const KPI_LABEL: Record<typeof KPI_IDS[number], string> = {
-  motores: 'MOTORES EN MARCHA', potencia: 'POTENCIA TOTAL', caudal: 'CAUDAL TOTAL', energia: 'ENERGÍA HOY',
-  kwhL: 'kWh / L', frecuencia: 'FRECUENCIA RED', perdida: 'PÉRDIDA',
+  motores: 'Motores en marcha', potencia: 'Potencia total', caudal: 'Caudal total', energia: 'Energía hoy',
+  kwhL: 'kWh / L', frecuencia: 'Frecuencia de red', perdida: 'Pérdida',
 }
 // Radix Select no admite value="": centinela para «el principal de la config»
 const PRINCIPAL = '__principal__'
 const filaCheck = 'flex items-center gap-2 text-sm normal-case tracking-normal font-normal text-foreground border rounded-sm px-3 py-2 cursor-pointer select-none'
 
-const IND_TXT: Record<string, string> = { costo: 'COSTO', kwh: 'ENERGÍA kWh', porLitro: 'COSTO POR LITRO', franjas: 'DESGLOSE POR FRANJA' }
-const CAMPO_TXT: Record<string, string> = { estado: 'ESTADO', corriente: 'CORRIENTE', potencia: 'POTENCIA', frecuencia: 'FRECUENCIA', horas: 'MARCHA HOY', energia: 'ENERGÍA HOY' }
-const COL_TXT: Record<string, string> = { caudal: 'CAUDAL', total: 'TOTALIZADOR', estado: 'ESTADO' }
+const IND_TXT: Record<string, string> = { costo: 'Costo', kwh: 'Energía kWh', porLitro: 'Costo por litro', franjas: 'Desglose por franja' }
+const CAMPO_TXT: Record<string, string> = { estado: 'Estado', corriente: 'Corriente', potencia: 'Potencia', frecuencia: 'Frecuencia', horas: 'Marcha hoy', energia: 'Energía hoy' }
+const COL_TXT: Record<string, string> = { caudal: 'Caudal', total: 'Totalizador', estado: 'Estado' }
 const grilla = 'grid gap-2 sm:grid-cols-2'
 
 // Alterna k en la lista respetando el orden de `todos`; nunca la deja vacía
@@ -42,7 +42,7 @@ function Marca({ etiqueta, checked, onChange }: { etiqueta: string; checked: boo
   return <Label className={filaCheck}><Checkbox checked={checked} onCheckedChange={onChange} />{etiqueta}</Label>
 }
 
-// Varios de una lista con «TODOS» (null = todos, también los que se agreguen después). No queda vacío.
+// Varios de una lista con «Todos» (null = todos, también los que se agreguen después). No queda vacío.
 function Todos({ etiqueta, todos, elegidos, onChange, rotulo = (x: string) => x }: {
   etiqueta: string; todos: string[]; elegidos: string[] | null; onChange: (v: string[] | null) => void; rotulo?: (x: string) => string
 }) {
@@ -53,7 +53,7 @@ function Todos({ etiqueta, todos, elegidos, onChange, rotulo = (x: string) => x 
   return (
     <Campo etiqueta={etiqueta}>
       <div className={grilla}>
-        <Marca etiqueta="TODOS" checked={elegidos === null} onChange={on => { if (on) onChange(null) }} />
+        <Marca etiqueta="Todos" checked={elegidos === null} onChange={on => { if (on) onChange(null) }} />
         {todos.map(x => <Marca key={x} etiqueta={rotulo(x)} checked={elegidos === null || elegidos.includes(x)} onChange={on => alt(x, on)} />)}
       </div>
     </Campo>
@@ -101,7 +101,7 @@ export default function OpcionesDialog({ item, sitios, onAplicar, onCancelar }: 
         <Select value={(o.medidor as string | null) ?? PRINCIPAL} onValueChange={v => set({ medidor: v === PRINCIPAL ? null : v })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value={PRINCIPAL}>PRINCIPAL</SelectItem>
+            <SelectItem value={PRINCIPAL}>Principal</SelectItem>
             {(config?.meters ?? []).map(m => <SelectItem key={m.name} value={m.name}>{nombreMedidor(config, m.name)}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -114,8 +114,8 @@ export default function OpcionesDialog({ item, sitios, onAplicar, onCancelar }: 
           <Select value={o.magnitud as string} onValueChange={v => set({ magnitud: v })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="potencia">POTENCIA</SelectItem>
-              {hasCaudales && <SelectItem value="caudal">CAUDAL</SelectItem>}
+              <SelectItem value="potencia">Potencia</SelectItem>
+              {hasCaudales && <SelectItem value="caudal">Caudal</SelectItem>}
             </SelectContent>
           </Select>
         </Campo>
@@ -145,7 +145,7 @@ export default function OpcionesDialog({ item, sitios, onAplicar, onCancelar }: 
     cuerpo = (
       <div className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Elegir etiqueta="Estilo" valor={o.estilo as string} opciones={[['arco', 'ARCO'], ['linea', 'LÍNEA']]} onChange={v => set({ estilo: v })} />
+          <Elegir etiqueta="Estilo" valor={o.estilo as string} opciones={[['arco', 'Arco'], ['linea', 'Línea']]} onChange={v => set({ estilo: v })} />
           <Elegir etiqueta="Tamaño" valor={o.tamano as string} opciones={[['S', 'S'], ['M', 'M'], ['L', 'L']]} onChange={v => set({ tamano: v })} />
         </div>
         <GaugesOpciones gauges={(o.gauges as Gauge[]) ?? []} onChange={gauges => set({ gauges })} />
@@ -177,7 +177,7 @@ export default function OpcionesDialog({ item, sitios, onAplicar, onCancelar }: 
               <SelectContent>{devs.map(d => <SelectItem key={d.name} value={d.name}>{d.name}{d.site ? ` · ${d.site}` : ''}</SelectItem>)}</SelectContent>
             </Select>
           </Campo>
-          <Elegir etiqueta="Vista" valor={o.vista as string} opciones={[['completa', 'TARJETA COMPLETA'], ['compacta', 'COMPACTA']]} onChange={v => set({ vista: v })} />
+          <Elegir etiqueta="Vista" valor={o.vista as string} opciones={[['completa', 'Tarjeta completa'], ['compacta', 'Compacta']]} onChange={v => set({ vista: v })} />
         </div>
         {o.vista === 'compacta' && (
           <Campo etiqueta="Valores">

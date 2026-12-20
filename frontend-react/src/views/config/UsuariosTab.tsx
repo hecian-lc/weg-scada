@@ -120,7 +120,7 @@ export default function UsuariosTab() {
         ))}
         acciones={
           <Button size="sm" onClick={() => setForm({ original: null, user: '', email: '', role: 'operador', pw: '', pw2: '' })}>
-            <Plus className="h-4 w-4" />AGREGAR USUARIO
+            <Plus className="h-4 w-4" />Agregar usuario
           </Button>
         }>
         <Table>
@@ -209,7 +209,7 @@ export default function UsuariosTab() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
-            <Button disabled={saving} onClick={save}>{form?.original === null ? 'AGREGAR' : 'GUARDAR'}</Button>
+            <Button disabled={saving} onClick={save}>{form?.original === null ? 'Agregar' : 'Guardar'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

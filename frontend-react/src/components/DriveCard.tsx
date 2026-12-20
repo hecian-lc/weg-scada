@@ -95,10 +95,10 @@ export default memo(function DriveCard({ d, gaugeZones, energyKwh, maxPowerKw, o
   return (
     <Card id={`drive-${d.name}`} className="overflow-hidden flex flex-col h-full scroll-mt-4" style={cardStyle}>
       {/* Header */}
-      <div className="flex items-center justify-between p-4 pb-2">
+      <div className="flex items-center justify-between gap-2 p-4 pb-2 max-md:flex-wrap">
         <div className="flex items-center gap-2 min-w-0">
           <IconoVariador className="h-5 w-5 text-muted-foreground shrink-0" />
-          <span className="font-bold text-base truncate">{d.displayName || d.name}</span>
+          <span className="font-bold text-base leading-tight">{d.displayName || d.name}</span>
           <VerEnUnifilar equipo={d.name} />
           <Badge variant="secondary" className="shrink-0">{d.type}</Badge>
         </div>
@@ -174,8 +174,8 @@ export default memo(function DriveCard({ d, gaugeZones, energyKwh, maxPowerKw, o
       <div className="flex-1" />
 
       {d.online && (
-        <div className="flex items-center justify-between px-4 pb-3 text-[10px] text-muted-foreground">
-          <div className="flex items-center gap-2 min-w-0 overflow-hidden whitespace-nowrap">
+        <div className="flex items-center justify-between gap-2 px-4 pb-3 text-[10px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 whitespace-nowrap">
             <span className="flex items-center gap-1" title="Horas en marcha hoy (desde 00:00)">
               <Clock className="h-3 w-3" />
               <span className="font-bold text-foreground">{typeof opHoursToday === 'number' ? fmt(opHoursToday, 1) : '—'} h marcha hoy</span>

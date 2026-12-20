@@ -8,7 +8,7 @@ export type Costos = {
 }
 export type ResumenCosto = { costo: number | null; kwh: number | null; porLitro: number | null; franjas: Franja[] }
 
-export const PERIODO_TXT: Record<string, string> = { hoy: 'HOY', ayer: 'AYER', '7d': '7 DÍAS', mes: 'MES EN CURSO', mes_anterior: 'MES ANTERIOR' }
+export const PERIODO_TXT: Record<string, string> = { hoy: 'Hoy', ayer: 'Ayer', '7d': '7 días', mes: 'Mes en curso', mes_anterior: 'Mes anterior' }
 
 // [desde, hasta) en días locales, como los períodos de Informes
 export function rangoPeriodo(p: string, ahora = new Date()): [string, string] {

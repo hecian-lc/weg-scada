@@ -1,11 +1,6 @@
 import { Estado } from './SimboloEstado'
+import { desdeTxt } from '../lib/duracion'
 import { TEXTO_MARCHA, type EstadoEquipoT } from '../lib/estadoEquipo'
-
-const desdeTxt = (ms: number) => {
-  const d = new Date(ms)
-  const hora = d.toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit', hour12: false })
-  return d.toDateString() === new Date().toDateString() ? hora : `${d.toLocaleDateString('es-PY', { day: '2-digit', month: '2-digit' })} ${hora}`
-}
 
 // Estado de equipo en dos piezas: la etiqueta de lo que hace (verde relleno en marcha o cerrado, contorno gris si
 // no) y, solo si hay algo anormal, la condición con su símbolo. Sin comunicación: «?» y desde cuándo; la etiqueta

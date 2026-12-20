@@ -9,7 +9,7 @@ export function SeccionConfig({ titulo, ayuda, acciones, children, className }: 
     <Card className={cn('p-4 space-y-3', className)}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-bold tracking-widest uppercase">{titulo}</h2>
-        {acciones && <div className="flex items-center gap-2">{acciones}</div>}
+        {acciones && <div className="flex flex-wrap items-center gap-2">{acciones}</div>}
       </div>
       {ayuda && <p className="text-xs text-muted-foreground">{ayuda}</p>}
       {children}

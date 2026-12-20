@@ -21,7 +21,7 @@ interface Props {
   suffix?: string     // etiqueta junto al valor (ej. 'i'/'c' inductivo/capacitivo)
   plain?: boolean     // sin coloración por umbrales
   stale?: boolean     // datos viejos: en gris
-  big?: boolean       // tamaño destacado (hero)
+  big?: boolean       // tamaño destacado
   escala?: boolean    // mínimo · banda normal · máximo debajo de la barra
   vacio?: boolean     // sin dato: «—» y sin barra
 }
@@ -87,8 +87,8 @@ function HalfGauge({
 
   return (
     <div className="text-left min-w-0">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider truncate">{label}</span>
+      <div className="flex items-baseline justify-between gap-1">
+        <span title={label} className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider truncate max-md:tracking-normal">{label}</span>
         <span
           className={`font-mono font-medium leading-none tabular-nums whitespace-nowrap px-1 ${big ? 'text-2xl' : 'text-lg'}`}
           style={nivel === 'ok'

@@ -1,3 +1,4 @@
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { useEffect, useState } from 'react'
 import { Mail, Send, Pause, Play, Pencil, Trash2, Loader2, Plus } from 'lucide-react'
 import { toast } from 'sonner'
@@ -105,11 +106,11 @@ export default function SuscripcionesInforme({ plantilla, nombre }: { plantilla:
         <h3 className="text-xs font-bold tracking-widest uppercase">Envío por correo</h3>
         <span className="text-[11px] text-muted-foreground">{mias.length ? `${mias.length} suscripción${mias.length > 1 ? 'es' : ''}` : 'sin suscripciones'}</span>
         <button type="button" onClick={() => { setError(''); setForm({ plantilla, frecuencia: 'mensual', dia: 1, hora: '07:00', periodo: null, destinatarios: '', activa: true }) }} className={`${CTRL} ml-auto`}>
-          <Plus className="h-3.5 w-3.5" />SUSCRIBIR
+          <Plus className="h-3.5 w-3.5" />Suscribir
         </button>
       </header>
       {mias.length > 0 && (
-        <div className="overflow-x-auto">
+        <MarcoTabla>
           <table className="w-full min-w-[820px] border-collapse text-[13px]">
             <thead>
               <tr className="text-[11px] tracking-wider text-muted-foreground">
@@ -133,9 +134,9 @@ export default function SuscripcionesInforme({ plantilla, nombre }: { plantilla:
                   <td className="px-3 py-2">
                     <div className="flex justify-end gap-1">
                       <button type="button" onClick={() => accion(s, 'enviar')} disabled={!!ocupado} className={CTRL} title="Mandar ahora el informe del período actual">
-                        {ocupado === s.id + 'enviar' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}ENVIAR AHORA
+                        {ocupado === s.id + 'enviar' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Enviar ahora
                       </button>
-                      <button type="button" onClick={() => accion(s, 'pausa')} disabled={!!ocupado} className={CTRL}>{s.activa ? <><Pause className="h-3.5 w-3.5" />PAUSAR</> : <><Play className="h-3.5 w-3.5" />REANUDAR</>}</button>
+                      <button type="button" onClick={() => accion(s, 'pausa')} disabled={!!ocupado} className={CTRL}>{s.activa ? <><Pause className="h-3.5 w-3.5" />Pausar</> : <><Play className="h-3.5 w-3.5" />Reanudar</>}</button>
                       <button type="button" onClick={() => { setError(''); setForm({ ...s, destinatarios: s.destinatarios.join(', ') }) }} aria-label="Editar suscripción" className={CTRL}><Pencil className="h-3.5 w-3.5" /></button>
                       <button type="button" onClick={() => accion(s, 'borrar')} disabled={!!ocupado} aria-label="Borrar suscripción" className={CTRL}><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
@@ -144,7 +145,7 @@ export default function SuscripcionesInforme({ plantilla, nombre }: { plantilla:
               ))}
             </tbody>
           </table>
-        </div>
+        </MarcoTabla>
       )}
 
       <Dialog open={!!form} onOpenChange={(o) => { if (!o) setForm(null) }}>
@@ -160,7 +161,7 @@ export default function SuscripcionesInforme({ plantilla, nombre }: { plantilla:
                 <div role="group" aria-label="Frecuencia" className="inline-flex border border-border">
                   {(['diaria', 'semanal', 'mensual'] as const).map(f => (
                     <button key={f} type="button" aria-pressed={form.frecuencia === f} onClick={() => setForm({ ...form, frecuencia: f })}
-                      className={`px-3 min-h-[32px] text-[11px] font-semibold tracking-wider ${form.frecuencia === f ? 'bg-foreground text-background' : 'bg-background text-muted-foreground hover:text-foreground'}`}>{f.toUpperCase()}</button>
+                      className={`px-3 min-h-[32px] text-xs font-medium ${form.frecuencia === f ? 'bg-foreground text-background' : 'bg-background text-muted-foreground hover:text-foreground'}`}>{f[0].toUpperCase() + f.slice(1)}</button>
                   ))}
                 </div>
               </div>
@@ -214,8 +215,8 @@ export default function SuscripcionesInforme({ plantilla, nombre }: { plantilla:
           <DialogFooter className="gap-2">
             <button type="button" onClick={() => setForm(null)} className={`${CTRL} min-h-[32px] px-3`}>Cancelar</button>
             <button type="button" onClick={guardar} disabled={ocupado === 'form'}
-              className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[32px] text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50">
-              {ocupado === 'form' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}GUARDAR
+              className="hlc-btn hlc-btn--primario">
+              {ocupado === 'form' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Guardar
             </button>
           </DialogFooter>
         </DialogContent>

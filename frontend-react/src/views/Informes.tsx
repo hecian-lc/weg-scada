@@ -1,3 +1,4 @@
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { useEffect, useState } from 'react'
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, LabelList } from 'recharts'
 import { Download, Loader2, FileSpreadsheet, Play, Plus, Pencil, Copy, Trash2 } from 'lucide-react'
@@ -66,7 +67,7 @@ function periodo(p: string): [string, string] {
   if (p === 'mes_anterior') return [aInput(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)), aInput(new Date(hoy.getFullYear(), hoy.getMonth(), 1))]
   return [aInput(hoy), aInput(man)]
 }
-const PERIODOS: [string, string][] = [['hoy', 'HOY'], ['ayer', 'AYER'], ['7d', '7 DÍAS'], ['mes', 'MES EN CURSO'], ['mes_anterior', 'MES ANTERIOR']]
+const PERIODOS: [string, string][] = [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['7d', '7 días'], ['mes', 'Mes en curso'], ['mes_anterior', 'Mes anterior']]
 
 const num = (v: Celda, d = 0) => (v == null || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }) : v)
 const fFecha = (iso: string) => new Date(iso).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
@@ -117,7 +118,7 @@ function Tabla({ t }: { t: NonNullable<Parte['tabla']> }) {
   return (
     <div>
       {t.titulo && <h4 className="text-[11px] font-bold tracking-widest uppercase text-muted-foreground mb-1.5">{t.titulo}</h4>}
-      <div className="overflow-x-auto border">
+      <MarcoTabla className="border">
         <table className="w-full border-collapse text-[13px]">
           <thead>
             <tr className="text-[11px] tracking-wider text-muted-foreground bg-muted/50">
@@ -130,7 +131,7 @@ function Tabla({ t }: { t: NonNullable<Parte['tabla']> }) {
           </tbody>
           {t.total && <tfoot><tr className="border-t-2 border-border">{t.total.map((v, k) => td(v, k, true))}</tr></tfoot>}
         </table>
-      </div>
+      </MarcoTabla>
     </div>
   )
 }
@@ -295,8 +296,8 @@ export default function Informes() {
         </label>
         <div className="ml-auto flex items-center gap-2">
           <button type="button" onClick={generar} disabled={cargando}
-            className="inline-flex items-center gap-1.5 px-3 min-h-[30px] text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50">
-            {cargando ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}{cargando ? 'CALCULANDO…' : 'GENERAR'}
+            className="hlc-btn hlc-btn--primario">
+            {cargando ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}{cargando ? 'Calculando…' : 'Generar'}
           </button>
           <button type="button" onClick={() => bajar('pdf')} disabled={!inf || bajando !== null} className={CTRL}>
             {bajando === 'pdf' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}PDF
@@ -314,7 +315,7 @@ export default function Informes() {
 
       {!inf && !cargando && !error && (
         <div className="bg-card border px-4 py-10 text-center text-sm text-muted-foreground">
-          Elegí el tipo de informe y el período, y tocá <strong className="text-foreground">GENERAR</strong>. Los períodos largos pueden tardar unos segundos la primera vez.
+          Elegí el tipo de informe y el período, y tocá <strong className="text-foreground">Generar</strong>. Los períodos largos pueden tardar unos segundos la primera vez.
         </div>
       )}
 

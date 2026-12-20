@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { apiJson } from '@/lib/api'
 import { PERIODO_TXT, rangoPeriodo, resumenCosto, type Costos, type ResumenCosto } from '@/lib/costo'
+import Chico from './Chico'
 import type { GadgetProps } from './GadgetMarco'
 
 const MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
@@ -40,8 +41,9 @@ function Valor({ etiqueta, valor, unidad }: { etiqueta: string; valor: string; u
 }
 
 // Costo de la energía por período (de summary.costos, igual que el informe de Costos), filtrable por sitio
-export default function Costo({ opciones }: GadgetProps<Op>) {
-  const { periodos, indicadores, sitios } = opciones
+export default function Costo({ opciones, chico }: GadgetProps<Op>) {
+  const { indicadores, sitios } = opciones
+  const periodos = chico ? opciones.periodos.slice(0, 1) : opciones.periodos // chico: el primero elegido
   const [datos, setDatos] = useState<Record<string, Dato>>({})
   const clave = JSON.stringify([periodos, sitios])
   useEffect(() => {
@@ -57,6 +59,11 @@ export default function Costo({ opciones }: GadgetProps<Op>) {
   const vals = Object.values(datos)
   if (vals.length && vals.every(d => d === 'sinTarifa'))
     return <p className="text-sm text-muted-foreground">Sin tarifas cargadas. Se cargan en <Link className="underline" to="/ajustes?tab=tarifas">Ajustes → Tarifas</Link>.</p>
+  if (chico) {
+    const d = datos[periodos[0]], periodo = PERIODO_TXT[periodos[0]]
+    if (d === undefined || typeof d === 'string') return <p className="text-sm text-muted-foreground">{d === undefined ? 'Calculando…' : 'No se pudo calcular.'}</p>
+    return <Chico valor={d.r.costo === null ? null : fmt(d.r.costo)} unidad={d.moneda} nota={{ texto: d.r.kwh === null ? periodo : `${periodo} · ${fmt(d.r.kwh)} kWh` }} />
+  }
   const ver = (k: string) => indicadores.includes(k)
 
   return (

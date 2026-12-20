@@ -1,5 +1,6 @@
 // Editor del mapa de registros de un reconectador / regulador / generador (spec §6.2).
 // Tabla editable por punto, con el valor en vivo al lado para validar contra el equipo.
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { useRef } from 'react'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
@@ -71,16 +72,16 @@ export function MapaEditor({ kind, protocolo, mapa, onChange, live, onRestore }:
   }
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold">Mapa de registros ({mapa.length})</span>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="ghost" onClick={onRestore}><RotateCcw className="h-3 w-3" />Restaurar mapa por defecto</Button>
           <Button size="sm" variant="outline" onClick={() => onChange([...mapa, dnp3 ? { key: KEYS[kind][0], obj: 'ai', addr: 0 } : { key: KEYS[kind][0], fc: 3, addr: 0, tipo: 'u16' }])}><Plus className="h-3 w-3" />Punto</Button>
         </div>
       </div>
       {dnp3 ? <p className="text-xs text-muted-foreground">Índice DNP3 (base 0) del punto en el equipo. bi/bo son sí/no; ctr/ai/ao son numéricos. Con «bit» o «valor» se deriva un sí/no de un valor numérico.</p>
       : <p className="text-xs text-muted-foreground">Dirección base 0: 0 = 40001 (fc 3) / 30001 (fc 4); fc 1/2 (coils / entradas discretas) usan tipo bool. «bit» (0–15), «nib» o «valor» solo con u16/s16.</p>}
-      <div className="overflow-x-auto">
+      <MarcoTabla>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-muted-foreground">
@@ -122,7 +123,7 @@ export function MapaEditor({ kind, protocolo, mapa, onChange, live, onRestore }:
             ))}
           </tbody>
         </table>
-      </div>
+      </MarcoTabla>
     </div>
   )
 }

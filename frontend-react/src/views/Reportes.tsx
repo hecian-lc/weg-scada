@@ -87,7 +87,7 @@ const SECTION_LABELS: Record<Section, string> = {
 
 type Tipo = 'bombas' | 'medidores' | 'caudal' | 'campo'
 const RESOLUCIONES: { v: 60 | 900 | 3600 | 86400; label: string }[] = [
-  { v: 60, label: '1 MIN' }, { v: 900, label: '15 MIN' }, { v: 3600, label: '1 H' }, { v: 86400, label: '1 DÍA' },
+  { v: 60, label: '1 min' }, { v: 900, label: '15 min' }, { v: 3600, label: '1 h' }, { v: 86400, label: '1 día' },
 ]
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -165,11 +165,11 @@ function ExportReport() {
     const t = Date.now(), d0 = new Date(); d0.setHours(0, 0, 0, 0); const hoy = d0.getTime()
     const mes = new Date(d0.getFullYear(), d0.getMonth(), 1).getTime()
     return [
-      { label: 'HOY', fn: () => rango(hoy, t) },
-      { label: 'AYER', fn: () => rango(hoy - 86400_000, hoy) },
-      { label: '24 H', fn: () => rango(t - 86400_000, t) },
-      { label: '7 DÍAS', fn: () => rango(t - 7 * 86400_000, t) },
-      { label: 'MES', fn: () => rango(mes, t) },
+      { label: 'Hoy', fn: () => rango(hoy, t) },
+      { label: 'Ayer', fn: () => rango(hoy - 86400_000, hoy) },
+      { label: '24 h', fn: () => rango(t - 86400_000, t) },
+      { label: '7 días', fn: () => rango(t - 7 * 86400_000, t) },
+      { label: 'Mes', fn: () => rango(mes, t) },
     ]
   })()
 
@@ -435,7 +435,7 @@ ${pie ? `<p style="margin-top:24px; font-size:9px; color:#888;">Powered by ${pie
             <div className="flex flex-wrap gap-1 mb-2" role="group" aria-label="Atajos de período">
               {atajos.map(a => (
                 <button key={a.label} type="button" onClick={a.fn}
-                  className="border border-border bg-background px-2 min-h-[28px] text-[11px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent">{a.label}</button>
+                  className="border border-border bg-background px-2 min-h-[28px] text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent">{a.label}</button>
               ))}
             </div>
             <div className="flex flex-col gap-2">
@@ -502,7 +502,7 @@ ${pie ? `<p style="margin-top:24px; font-size:9px; color:#888;">Powered by ${pie
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-bold tracking-widest uppercase">Bombas</p>
               <button type="button" onClick={() => setSelDrives(new Set())} disabled={selDrives.size === 0 || !selTipos.has('bombas')}
-                className="border border-border bg-background px-2 min-h-[24px] text-[10px] font-semibold tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-40">Todas</button>
+                className="border border-border bg-background px-2 min-h-[24px] text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-40">Todas</button>
             </div>
             <div className="flex flex-col gap-1">
               {driveList.map(d => (

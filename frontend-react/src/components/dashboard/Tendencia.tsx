@@ -6,6 +6,12 @@ import { useSeriesVentana, usarBuffer, windowSecDe, EN_VIVO, type DatosVentana }
 import { sumarRetenido, type P } from '@/lib/sumarSeries'
 import { aLps, UNIDAD_CAUDAL } from '@/lib/flow'
 import { colorMagnitud } from '@/lib/paleta'
+import { ultimoValor } from '@/lib/stale'
+import { num } from '@/lib/medidor'
+import { desdeTxt } from '@/lib/duracion'
+import { resumenSerie } from '@/lib/chico'
+import { useNow } from '@/lib/useNow'
+import Chico from './Chico'
 import type { GadgetProps } from './GadgetMarco'
 
 type Magnitud = 'potencia' | 'caudal'
@@ -32,7 +38,7 @@ function deBuffer<T extends { ts: number }>(m: Map<string, T[]>, campo: (p: T) =
 }
 
 // Potencia total de los motores (kW) o caudal total (L/s: caudalímetros + bombas con caudal manual)
-export default function Tendencia({ opciones }: GadgetProps<{ magnitud: Magnitud; ventanaH: 1 | 6 | 24 }>) {
+export default function Tendencia({ opciones, chico }: GadgetProps<{ magnitud: Magnitud; ventanaH: 1 | 6 | 24 }>) {
   const { magnitud, ventanaH } = opciones
   const { datos: influx, fallo } = useSeriesVentana(ventanaH, magnitud === 'potencia' ? TIPOS_POTENCIA : TIPOS_CAUDAL)
   const driveHistory = useDrivesStore(s => s.driveHistory)
@@ -61,8 +67,35 @@ export default function Tendencia({ opciones }: GadgetProps<{ magnitud: Magnitud
 
   const unit = magnitud === 'potencia' ? 'kW' : UNIDAD_CAUDAL
   const label = magnitud === 'potencia' ? 'Potencia total' : 'Caudal total'
+  const dec = magnitud === 'caudal' ? 1 : 0
+  const ahora = useNow(15_000)
+  // El buffer en memoria guarda unos pocos minutos: no es la ventana elegida
+  const periodo = buffer ? 'últimos minutos' : ventanaH === 1 ? 'última hora' : `últimas ${ventanaH} h`
+  const v = ultimoValor(data, 'v', ahora)  // sin datos todavía (o ninguno fresco): N/D
+  const res = useMemo(() => resumenSerie(data), [data])  // del período elegido
+  const marca = useMemo(() => res && res.max.v > res.min
+    ? { ...res.max, texto: `Máx. ${num(res.max.v, dec)} · ${desdeTxt(res.max.ts)}` } : undefined, [res, dec])
+  if (chico) return <Chico valor={v === null ? null : num(v, dec)} unidad={unit} nota={{ texto: res ? `Máx. ${num(res.max.v, dec)} ${unit} · ${periodo}` : 'Sin datos' }} />
   return (
-    <TrendChart title={`TENDENCIA · ${label} (${unit}) · ${ventanaH} H`} data={data} unit={unit} height={220} yDomain={['auto', 'auto']}
-      decimals={magnitud === 'caudal' ? 1 : 0} series={[{ key: 'v', label, color: colorMagnitud(magnitud) }]} />
+    <div className="@container h-full">
+      <div className="flex h-full flex-col gap-2 @lg:flex-row @lg:gap-5">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 @lg:w-40 @lg:flex-col @lg:items-start @lg:justify-center">
+          <span className={`whitespace-nowrap font-mono text-[34px] font-semibold leading-none tabular-nums @max-lg:text-[26px] ${v === null ? 'hlc-texto-invalido' : ''}`}>
+            {v === null ? 'N/D' : num(v, dec)}{v !== null && <span className="ml-1.5 font-sans text-sm font-medium text-muted-foreground">{unit}</span>}
+          </span>
+          {res && (
+            <dl className="flex gap-x-3 text-[13px] leading-snug @lg:grid @lg:grid-cols-[auto_1fr]">
+              {([['Máx.', res.max.v], ['Media', res.media], ['Mín.', res.min]] as const).map(([t, x]) => (
+                <div key={t} className="@lg:contents"><dt className="text-muted-foreground @max-lg:text-xs">{t}</dt><dd className="font-mono font-medium tabular-nums">{num(x, dec)}</dd></div>
+              ))}
+            </dl>
+          )}
+        </div>
+        <div className="min-h-0 min-w-0 flex-1">
+          <TrendChart title={`${label} (${unit}) · ${periodo}`} gadget={`${unit} · ${periodo}`} data={data} unit={unit} height={220} yDomain={['auto', 'auto']}
+            decimals={dec} series={[{ key: 'v', label, color: colorMagnitud(magnitud) }]} leyenda={false} marca={marca} />
+        </div>
+      </div>
+    </div>
   )
 }

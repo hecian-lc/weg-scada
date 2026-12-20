@@ -1,3 +1,4 @@
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { SkeletonTabla } from './ui/skeleton'
 import { Estado } from './SimboloEstado'
 import { prioridadAlarma } from '../lib/prioridadAlarma'
@@ -32,7 +33,7 @@ export default function EventosEquipo({ device }: { device: string }) {
         <h2 id="t-ev" className="text-xs font-bold tracking-widest">EVENTOS DEL EQUIPO · 7 DÍAS</h2>
         <Link to="/alarmas" className="ml-auto text-xs text-primary hover:underline">Ver todas las alarmas</Link>
       </header>
-      <div className="overflow-x-auto">
+      <MarcoTabla>
         <table className="w-full min-w-[640px] border-collapse text-[13px]">
           <thead>
             <tr className="text-[11px] tracking-wider text-muted-foreground text-left">
@@ -65,7 +66,7 @@ export default function EventosEquipo({ device }: { device: string }) {
             })}
           </tbody>
         </table>
-      </div>
+      </MarcoTabla>
     </section>
   )
 }

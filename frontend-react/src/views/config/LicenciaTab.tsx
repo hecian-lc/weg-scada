@@ -73,7 +73,7 @@ export default function LicenciaTab() {
           <div className="flex items-center gap-2">
             <code ref={idRef} className="flex-1 min-w-0 break-all rounded-sm border bg-muted px-2 py-1.5 font-mono text-sm select-all">{lic.installId || '—'}</code>
             <Button size="sm" variant="outline" onClick={copy} disabled={!lic.installId}>
-              <Copy className="h-4 w-4" />COPIAR
+              <Copy className="h-4 w-4" />Copiar
             </Button>
           </div>
         </Campo>
@@ -103,7 +103,7 @@ export default function LicenciaTab() {
           <div className="flex items-center justify-between gap-3 border-t pt-3">
             <span className="text-xs text-muted-foreground">Licencia del panel de licencias: los cambios llegan solos en hasta 6 h.</span>
             <Button size="sm" variant="outline" disabled={buscando} onClick={buscar}>
-              {buscando ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}BUSCAR ACTUALIZACIÓN
+              {buscando ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}Buscar actualización
             </Button>
           </div>
         )}
@@ -115,7 +115,7 @@ export default function LicenciaTab() {
           {error && <div role="alert" className="hlc-error text-sm">{error}</div>}
           <div className="flex justify-end">
             <Button size="sm" disabled={saving || !text.trim()} onClick={submit}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}GUARDAR LICENCIA
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}Guardar licencia
             </Button>
           </div>
         </SeccionConfig>

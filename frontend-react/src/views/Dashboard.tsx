@@ -9,7 +9,7 @@ import { useLicense } from '../store/license'
 import { usePrefs } from '../store/prefs'
 import { useAuthStore } from '../store/auth'
 import { useDailyStats } from '@/lib/useDailyEnergy'
-import { CATALOGO, tituloPropio, disponiblesParaAgregar, grillaDashboard, layoutEfectivo, paraPredeterminado, sitiosConfig, mover, moverA, nuevoItem, vecinoPorTecla, type Alto, type Ancho, type ItemGadget, type Layout, type TipoGadget } from '@/lib/gadgets'
+import { tituloPropio, disponiblesParaAgregar, grillaDashboard, layoutEfectivo, versionChica, paraPredeterminado, sitiosConfig, mover, moverA, nuevoItem, vecinoPorTecla, type Alto, type Ancho, type ItemGadget, type Layout, type TipoGadget } from '@/lib/gadgets'
 import { SkeletonVista } from '../components/ui/skeleton'
 import { Button } from '../components/ui/button'
 import { ConfirmarDialog } from '../components/ui/confirmar-dialog'
@@ -38,12 +38,13 @@ const Diagrama = lazy(() => import('../components/dashboard/Diagrama'))
 // Las opciones ya vienen saneadas por el catálogo con la forma que espera cada gadget
 const GADGETS = { alarmas: Alarmas, kpis: Indicadores, bombas: Bombas, medidor: Medidor, generadores: Generadores, tendencia: Tendencia, misGrafico: MisGrafico, gauges: Gauges, costo: Costo, bomba: Bomba, caudales: Caudales, diagrama: Diagrama, comunicaciones: Comunicaciones, demanda: Demanda, regulRecos: RegulRecos } as unknown as
   Record<TipoGadget, ComponentType<GadgetProps<Record<string, unknown>>>>
-// Sin tarjeta del Dashboard: conservan su aspecto actual o ya traen su propia tarjeta con título
-const SIN_MARCO = new Set<TipoGadget>(['alarmas', 'kpis', 'bombas', 'medidor', 'tendencia', 'misGrafico'])
-// Clases literales: Tailwind solo genera las que ve escritas. En el celular todo va a 12 columnas y alto automático.
+// El contenido llega a los bordes del marco
+const SIN_RELLENO = new Set<TipoGadget>(['alarmas', 'kpis'])
+// Clases literales: Tailwind solo genera las que ve escritas. En el celular, alto automático y 12 columnas; los
+// chicos van de a dos por fila (al personalizar no: la barra de edición no entra en media pantalla).
 const COLS: Record<Ancho, string> = { 3: 'md:col-span-3', 6: 'md:col-span-6', 9: 'md:col-span-9', 12: 'md:col-span-12' }
 const FILAS: Record<Alto, string> = { 1: 'md:row-span-1', 2: 'md:row-span-2', 3: 'md:row-span-3', 4: 'md:row-span-4' }
-const celda = (it: ItemGadget) => `col-span-12 ${COLS[it.ancho]} ${FILAS[it.alto]} min-w-0 min-h-0`
+const celda = (it: ItemGadget, editando: boolean) => `${versionChica(it) && !editando ? 'col-span-6' : 'col-span-12'} ${COLS[it.ancho]} ${FILAS[it.alto]} min-w-0 min-h-0`
 const lista = (s: string) => (s ? s.split('\n') : [])
 const INSTRUCCIONES = { draggable: 'Para mover un gadget, presioná Espacio o Enter, usá las flechas y volvé a presionar Espacio o Enter para soltarlo; Escape cancela.' }
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -178,9 +179,10 @@ export default function Dashboard() {
   const contenido = (it: ItemGadget) => {
     const G = GADGETS[it.tipo]
     return (
-      <GadgetMarco titulo={tituloPropio(it.opciones) || CATALOGO[it.tipo].titulo} sinMarco={SIN_MARCO.has(it.tipo)} encabezado={!!tituloPropio(it.opciones)}>
+      <GadgetMarco titulo={tituloGadget(it)} sinRelleno={SIN_RELLENO.has(it.tipo)}
+        sinTitulo={it.alto === 1 && (editando || (it.tipo === 'kpis' && it.ancho < 12 && !tituloPropio(it.opciones)))}>
         <Suspense fallback={<div className="text-sm text-muted-foreground">Cargando…</div>}>
-          <G opciones={it.opciones ?? {}} editando={editando} />
+          <G opciones={it.opciones ?? {}} editando={editando} chico={versionChica(it)} />
         </Suspense>
       </GadgetMarco>
     )
@@ -204,16 +206,15 @@ export default function Dashboard() {
 
         {!editando ? (
           <div className={grillaDashboard(false)}>
-            {/* Un gadget sin nada que mostrar (p. ej. sin alarmas) no deja hueco: su envoltorio queda vacío */}
-            {/* Alarmas sin alarmas no se dibuja (con título propio, el título solo dejaría un hueco) */}
-            {items.filter(it => it.tipo !== 'alarmas' || hayAlarmas).map(it => <div key={it.id} className={`${celda(it)} [&:has(>:empty)]:hidden`}>{contenido(it)}</div>)}
+            {/* Un gadget sin nada que mostrar no deja hueco: se oculta si el cuerpo del marco queda vacío */}
+            {items.filter(it => it.tipo !== 'alarmas' || hayAlarmas).map(it => <div key={it.id} className={`${celda(it, false)} [&:has([data-cuerpo]:empty)]:hidden`}>{contenido(it)}</div>)}
           </div>
         ) : (
           <DndContext sensors={sensors} collisionDetection={colision} onDragStart={() => { destinoTeclado.current = null }} onDragCancel={() => { destinoTeclado.current = null }} onDragEnd={e => { destinoTeclado.current = null; alSoltar(e) }} accessibility={{ announcements, screenReaderInstructions: INSTRUCCIONES }}>
             <SortableContext items={items.map(it => it.id)} strategy={rectSortingStrategy}>
               <div data-grilla className={`${grillaDashboard(true)} grilla-edicion`}>
                 {items.map((it, i) => (
-                  <EdicionGadget key={it.id} item={it} className={celda(it)}
+                  <EdicionGadget key={it.id} item={it} className={celda(it, true)}
                     primero={i === 0} ultimo={i === items.length - 1} conOpciones
                     onMover={d => ed.set(v => mover(v, it.id, d))} onTamano={t => cambiar(it.id, x => ({ ...x, ...t }))}
                     onOpciones={() => setOpciones(it)} onQuitar={() => cambiar(it.id, () => null)}>
@@ -225,7 +226,7 @@ export default function Dashboard() {
           </DndContext>
         )}
 
-        {editando && items.length === 0 && <p className="text-sm text-muted-foreground">Todavía no hay gadgets. Usá «AGREGAR GADGET».</p>}
+        {editando && items.length === 0 && <p className="text-sm text-muted-foreground">Todavía no hay gadgets. Usá «Agregar gadget».</p>}
         {ed.sucio && (
           <div className="sticky bottom-0 bg-background pb-3">
             <BarraGuardado sucio guardando={guardando} onDescartar={ed.descartar} onGuardar={guardar} />

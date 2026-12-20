@@ -7,6 +7,7 @@
  * POST /api/alarms/ack {device,type,start} y POST /api/alarms/ack-todas.
  */
 
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { useCallback, useEffect, useMemo, useState, useDeferredValue } from 'react'
 import { Download, Loader2, RefreshCw } from 'lucide-react'
 import { Estado } from '../components/SimboloEstado'
@@ -178,7 +179,7 @@ export default function Alarmas() {
               )
             })}
           </ul>
-          <div className="hidden md:block overflow-x-auto">
+          <MarcoTabla className="hidden md:block">
             <table className="w-full min-w-[1120px] table-fixed border-collapse text-[13px]">
               <thead>
                 <tr className="text-xs text-muted-foreground">
@@ -211,7 +212,7 @@ export default function Alarmas() {
                 })}
               </tbody>
             </table>
-          </div>
+          </MarcoTabla>
         </>)}
       </section>
 
@@ -242,7 +243,7 @@ export default function Alarmas() {
         {!error && !loading && history === historyNuevo && history.length === 0 ? (
           <div className="px-3 py-4 text-sm text-muted-foreground">Sin alarmas en el rango.</div>
         ) : (
-          <div className="overflow-x-auto">
+          <MarcoTabla>
             <table className="w-full min-w-[1240px] table-fixed border-collapse text-[13px]">
               <thead>
                 <tr className="text-xs text-muted-foreground">
@@ -269,7 +270,7 @@ export default function Alarmas() {
                 })}
               </tbody>
             </table>
-          </div>
+          </MarcoTabla>
         )}
       </section>
     </div>

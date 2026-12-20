@@ -87,7 +87,7 @@ function SmtpSection({ cfg, onGuardado }: { cfg: SmtpCfg; onGuardado: (c: SmtpCf
       acciones={
         <Button size="sm" variant="outline" disabled={testing || ed.sucio} onClick={test}
           title={ed.sucio ? 'Guardá los cambios antes de probar' : undefined}>
-          {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}ENVIAR PRUEBA
+          {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}Enviar prueba
         </Button>
       }>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

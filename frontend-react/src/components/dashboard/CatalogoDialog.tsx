@@ -18,7 +18,7 @@ export default function CatalogoDialog({ open, disponibles, onAgregar, onCerrar 
           {disponibles.map(d => (
             <Button key={d.tipo} variant="outline" className="justify-between" disabled={d.deshabilitado} onClick={() => onAgregar(d.tipo)}>
               {CATALOGO[d.tipo].titulo}
-              {d.deshabilitado && <span className="text-muted-foreground">{d.tipo === 'misGrafico' ? 'SIN GRÁFICOS' : 'YA ESTÁ'}</span>}
+              {d.deshabilitado && <span className="text-muted-foreground">{d.tipo === 'misGrafico' ? 'Sin gráficos' : 'Ya está'}</span>}
             </Button>
           ))}
         </div>

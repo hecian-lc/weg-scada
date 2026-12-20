@@ -22,7 +22,7 @@ const ESTADOS: Record<string, { txt: string; bg: string; patron?: boolean }> = {
   sin_com: { txt: 'Sin comunicación', bg: 'var(--st-com)', patron: true },
   sin_datos: { txt: 'Sin datos', bg: 'transparent' },
 }
-const RANGOS = [{ id: '24h', label: '24 H', ms: 864e5 }, { id: '7d', label: '7 D', ms: 7 * 864e5 }, { id: '30d', label: '30 D', ms: 30 * 864e5 }]
+const RANGOS = [{ id: '24h', label: '24 h', ms: 864e5 }, { id: '7d', label: '7 días', ms: 7 * 864e5 }, { id: '30d', label: '30 días', ms: 30 * 864e5 }]
 
 const fFecha = (t: number, conDia: boolean) => new Date(t).toLocaleString('es-AR', conDia ? { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false } : { hour: '2-digit', minute: '2-digit', hour12: false })
 const fDur = (h: number) => (h >= 24 ? `${(h / 24).toLocaleString('es-AR', { maximumFractionDigits: 1 })} d` : h >= 1 ? `${h.toLocaleString('es-AR', { maximumFractionDigits: 1 })} h` : `${Math.round(h * 60)} min`)
@@ -80,7 +80,7 @@ export default function LineaEstados({ name, motor = true }: { name: string; mot
         <div role="group" aria-label="Período" className="ml-auto inline-flex border border-border">
           {RANGOS.map(r => (
             <button key={r.id} type="button" aria-pressed={r.id === rango.id} onClick={() => setRango(r)}
-              className={`px-2.5 min-h-[28px] text-[11px] font-semibold tracking-wider ${r.id === rango.id ? 'bg-foreground text-background' : 'bg-background text-muted-foreground hover:text-foreground'}`}>{r.label}</button>
+              className={`px-2.5 min-h-[28px] text-xs font-medium ${r.id === rango.id ? 'bg-foreground text-background' : 'bg-background text-muted-foreground hover:text-foreground'}`}>{r.label}</button>
           ))}
         </div>
       </header>

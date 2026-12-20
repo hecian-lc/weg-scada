@@ -130,7 +130,7 @@ export function CampoSection({ kind }: { kind: CampoKind }) {
   return (
     <SeccionConfig titulo={`${TITULO[kind]} (${list.length})`} acciones={
       <Button size="sm" disabled={fullB} title={fullB ? limitMsg : undefined} onClick={() => { setOrig(null); setForm(nuevo()) }}>
-        <Plus className="h-4 w-4" />AGREGAR {SINGULAR[kind].toUpperCase()}
+        <Plus className="h-4 w-4" />Agregar {SINGULAR[kind].toLowerCase()}
       </Button>
     }>
       <Table>
@@ -183,7 +183,7 @@ export function CampoSection({ kind }: { kind: CampoKind }) {
                 </Select>
               </div>
             </div>
-            <div className={`grid gap-3 ${form.protocolo === 'dnp3' ? 'grid-cols-4' : 'grid-cols-3'}`}>
+            <div className={`grid gap-3 ${form.protocolo === 'dnp3' ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3'}`}>
               <div><Label>IP</Label><Input className="font-mono" value={form.ip} onChange={(e) => setForm({ ...form, ip: e.target.value })} placeholder="192.168.10.x" /></div>
               <div><Label>Puerto</Label><Input type="number" value={form.port ?? (form.protocolo === 'dnp3' ? 20000 : 502)} onChange={(e) => setForm({ ...form, port: +e.target.value })} /></div>
               {form.protocolo === 'dnp3' ? <>

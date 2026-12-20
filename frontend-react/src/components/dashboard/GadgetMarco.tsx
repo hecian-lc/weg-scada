@@ -1,44 +1,60 @@
-// Marco común de los gadgets del Dashboard: tarjeta con título de sección (opcional) y un error
+// Marco común de los gadgets del Dashboard: título, contexto y línea arriba, cuerpo abajo, y un error
 // boundary para que un gadget roto no tire el Dashboard. También los datos compartidos entre gadgets.
-import { Component, createContext, useContext, type ReactNode } from 'react'
+import { Component, createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Card } from '../ui/card'
 import type { Drive, Meter } from '../../types'
 import type { DailyStat } from '@/lib/useDailyEnergy'
 
-export type GadgetProps<O> = { opciones: O; editando: boolean }
+// chico: 0 = versión completa; 1 = número y nota (3 × 1); 2 = número, nota y detalle (3 × 2). Ver `versionChica`
+export type GadgetProps<O> = { opciones: O; editando: boolean; chico: 0 | 1 | 2 }
 
 // Calculado una vez en el Dashboard (useDailyStats consulta la API: no repetirlo por gadget)
 export type DatosDashboard = { driveList: Drive[]; meterList: Meter[]; daily: Map<string, DailyStat> }
 export const DatosDashboardCtx = createContext<DatosDashboard>({ driveList: [], meterList: [], daily: new Map() })
 export const useDatosDashboard = () => useContext(DatosDashboardCtx)
 
-// Anatomía común: título en una línea y cuerpo que llena el alto de la celda (con scroll si no entra)
-export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return (
-    <Card className="p-3 h-full min-h-0 flex flex-col gap-2">
-      <h2 className="truncate text-xs font-bold tracking-widest uppercase">{titulo}</h2>
-      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
-    </Card>
-  )
+// Lugares del encabezado que completa cada gadget desde su contenido
+const EncabezadoCtx = createContext<{ contexto: HTMLElement | null; acciones: HTMLElement | null }>({ contexto: null, acciones: null })
+// Contexto al lado del título (texto corto: conteo, período, equipo) y acciones a la derecha (enlace, controles)
+export function Encabezado({ contexto, acciones }: { contexto?: ReactNode; acciones?: ReactNode }) {
+  const lugar = useContext(EncabezadoCtx)
+  return <>
+    {lugar.contexto && contexto && createPortal(contexto, lugar.contexto)}
+    {lugar.acciones && acciones && createPortal(acciones, lugar.acciones)}
+  </>
 }
+// Enlace de las acciones del encabezado
+export const ENLACE = 'text-xs text-muted-foreground hover:text-foreground hover:underline'
 
-const Fallo = () => <p className="text-sm text-muted-foreground">No se pudo mostrar este gadget.</p>
-
-class Boundary extends Component<{ titulo: string; children: ReactNode }, { error: boolean }> {
+class Boundary extends Component<{ children: ReactNode }, { error: boolean }> {
   state = { error: false }
   static getDerivedStateFromError() { return { error: true } }
   render() {
-    if (!this.state.error) return this.props.children
-    return <Seccion titulo={this.props.titulo}><Fallo /></Seccion>
+    return this.state.error ? <p className="text-sm text-muted-foreground">No se pudo mostrar este gadget.</p> : this.props.children
   }
 }
 
-// `sinMarco`: el contenido se dibuja tal cual (alarmas, indicadores y los que ya traen su propia tarjeta
-// con título: línea de bombeo, medición, gráficos). El título se usa igual si el gadget falla.
-// `encabezado`: el usuario le puso título propio a un gadget sin marco → se dibuja arriba.
-export default function GadgetMarco({ titulo, sinMarco, encabezado, children }: { titulo: string; sinMarco?: boolean; encabezado?: boolean; children: ReactNode }) {
-  const cuerpo = !sinMarco ? <Seccion titulo={titulo}>{children}</Seccion>
-    : encabezado ? <div className="flex h-full min-h-0 flex-col gap-2"><h2 className="truncate text-xs font-bold tracking-widest uppercase">{titulo}</h2><div className="min-h-0 flex-1 overflow-auto">{children}</div></div>
-    : <div className="h-full min-h-0 overflow-auto empty:hidden">{children}</div>
-  return <Boundary titulo={titulo}>{cuerpo}</Boundary>
+// `sinTitulo`: en una fila de alto no entran el encabezado y el contenido (indicadores angostos, y al personalizar,
+// donde el título ya está en la barra). `sinRelleno`: el contenido llega a los bordes (listas, indicadores).
+// Con scroll si el contenido no entra. Un cuerpo vacío (data-cuerpo:empty) oculta la celda: ver Dashboard.
+export default function GadgetMarco({ titulo, sinTitulo, sinRelleno, children }: { titulo: string; sinTitulo?: boolean; sinRelleno?: boolean; children: ReactNode }) {
+  const [contexto, setContexto] = useState<HTMLElement | null>(null)
+  const [acciones, setAcciones] = useState<HTMLElement | null>(null)
+  const lugar = useMemo(() => ({ contexto, acciones }), [contexto, acciones])
+  return (
+    <Card className="flex h-full min-h-0 flex-col">
+      {!sinTitulo && (
+        // z-10: el menú de exportar del gráfico se abre sobre el cuerpo
+        <header className="@container relative z-10 flex h-10 shrink-0 max-md:h-11 pointer-coarse:h-11 items-center gap-2 border-b px-3.5">
+          <h2 className="truncate text-[17px] font-semibold leading-tight" title={titulo}>{titulo}</h2>
+          <div ref={setContexto} className="min-w-0 flex-1 truncate text-xs text-muted-foreground" />
+          <div ref={setAcciones} className="flex shrink-0 items-center gap-2 empty:hidden" />
+        </header>
+      )}
+      <div data-cuerpo className={`min-h-0 flex-1 overflow-auto ${sinRelleno ? '' : 'px-3.5 py-2.5'}`}>
+        <EncabezadoCtx.Provider value={lugar}><Boundary>{children}</Boundary></EncabezadoCtx.Provider>
+      </div>
+    </Card>
+  )
 }

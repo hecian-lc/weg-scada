@@ -1,14 +1,15 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { MarcoTabla } from './marco-tabla'
 
 // Tabla de la marca HECIAN LC (.hlc-tabla dentro de .hlc-tabla-marco): encabezado en versalitas de 11 px atenuado,
-// filas con divisor y resaltado al pasar; el marco desplaza en horizontal, nunca la página.
+// filas con divisor y resaltado al pasar; si no entra, las filas pasan a fichas (MarcoTabla).
 // Fila seleccionada: data-state="selected" o aria-selected.
 export const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="hlc-tabla-marco">
+    <MarcoTabla className="hlc-tabla-marco">
       <table ref={ref} className={cn('hlc-tabla caption-bottom', className)} {...props} />
-    </div>
+    </MarcoTabla>
   )
 )
 Table.displayName = 'Table'

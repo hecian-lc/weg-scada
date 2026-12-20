@@ -52,9 +52,9 @@ const nombres = (v: unknown): string[] | null => {
 }
 
 export const CATALOGO: Record<TipoGadget, Entrada> = {
-  alarmas: { titulo: 'ALARMAS ACTIVAS', min: { ancho: 6, alto: 1 }, defecto: { ancho: 12, alto: 2 }, multiple: false, sanear: () => ({}) },
+  alarmas: { titulo: 'Alarmas activas', min: { ancho: 6, alto: 1 }, defecto: { ancho: 12, alto: 2 }, multiple: false, sanear: () => ({}) },
   kpis: {
-    titulo: 'INDICADORES',
+    titulo: 'Indicadores',
     min: { ancho: 3, alto: 1 },
     defecto: { ancho: 12, alto: 1 },
     multiple: false,
@@ -65,8 +65,8 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
     },
   },
   bombas: {
-    titulo: 'BOMBAS POR SITIO',
-    min: { ancho: 6, alto: 2 },
+    titulo: 'Bombas por sitio',
+    min: { ancho: 3, alto: 1 },
     defecto: { ancho: 6, alto: 3 },
     multiple: false,
     sanear: (o, ctx) => {
@@ -76,8 +76,8 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
     },
   },
   medidor: {
-    titulo: 'MEDIDOR',
-    min: { ancho: 3, alto: 2 },
+    titulo: 'Medidor',
+    min: { ancho: 3, alto: 1 },
     defecto: { ancho: 6, alto: 2 },
     modulo: 'medidores',
     multiple: true,
@@ -87,16 +87,16 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
     },
   },
   generadores: {
-    titulo: 'GENERADORES',
-    min: { ancho: 6, alto: 2 },
+    titulo: 'Generadores',
+    min: { ancho: 3, alto: 1 },
     defecto: { ancho: 6, alto: 2 },
     modulo: 'generadores',
     multiple: false,
     sanear: () => ({}),
   },
   tendencia: {
-    titulo: 'TENDENCIA',
-    min: { ancho: 3, alto: 2 },
+    titulo: 'Tendencia',
+    min: { ancho: 3, alto: 1 },
     defecto: { ancho: 9, alto: 2 },
     multiple: true,
     sanear: (o, ctx) => {
@@ -108,7 +108,7 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
     },
   },
   misGrafico: {
-    titulo: 'MIS GRÁFICOS',
+    titulo: 'Mis gráficos',
     min: { ancho: 3, alto: 2 },
     defecto: { ancho: 6, alto: 2 },
     multiple: true,
@@ -119,7 +119,7 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
     },
   },
   gauges: {
-    titulo: 'GAUGES',
+    titulo: 'Gauges',
     min: { ancho: 3, alto: 1 },
     defecto: { ancho: 3, alto: 2 },
     multiple: true,
@@ -134,8 +134,8 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
     },
   },
   costo: {
-    titulo: 'COSTO DE ENERGÍA',
-    min: { ancho: 3, alto: 2 },
+    titulo: 'Costo de energía',
+    min: { ancho: 3, alto: 1 },
     defecto: { ancho: 3, alto: 2 },
     multiple: true,
     sanear: (o, ctx) => {
@@ -149,7 +149,7 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
     },
   },
   bomba: {
-    titulo: 'BOMBA',
+    titulo: 'Bomba',
     min: { ancho: 3, alto: 2 },
     defecto: { ancho: 3, alto: 2 },
     multiple: true,
@@ -163,12 +163,12 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
       }
     },
   },
-  diagrama: { titulo: 'DIAGRAMA UNIFILAR', min: { ancho: 6, alto: 2 }, defecto: { ancho: 6, alto: 4 }, modulo: 'unifilar', multiple: false, sanear: () => ({}) },
-  comunicaciones: { titulo: 'COMUNICACIONES', min: { ancho: 6, alto: 1 }, defecto: { ancho: 6, alto: 2 }, modulo: 'comunicaciones', multiple: false, sanear: () => ({}) },
-  demanda: { titulo: 'DEMANDA Y ENERGÍA', min: { ancho: 3, alto: 2 }, defecto: { ancho: 6, alto: 2 }, modulo: 'medidores', multiple: false, sanear: () => ({}) },
-  regulRecos: { titulo: 'REGULADORES Y RECONECTADORES', min: { ancho: 6, alto: 2 }, defecto: { ancho: 6, alto: 2 }, modulo: 'unifilar', multiple: false, sanear: () => ({}) },
+  diagrama: { titulo: 'Diagrama unifilar', min: { ancho: 6, alto: 2 }, defecto: { ancho: 6, alto: 4 }, modulo: 'unifilar', multiple: false, sanear: () => ({}) },
+  comunicaciones: { titulo: 'Comunicaciones', min: { ancho: 3, alto: 1 }, defecto: { ancho: 6, alto: 2 }, modulo: 'comunicaciones', multiple: false, sanear: () => ({}) },
+  demanda: { titulo: 'Demanda y energía', min: { ancho: 3, alto: 1 }, defecto: { ancho: 6, alto: 2 }, modulo: 'medidores', multiple: false, sanear: () => ({}) },
+  regulRecos: { titulo: 'Reguladores y reconectadores', min: { ancho: 6, alto: 2 }, defecto: { ancho: 6, alto: 2 }, modulo: 'unifilar', multiple: false, sanear: () => ({}) },
   caudales: {
-    titulo: 'CAUDALES',
+    titulo: 'Caudales',
     min: { ancho: 6, alto: 2 },
     defecto: { ancho: 6, alto: 2 },
     modulo: 'caudales',
@@ -183,6 +183,12 @@ export const CATALOGO: Record<TipoGadget, Entrada> = {
     },
   },
 }
+
+// Versión chica (3 columnas): hasta qué alto la usa cada tipo. Con 1 fila, número y nota; con 2, suma un detalle.
+// Costo, Demanda y Tendencia en 3 × 2 siguen con su contenido completo.
+const CHICO_HASTA: Partial<Record<TipoGadget, 1 | 2>> = { bombas: 2, medidor: 2, generadores: 2, comunicaciones: 2, tendencia: 1, costo: 1, demanda: 1 }
+export const versionChica = (it: Pick<ItemGadget, 'tipo' | 'ancho' | 'alto'>): 0 | 1 | 2 =>
+  it.ancho === 3 && it.alto <= (CHICO_HASTA[it.tipo] ?? 0) ? (it.alto as 1 | 2) : 0
 
 // Título propio de cualquier gadget (vacío = el del catálogo)
 export const tituloPropio = (o: unknown): string => {

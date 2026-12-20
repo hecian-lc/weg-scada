@@ -47,8 +47,8 @@ export default function Maniobra({ nodo, dibujo, nombre, onClose }: { nodo: Nodo
         <DialogFooter className="gap-2">
           <button type="button" onClick={onClose} className="hlc-btn hlc-btn--secundario max-md:[--alto:44px]">Cancelar</button>
           <button type="button" onClick={confirmar} disabled={guardando}
-            className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[32px] text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50">
-            {guardando && <Loader2 className="h-3.5 w-3.5 animate-spin" />}MARCAR {nuevo}
+            className="hlc-btn hlc-btn--primario">
+            {guardando && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Marcar {nuevo.toLowerCase()}
           </button>
         </DialogFooter>
       </DialogContent>

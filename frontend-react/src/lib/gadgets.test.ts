@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sanearLayout, layoutEfectivo, mover, moverA, nuevoItem, disponiblesParaAgregar, vecinoPorTecla, paraPredeterminado, sitiosConfig, migrarV1, encastrar, grillaDashboard, CATALOGO, DEFECTO_CODIGO, type CtxGadgets, type Layout } from './gadgets'
+import { sanearLayout, layoutEfectivo, mover, moverA, nuevoItem, disponiblesParaAgregar, vecinoPorTecla, paraPredeterminado, sitiosConfig, migrarV1, encastrar, grillaDashboard, CATALOGO, DEFECTO_CODIGO, versionChica, type CtxGadgets, type ItemGadget, type Layout } from './gadgets'
 
 const ctx = (extra: Partial<CtxGadgets> = {}, mods: string[] = ['medidores', 'caudales']): CtxGadgets => ({
   hasModule: (m) => mods.includes(m),
@@ -34,7 +34,7 @@ describe('sanearLayout', () => {
   })
 
   it('un tamaño menor que el mínimo sube al mínimo; uno inválido vuelve al defecto', () => {
-    const r = sanearLayout(L2([{ id: 'b', tipo: 'bombas', ancho: 3, alto: 1 }, { id: 'k', tipo: 'kpis', ancho: 7, alto: 9 }]), ctx())
+    const r = sanearLayout(L2([{ id: 'b', tipo: 'caudales', ancho: 3, alto: 1 }, { id: 'k', tipo: 'kpis', ancho: 7, alto: 9 }]), ctx())
     expect(r.items.map((i) => [i.ancho, i.alto])).toEqual([[6, 2], [12, 1]])
   })
 
@@ -253,6 +253,21 @@ describe('gadgets nuevos', () => {
   })
   it('la línea de bombeo es de 6 × 3', () => {
     expect(CATALOGO.bombas.defecto).toEqual({ ancho: 6, alto: 3 })
+  })
+})
+
+describe('versionChica', () => {
+  const v = (tipo: ItemGadget['tipo'], ancho: ItemGadget['ancho'], alto: ItemGadget['alto']) => versionChica({ tipo, ancho, alto })
+  it('3 × 1 es chico y 3 × 2 suma detalle; más grande, completo', () => {
+    expect([v('bombas', 3, 1), v('bombas', 3, 2), v('bombas', 3, 3), v('bombas', 6, 1)]).toEqual([1, 2, 0, 0])
+  })
+  it('costo, demanda y tendencia guardados en 3 × 2 siguen completos; los que no tienen versión chica, también', () => {
+    expect([v('costo', 3, 1), v('costo', 3, 2), v('demanda', 3, 2), v('tendencia', 3, 2), v('gauges', 3, 1), v('kpis', 3, 1)]).toEqual([1, 0, 0, 0, 0, 0])
+  })
+  it('un layout guardado con los mínimos de antes conserva sus tamaños', () => {
+    const items = [['bombas', 6, 2], ['medidor', 3, 2], ['generadores', 6, 2], ['comunicaciones', 6, 1], ['costo', 3, 2]].map(([tipo, ancho, alto]) => ({ id: String(tipo), tipo, ancho, alto }))
+    const r = sanearLayout(L2(items), ctx({}, ['medidores', 'generadores', 'comunicaciones']))
+    expect(r.items.map((i) => [i.tipo, i.ancho, i.alto])).toEqual(items.map((i) => [i.tipo, i.ancho, i.alto]))
   })
 })
 

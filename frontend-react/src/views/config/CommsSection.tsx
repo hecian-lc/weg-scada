@@ -94,7 +94,7 @@ export function CommsSection() {
   return (
     <SeccionConfig titulo={`ENLACES (${comms.length})`} ayuda="Antenas y routers por los que se conectan los demás equipos («Conectado por»)." acciones={
       <Button size="sm" onClick={() => { setOrig(null); setForm({ ...EMPTY }) }}>
-        <Plus className="h-4 w-4" />AGREGAR ENLACE
+        <Plus className="h-4 w-4" />Agregar enlace
       </Button>
     }>
       <Table>

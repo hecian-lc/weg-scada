@@ -134,7 +134,7 @@ function GatewayEditor({ gw }: { gw: GatewayConfig }) {
 
       <Button size="sm" variant="outline" onClick={() => setAbierto(v => !v)} aria-expanded={abierto}>
         <ChevronRight className={`h-4 w-4 transition-transform ${abierto ? 'rotate-90' : ''}`} />
-        {kind === 'plc' ? `SLOTS (${(g.slots ?? []).length})` : 'BOMBAS (RS-485)'}
+        {kind === 'plc' ? `Slots (${(g.slots ?? []).length})` : 'Bombas (RS-485)'}
       </Button>
 
       {abierto && (kind === 'plc'
