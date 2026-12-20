@@ -143,6 +143,7 @@ function syncExceded(exc) {
   const key = exc.map((e) => JSON.stringify(e)).sort().join('|');
   if (key === excededKey) return;
   excededKey = key;
+  fueraKey = '';   // un equipo puede estar en los dos conjuntos: «fuera de servicio» se publica después y queda
   excededDrives.clear();
   excededMeters.clear();
   excededFlowmeters.clear();
