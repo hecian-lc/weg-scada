@@ -48,7 +48,7 @@ export default function LineasMarcha({ bombas, ms, periodo }: { bombas: { name: 
       <div className="flex flex-col gap-1">
         {bombas.map(b => <Fila key={b.name} {...b} ms={ms} periodo={periodo} />)}
         <div className="grid grid-cols-[80px_minmax(0,1fr)_70px] gap-2.5 font-mono text-[11px] text-muted-foreground">
-          <span /><span className="flex justify-between">{marcas.map(t => <span key={t}>{hora(t, ms > 864e5)}</span>)}</span><span />
+          <span /><span className="flex justify-between">{marcas.map((t, i) => <span key={t} className={i % 2 ? 'max-md:hidden' : ''}>{hora(t, ms > 864e5)}</span>)}</span><span />
         </div>
       </div>
     </section>
