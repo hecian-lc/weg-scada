@@ -273,9 +273,9 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
 
   return (
     <Card className={expanded ? 'p-4 fixed inset-0 z-50 rounded-none flex flex-col overflow-auto' : fill ? 'p-4 h-full flex flex-col' : 'p-4'}>
-      <div className="flex items-center justify-between mb-3 gap-2">
+      <div className="flex items-center justify-between mb-3 gap-2 max-sm:flex-wrap">
         <h3 className="text-xs font-bold tracking-widest uppercase truncate">{title}</h3>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 max-sm:shrink max-sm:flex-wrap">
           {xDomain && (
             <button onClick={resetZoom} title="Restablecer zoom" className={`${BTN} ${BTN_OFF}`}>
               <ZoomIn className="h-3 w-3" />SIN ZOOM

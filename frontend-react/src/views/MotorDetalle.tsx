@@ -163,7 +163,7 @@ export default function MotorDetalle() {
           </header>
           <div className="p-3 flex flex-col gap-3.5">
             {vars.map(({ k, ...g }) => (
-              <HalfGauge key={k} {...g} stale={!d.online || stale}
+              <HalfGauge key={k} {...g} stale={!d.online || stale} vacio={!d.online}
                 plain={sinZona(k) || (!enMarcha && k !== 'temp')} escala={!sinZona(k)} />
             ))}
             <FlowBox d={d} stale={stale} now={now} />

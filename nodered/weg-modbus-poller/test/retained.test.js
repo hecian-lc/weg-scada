@@ -38,18 +38,18 @@ test('nothing to clear when nothing was removed', () => {
 });
 
 test('fueraServicioTopics: bombas y equipos de campo habilitados con fueraServicio', () => {
-  const c = { ...cfg([{ name: 'S 1', fueraServicio: true }, { name: 'S2' }, { name: 'S3', fueraServicio: true, enabled: false }], []),
+  const c = { ...cfg([{ name: 'S 1', type: 'SSW900', site: 'Norte', fueraServicio: true }, { name: 'S2' }, { name: 'S3', fueraServicio: true, enabled: false }], []),
     reconectadores: [{ name: 'R 2000', fueraServicio: true }], reguladores: [{ name: 'RG1' }] };
   assert.deepEqual(fueraServicioTopics(c), [
-    { topic: 'weg/drives/S_1', name: 'S 1', kind: 'device' },
+    { topic: 'weg/drives/S_1', name: 'S 1', kind: 'device', type: 'SSW900', site: 'Norte' },
     { topic: 'weg/reco/R_2000', name: 'R 2000', kind: 'reco' },
   ]);
 });
 
 test('excededTopics: solo equipos habilitados fuera de lo permitido', () => {
-  const c = cfg([{ name: 'd0' }, { name: 'd1' }, { name: 'd 2' }, { name: 'd3', enabled: false }], []);
+  const c = cfg([{ name: 'd0' }, { name: 'd1' }, { name: 'd 2', type: 'SSW900', site: 'Sur' }, { name: 'd3', enabled: false }], []);
   const allowed = { devices: new Set(['d0', 'd1']), meters: new Set() };
-  assert.deepEqual(excededTopics(c, allowed), [{ topic: 'weg/drives/d_2', name: 'd 2', kind: 'device' }]);
+  assert.deepEqual(excededTopics(c, allowed), [{ topic: 'weg/drives/d_2', name: 'd 2', kind: 'device', type: 'SSW900', site: 'Sur' }]);
 });
 
 test('excededTopics: medidores fuera de lo permitido; los que no se leen no cuentan', () => {
