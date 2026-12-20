@@ -32,6 +32,10 @@ describe('resumenEquipo', () => {
     expect(r.estado).toEqual({ tono: 'run', texto: 'EN MARCHA' })
     expect(r.detalle).toBe('/motor/' + encodeURIComponent('SAER 1'))
   })
+  it('bomba con potencia alta: advertencia en la lista de alarmas', () => {
+    const r = resumenEquipo(nodo('bomba', { ref: 'SAER 1' }), vivos({ drives: [drive({ alarmPowerHigh: true })] }), op)
+    expect(r.alarmas).toEqual([{ texto: 'Potencia alta', prioridad: 'p3' }])
+  })
   it('sin comunicación: chip SIN COMUNICACIÓN y todo en —', () => {
     const r = resumenEquipo(nodo('bomba', { ref: 'SAER 1' }), vivos({ drives: [drive({ online: false })] }), op)
     expect(r.estado.tono).toBe('com')

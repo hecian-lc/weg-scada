@@ -32,6 +32,7 @@ function activeAlarms(d) {
     const t = d.type === 'SSW900' ? d.scrTemp : d.igbtTemp;
     out.TEMP_ALTA = `Temp alta ${Math.round(t || 0)}°C (>${d.spTempHigh})`;
   }
+  if (d.alarmPowerHigh) out.POTENCIA_ALTA = `Potencia alta ${(d.power || 0).toFixed(1)}kW (>${d.spPowerHigh})`;
   if (d.alarmCommHigh) out.ERRORES_COMM = `Errores comm ${d.commErrors} (>${d.spCommErrorMax})`;
   return out;
 }

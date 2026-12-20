@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest'
 const mem = new Map<string, string>()
 vi.stubGlobal('window', { location: { protocol: 'http:', host: 'localhost' } })
 vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) })
-const { useDrivesStore, computeStats } = await import('./drives')
+const { useDrivesStore, computeStats, spAlarmReasons } = await import('./drives')
 const { estado } = await import('../components/MotorStrip')
 
 describe('mensajes en vivo en lote', () => {
@@ -19,6 +19,13 @@ describe('mensajes en vivo en lote', () => {
     quitar(); vi.useRealTimers()
     expect(equipos).toBeGreaterThan(3)
     expect(cambios).toBeLessThanOrEqual(3)
+  })
+})
+
+describe('alarmas por umbral', () => {
+  it('potencia alta muestra el valor y el límite', () => {
+    const d = { name: 'SAER 1', type: 'CFW900', online: true, power: 391.24, alarmPowerHigh: true, spPowerHigh: 390 } as never
+    expect(spAlarmReasons(d)).toEqual(['Potencia alta 391.2kW (>390)'])
   })
 })
 

@@ -49,6 +49,7 @@ export function resumenEquipo(n: Nodo, v: Vivos, opts: { generadores: boolean })
     const alarmas: ResumenEquipo['alarmas'] = []
     if (x?.fault) alarmas.push({ texto: x.faultText || x.statusText, prioridad: 'p1' })
     if (x?.alarmTempHigh) alarmas.push({ texto: 'Temperatura alta', prioridad: 'p3' })
+    if (x?.alarmPowerHigh) alarmas.push({ texto: 'Potencia alta', prioridad: 'p3' })
     return {
       ...base, subtitulo: d?.type ?? '', estado, alarmas, detalle: `/motor/${nom}`,
       valores: [

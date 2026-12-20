@@ -15,6 +15,7 @@ const dnp3 = require('./dnp3');
 const { readPoints, readPointsDnp3, valoresDe, extrasDe, alarmasDe, nivelesDe, campoLine } = require('./points');
 const license = require('./license');
 const { offlineState } = require('./offline');
+const { evaluateAlarms } = require('./setpoints');
 const { createFreezeDetector } = require('./congelado');
 const { createInfluxQueue } = require('./influxQueue');
 const congelado = createFreezeDetector();
@@ -117,39 +118,6 @@ function logComm(name, decision, failures) {
     commDownSince.delete(name);
     console.log(`[COMM] ${name}: volvió tras ${s} s`);
   }
-}
-
-// ─── Alarm Setpoints ────────────────────────────────────────────────
-function getSetpoints(dev) {
-  const sp = config.alarmSetpoints || {};
-  const typeDefaults = (sp.defaults || {})[dev.type] || {};
-  const overrides = (sp.overrides || {})[dev.name] || {};
-  return { ...typeDefaults, ...overrides };
-}
-
-// Alarmas por setpoint (umbrales configurables). Complementan a la alarma
-// interna del drive (hasAlarm). Se publican en el objeto del drive (camelCase,
-// igual que el resto de los campos) y las consume el frontend.
-function evaluateAlarms(data, dev) {
-  const sp = getSetpoints(dev);
-  // Temperatura relevante: IGBT en CFW, SCR en SSW (motorTemp suele venir 0).
-  const temp = dev.type === 'SSW900' ? (data.scrTemp || 0) : (data.igbtTemp || 0);
-  // Umbrales efectivos (0 o ausente = sin límite → no dispara)
-  data.spCurrentHigh = sp.currentHigh || 0;
-  data.spTempHigh = sp.tempHigh || 0;
-  data.spCommErrorMax = sp.commErrorMax || 0;
-
-  if (!data.online) {
-    data.alarmCurrentHigh = false;
-    data.alarmTempHigh = false;
-    data.alarmCommHigh = false;
-    data.hasAlarmSp = false;
-    return;
-  }
-  data.alarmCurrentHigh = data.spCurrentHigh > 0 && (data.current || 0) > data.spCurrentHigh;
-  data.alarmTempHigh = data.spTempHigh > 0 && temp > data.spTempHigh;
-  data.alarmCommHigh = data.spCommErrorMax > 0 && (data.commErrors || 0) > data.spCommErrorMax;
-  data.hasAlarmSp = data.alarmCurrentHigh || data.alarmTempHigh || data.alarmCommHigh;
 }
 
 // ─── Poll Loop ───────────────────────────────────────────────────────
@@ -475,8 +443,8 @@ async function pollGroup(devices, pollMs) {
     data.commErrors = fails;
     data.pollMs = pollMs;   // cada cuánto se actualiza (para el "desactualizado" del dashboard)
 
-    // Alarmas por setpoint (corriente/temp/comm vs umbrales). Después de commErrors.
-    evaluateAlarms(data, dev);
+    // Alarmas por setpoint (corriente/temp/potencia/comm vs umbrales). Después de commErrors.
+    evaluateAlarms(data, dev, config.alarmSetpoints);
 
     // Horas de marcha: el tiempo REAL desde la lectura anterior (antes se
     // sumaba el intervalo nominal de 2 s aunque la vuelta tardara más, y las

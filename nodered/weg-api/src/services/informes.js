@@ -259,7 +259,7 @@ function horasEn(intervalos, desdeMs, hastaMs, ahora = Date.now()) {
 const ES_FALLA = (t) => t === 'FALLA' || t === 'DISPARO';
 const TIPO = {
   FALLA: 'Falla', DISPARO: 'Disparo', BLOQUEO: 'Bloqueado', ALARMA_EQUIPO: 'Alarma del equipo',
-  CORRIENTE_ALTA: 'Corriente alta', TEMP_ALTA: 'Temperatura alta', ERRORES_COMM: 'Errores de señal', SIN_COMUNICACION: 'Sin comunicación',
+  CORRIENTE_ALTA: 'Corriente alta', TEMP_ALTA: 'Temperatura alta', POTENCIA_ALTA: 'Potencia alta', ERRORES_COMM: 'Errores de señal', SIN_COMUNICACION: 'Sin comunicación',
 };
 const tipoTxt = (t) => TIPO[t] || (String(t).startsWith('ALARMA_') ? 'Alarma del equipo' : t);
 

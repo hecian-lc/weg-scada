@@ -9,7 +9,7 @@ const DATA_MODE = (import.meta.env.VITE_DATA_MODE as string) || 'mock'
 
 interface Evento { device: string; type: string; text: string; start: number; end: number | null }
 const TIPO: Record<string, string> = {
-  FALLA: 'FALLA', ALARMA_EQUIPO: 'ALARMA', CORRIENTE_ALTA: 'CORRIENTE ALTA', TEMP_ALTA: 'TEMPERATURA ALTA',
+  FALLA: 'FALLA', ALARMA_EQUIPO: 'ALARMA', CORRIENTE_ALTA: 'CORRIENTE ALTA', TEMP_ALTA: 'TEMPERATURA ALTA', POTENCIA_ALTA: 'POTENCIA ALTA',
   ERRORES_COMM: 'ERRORES DE COMUNICACIÓN', SIN_COMUNICACION: 'SIN COMUNICACIÓN', DISPARO: 'DISPARO', BLOQUEO: 'BLOQUEO',
 }
 const fmtFecha = (t: number) => new Date(t).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })

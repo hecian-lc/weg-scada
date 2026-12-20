@@ -39,10 +39,12 @@ export interface Drive {
   // Alarmas por setpoint (umbrales configurables, calculadas en el poller)
   alarmCurrentHigh?: boolean
   alarmTempHigh?: boolean
+  alarmPowerHigh?: boolean
   alarmCommHigh?: boolean
   hasAlarmSp?: boolean
   spCurrentHigh?: number
   spTempHigh?: number
+  spPowerHigh?: number
   spCommErrorMax?: number
   commErrors: number
   runHours: number

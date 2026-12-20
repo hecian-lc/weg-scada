@@ -17,6 +17,15 @@ test('step registra inicio y fin de cada alarma una sola vez', () => {
   assert.deepEqual(step(open, off, 11000).map(e => [e.type, e.status, e.ts]), [['CORRIENTE_ALTA', 'end', 11000]]);
 });
 
+test('potencia alta se registra al superar el umbral y se cierra al normalizarse', () => {
+  const open = new Map();
+  const mk = (alarmPowerHigh, power) => new Map([saer5({ alarmPowerHigh, power, spPowerHigh: 390 })]);
+  assert.deepEqual(step(open, mk(true, 391.24), 1000), [
+    { device: 'SAER 5', type: 'POTENCIA_ALTA', status: 'start', text: 'Potencia alta 391.2kW (>390)', ts: 1000 },
+  ]);
+  assert.deepEqual(step(open, mk(false, 380), 2000).map(e => [e.type, e.status, e.ts]), [['POTENCIA_ALTA', 'end', 2000]]);
+});
+
 test('sin comunicación reemplaza a las demás y un equipo que desaparece cierra lo suyo', () => {
   const open = new Map();
   step(open, new Map([saer5({ hasFault: true, faultText: 'F030' })]), 1);
