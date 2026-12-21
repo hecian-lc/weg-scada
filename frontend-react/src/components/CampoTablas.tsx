@@ -1,3 +1,4 @@
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import type { CampoState, CampoConfig } from '../types'
 import { Chip, EstadoConexion, fmt, num } from './CampoBase'
 import { volt } from './Mimico'
@@ -8,7 +9,7 @@ import { estadoEquipo } from '../lib/estadoEquipo'
 
 // Tablas compactas de Equipos: una fila por equipo, columnas de ancho fijo
 // (nada se mueve cuando cambian los valores). Tocar una fila abre el detalle.
-const th = 'text-left font-medium px-3 py-2 border-b whitespace-nowrap'
+const th = 'text-left font-medium px-3 py-2 border-b max-xl:px-2'
 const td = 'px-3 py-2 align-middle'
 const fila = 'border-b border-border/60 cursor-pointer hover:bg-accent/40'
 const marca = (alarma: boolean, caido: boolean) =>
@@ -42,10 +43,10 @@ export function RegTabla({ regs, campo, colores, onOpen }: {
   regs: CampoConfig[]; campo: Map<string, CampoState>; colores?: string[]; onOpen: (name: string) => void
 }) {
   return (
-    <div className="overflow-x-auto">
+    <MarcoTabla>
       <table className="w-full min-w-[860px] table-fixed border-collapse text-[13px]">
         <thead>
-          <tr className="text-[11px] tracking-wider text-muted-foreground">
+          <tr className="text-[11px] xl:tracking-wider text-muted-foreground">
             <th scope="col" className={`${th} w-[19%]`}>REGULADOR</th>
             <th scope="col" className={`${th} w-[120px]`}>MODO</th>
             <th scope="col" className={`${th} w-[150px]`}>TAP</th>
@@ -100,16 +101,16 @@ export function RegTabla({ regs, campo, colores, onOpen }: {
           })}
         </tbody>
       </table>
-    </div>
+    </MarcoTabla>
   )
 }
 
 export function RecoTabla({ recos, campo, onOpen }: { recos: CampoConfig[]; campo: Map<string, CampoState>; onOpen: (name: string) => void }) {
   return (
-    <section aria-label="Reconectadores" className="bg-card border overflow-x-auto">
+    <section aria-label="Reconectadores" className="bg-card border"><MarcoTabla>
       <table className="w-full min-w-[900px] table-fixed border-collapse text-[13px]">
         <thead>
-          <tr className="text-[11px] tracking-wider text-muted-foreground">
+          <tr className="text-[11px] xl:tracking-wider text-muted-foreground">
             <th scope="col" className={`${th} w-[20%]`}>RECONECTADOR</th>
             <th scope="col" className={`${th} w-[130px]`}>ESTADO</th>
             <th scope="col" className={`${th} w-[19%]`}>PROTECCIÓN</th>
@@ -136,7 +137,7 @@ export function RecoTabla({ recos, campo, onOpen }: { recos: CampoConfig[]; camp
                       : <span className="text-muted-foreground">—</span>}
                   </td>
                   <td className={td}>
-                    <div className="flex gap-1 overflow-hidden whitespace-nowrap">
+                    <div className="flex flex-wrap gap-1">
                       {d.proteccion != null && <Chip tono={d.proteccion ? 'off' : 'p3'}>{d.proteccion ? 'PROT.' : 'SIN PROT.'}</Chip>}
                       {d.recierre != null && <Chip tono={d.recierre ? 'off' : 'p3'}>{d.recierre ? 'RECIERRE' : 'SIN RECIERRE'}</Chip>}
                       {d.bloqueado && <Chip tono="p2">BLOQ.</Chip>}
@@ -154,6 +155,6 @@ export function RecoTabla({ recos, campo, onOpen }: { recos: CampoConfig[]; camp
           })}
         </tbody>
       </table>
-    </section>
+    </MarcoTabla></section>
   )
 }

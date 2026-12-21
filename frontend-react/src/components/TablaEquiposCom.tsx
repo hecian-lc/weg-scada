@@ -1,3 +1,4 @@
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { Estado } from './SimboloEstado'
 import { conteoCom, type FilaCom, type GrupoCom } from '@/lib/comunicaciones'
 import { fmtDuracion } from '@/lib/duracion'
@@ -23,7 +24,7 @@ export default function TablaEquiposCom({ grupos, now }: { grupos: GrupoCom[]; n
   const nota = (f: FilaCom) => f.nota && <span className="block text-[11px] font-normal text-muted-foreground">{f.nota}</span>
   return (
     <>
-      <table className="hidden w-full border-collapse text-[13px] md:table">
+      <MarcoTabla className="hidden md:block"><table className="w-full border-collapse text-[13px]">
         <thead><tr>{['Equipo', 'Tipo', 'Vía', 'Estado', 'Último dato'].map(h => <th key={h} scope="col" className={th}>{h}</th>)}<th scope="col" className={th} title="Lecturas fallidas seguidas">Errores</th></tr></thead>
         {grupos.map(g => (
           <tbody key={g.titulo}>
@@ -40,7 +41,7 @@ export default function TablaEquiposCom({ grupos, now }: { grupos: GrupoCom[]; n
             ))}
           </tbody>
         ))}
-      </table>
+      </table></MarcoTabla>
       <div className="md:hidden">
         {grupos.map(g => (
           <section key={g.titulo} aria-label={g.titulo}>

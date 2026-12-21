@@ -9,6 +9,7 @@
  * En modo mock arma el resumen desde el buffer en RAM (para la preview).
  */
 
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { SkeletonTabla } from '../components/ui/skeleton'
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import { Download, Mail, Loader2, RefreshCw, Save, Lock, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -92,7 +93,7 @@ function CampoTable({ title, heads, rows }: { title: string; heads: string[]; ro
   return (
     <Card className="p-4">
       <h2 className="mb-3 text-[17px]">{title}</h2>
-      <div className="overflow-auto">
+      <MarcoTabla>
         <table className="w-full border-collapse text-xs">
           <thead><tr className="border-b-2 border-border">
             {heads.map((h, i) => <th key={h} className={`py-1.5 px-2 font-semibold text-muted-foreground whitespace-nowrap ${i < 2 ? 'text-left' : 'text-center'}`}>{h}</th>)}
@@ -105,7 +106,7 @@ function CampoTable({ title, heads, rows }: { title: string; heads: string[]; ro
             ))}
           </tbody>
         </table>
-      </div>
+      </MarcoTabla>
     </Card>
   )
 }
@@ -471,7 +472,7 @@ export default function DailyReport() {
         {/* Bombas */}
         <Card className="min-w-0 p-4">
           <h2 className="mb-3 text-[17px]">Bombas <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">energía, horas y valores medios del día</span></h2>
-          <div className="overflow-auto">
+          <MarcoTabla>
             <table className="w-full border-collapse text-xs">
               <thead>
                 <tr className="border-b-2 border-border">
@@ -522,7 +523,7 @@ export default function DailyReport() {
                 </tfoot>
               )}
             </table>
-          </div>
+          </MarcoTabla>
         </Card>
         <div className="flex min-w-0 flex-col gap-2">
           {/* Datos cargados a mano del día */}
@@ -555,7 +556,7 @@ export default function DailyReport() {
       {showVol && summary!.flowmeters!.length > 0 && (
         <Card className="p-4">
           <h2 className="mb-3 text-[17px]">Caudalímetros <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">volumen y caudal del día</span></h2>
-          <div className="overflow-auto">
+          <MarcoTabla>
             <table className="w-full border-collapse text-xs">
               <thead>
                 <tr className="border-b-2 border-border">
@@ -578,7 +579,7 @@ export default function DailyReport() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </MarcoTabla>
         </Card>
       )}
 
@@ -613,7 +614,7 @@ export default function DailyReport() {
       {(summary?.meters.length ?? 0) > 0 && (
         <Card className="p-4">
           <h2 className="mb-3 text-[17px]">Medidores <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">energía y valores medios del día</span></h2>
-          <div className="overflow-auto">
+          <MarcoTabla>
             <table className="w-full border-collapse text-xs">
               <thead>
                 <tr className="border-b-2 border-border">
@@ -647,7 +648,7 @@ export default function DailyReport() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </MarcoTabla>
         </Card>
       )}
 
@@ -655,7 +656,7 @@ export default function DailyReport() {
       {(summary?.meters.length ?? 0) > 0 && (
         <Card className="p-4">
           <h2 className="mb-3 text-[17px]">Medidores · potencia por fase <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">kW, media y máximo del día</span></h2>
-          <div className="overflow-auto">
+          <MarcoTabla>
             <table className="w-full border-collapse text-xs">
               <thead>
                 <tr className="border-b-2 border-border">
@@ -677,7 +678,7 @@ export default function DailyReport() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </MarcoTabla>
         </Card>
       )}
 

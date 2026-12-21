@@ -59,7 +59,7 @@ export default function GaugesOpciones({ gauges, onChange }: { gauges: Gauge[]; 
       ))}
       <p className="text-xs text-muted-foreground">Vacíos = escala por defecto (la de Configuración para bombas y medidores). Alerta mayor que alarma = bajo es malo.</p>
       <Button variant="outline" className="self-start" disabled={gauges.length >= MAX_GAUGES} onClick={() => onChange([...gauges, nuevo(srcs[0])])}>
-        <Plus className="h-4 w-4" />AGREGAR VARIABLE
+        <Plus className="h-4 w-4" />Agregar variable
       </Button>
     </div>
   )

@@ -38,13 +38,16 @@ export default function Indicadores({ opciones }: GadgetProps<{ ocultos: string[
   if (kpis.length === 0) return null
 
   return (
-    <section aria-label="Indicadores de planta" className="grid h-full gap-px border bg-border" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
+    // Angosto: hasta 4 por fila (2 en el celular); ancho: todos en una
+    <section aria-label="Indicadores de planta" className="@container h-full">
+      <div className="grid h-full grid-cols-[repeat(auto-fit,minmax(max(150px,25%-1px),1fr))] gap-px bg-border @6xl:grid-cols-[repeat(auto-fit,minmax(120px,1fr))]">
       {kpis.map(k => (
-        <div key={k.label} className="bg-card px-3 py-1.5 flex flex-col justify-between gap-0.5" title={k.title}>
-          <span className="text-[11px] text-muted-foreground tracking-widest">{k.label}</span>
-          <span className="font-mono text-2xl font-medium tabular-nums">{listo ? k.value : '—'} <span className="text-[13px] text-muted-foreground">{k.unit}</span></span>
+        <div key={k.label} className="flex min-w-0 flex-col justify-center gap-1 bg-card px-3.5 py-2 md:@max-6xl:gap-0.5 md:@max-6xl:py-0.5 max-md:last:odd:col-span-2" title={k.title ?? k.label}>
+          <span className="truncate text-xs text-muted-foreground md:@max-6xl:leading-tight">{k.label}</span>
+          <span className="whitespace-nowrap font-mono text-[22px] font-semibold leading-none md:@max-6xl:text-base md:@max-6xl:leading-none tabular-nums">{listo ? k.value : '—'} <span className="font-sans text-[13px] font-medium text-muted-foreground">{k.unit}</span></span>
         </div>
       ))}
+      </div>
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { useEffect, useState } from 'react'
 import { Gauge, Loader2, Plus, Save, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -132,7 +133,7 @@ export default function DemandaConfig() {
             </label>
           )}
           <button type="button" onClick={guardar} disabled={!cambiado || !!ocupado} className={CTRL}>
-            {ocupado === 'guardar' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}GUARDAR
+            {ocupado === 'guardar' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}Guardar
           </button>
         </div>
         {form.medidores.length === 2 && (
@@ -150,7 +151,7 @@ export default function DemandaConfig() {
               <span className="text-[11px] text-muted-foreground">ahora {guardada.cerrado ? 'cerrado' : 'abierto'} · se registran solas al maniobrar en el unifilar; los períodos anteriores se cargan a mano</span>
             </div>
             {v.cambios.length > 0 ? (
-              <div className="overflow-x-auto">
+              <MarcoTabla>
                 <table className="w-full min-w-[560px] border-collapse text-[13px]">
                   <thead>
                     <tr className="text-[11px] tracking-wider text-muted-foreground">
@@ -161,7 +162,7 @@ export default function DemandaConfig() {
                     {[...v.cambios].reverse().map(c => (
                       <tr key={c.id} className="border-b border-border/60">
                         <td className="px-3 py-1.5 font-mono tabular-nums whitespace-nowrap">{fFecha(c.fecha)}</td>
-                        <td className="px-3 py-1.5 font-semibold">{c.cerrado ? 'CERRADO (B aguas abajo)' : 'ABIERTO (A + B)'}</td>
+                        <td className="px-3 py-1.5 font-semibold">{c.cerrado ? 'Cerrado (B aguas abajo)' : 'Abierto (A + B)'}</td>
                         <td className="px-3 py-1.5">{ORIGEN[c.origen] ?? c.origen}</td>
                         <td className="px-3 py-1.5">{c.usuario || '—'}</td>
                         <td className="px-3 py-1.5 text-right">
@@ -171,7 +172,7 @@ export default function DemandaConfig() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </MarcoTabla>
             ) : (
               <p className="text-xs text-muted-foreground">Sin maniobras registradas: se toma el estado actual del seccionador para todo el período.</p>
             )}
@@ -179,7 +180,7 @@ export default function DemandaConfig() {
               <div role="group" aria-label="Estado en el período" className="inline-flex border border-border">
                 {([true, false] as const).map(c => (
                   <button key={String(c)} type="button" aria-pressed={periodo.cerrado === c} onClick={() => setPeriodo({ ...periodo, cerrado: c })}
-                    className={`px-3 min-h-[32px] text-[11px] font-semibold tracking-wider ${periodo.cerrado === c ? 'bg-foreground text-background' : 'bg-background text-muted-foreground hover:text-foreground'}`}>{c ? 'CERRADO' : 'ABIERTO'}</button>
+                    className={`px-3 min-h-[32px] text-xs font-medium ${periodo.cerrado === c ? 'bg-foreground text-background' : 'bg-background text-muted-foreground hover:text-foreground'}`}>{c ? 'Cerrado' : 'Abierto'}</button>
                 ))}
               </div>
               <label className={etiqueta}>DESDE
@@ -189,7 +190,7 @@ export default function DemandaConfig() {
                 <input type="datetime-local" value={periodo.hasta} min={periodo.desde} onChange={e => setPeriodo({ ...periodo, hasta: e.target.value })} className="border border-border bg-background px-2 min-h-[32px] text-xs font-mono text-foreground tracking-normal" />
               </label>
               <button type="button" onClick={agregar} disabled={!periodo.desde || !!ocupado} className={CTRL}>
-                {ocupado === 'agregar' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}AGREGAR PERÍODO
+                {ocupado === 'agregar' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}Agregar período
               </button>
             </div>
           </div>

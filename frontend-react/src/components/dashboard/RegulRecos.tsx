@@ -8,7 +8,7 @@ import { regDatos } from '../RegCard'
 import { EstadoConexion, fmt } from '../CampoBase'
 import { Estado } from '../SimboloEstado'
 import type { CampoConfig } from '../../types'
-
+import { Encabezado, ENLACE } from './GadgetMarco'
 
 function Fila({ nombre, estado, dato }: { nombre: string; estado: React.ReactNode; dato?: string }) {
   return (
@@ -30,8 +30,9 @@ export default function RegulRecos() {
   const recos = activos(config?.reconectadores), regs = activos(config?.reguladores)
   if (!recos.length && !regs.length) return <div className="text-sm text-muted-foreground">No hay reguladores ni reconectadores configurados.</div>
   return (
-    <div className="flex flex-col gap-2">
-      <ul className="divide-y border-y">
+    <>
+      <Encabezado acciones={<Link to="/equipos" className={ENLACE}>Ver equipos</Link>} />
+      <ul className="divide-y">
         {recos.map(c => {
           const st = campo.get(c.name), d = recoDatos(st)
           // Sin lectura viva, como la tabla de Equipos: esperando, fuera de licencia o de servicio, sin enlace o sin comunicación
@@ -50,7 +51,6 @@ export default function RegulRecos() {
           </>} />
         })}
       </ul>
-      <Link to="/equipos" className="self-end text-[11px] tracking-widest text-muted-foreground hover:text-foreground hover:underline">VER EQUIPOS</Link>
-    </div>
+    </>
   )
 }

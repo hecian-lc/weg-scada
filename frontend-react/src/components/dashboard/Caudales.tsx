@@ -1,3 +1,4 @@
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { useConfigStore } from '../../store/config'
 import { useDrivesStore } from '../../store/drives'
 import { useNow } from '@/lib/useNow'
@@ -20,7 +21,7 @@ export default function Caudales({ opciones }: GadgetProps<Op>) {
   const th = 'py-1.5 px-2 text-[11px] font-semibold tracking-wider text-muted-foreground'
 
   return (
-    <div className="overflow-x-auto">
+    <MarcoTabla>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left">
@@ -52,6 +53,6 @@ export default function Caudales({ opciones }: GadgetProps<Op>) {
           })}
         </tbody>
       </table>
-    </div>
+    </MarcoTabla>
   )
 }

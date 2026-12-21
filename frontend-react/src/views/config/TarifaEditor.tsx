@@ -172,13 +172,13 @@ export function TarifaEditor({ archivo, id, mutar, confirmar, onCerrar }: {
               </div>
             ))}
             <Button size="sm" variant="outline" onClick={() => setF(i, x => ({ ...x, tramos: [...x.tramos, { dias: [1, 2, 3, 4, 5], desde: 0, hasta: 24 }] }))}>
-              <Plus className="h-4 w-4" />AGREGAR TRAMO
+              <Plus className="h-4 w-4" />Agregar tramo
             </Button>
           </div>
         ))}
         <Button size="sm" variant="outline" disabled={v.franjas.length >= 6}
           onClick={() => ev(x => ({ ...x, franjas: [...x.franjas, { nombre: 'Punta', precioKwh: 0, tramos: [{ dias: [1, 2, 3, 4, 5, 6], desde: 18, hasta: 22 }] }] }))}>
-          <Plus className="h-4 w-4" />AGREGAR FRANJA
+          <Plus className="h-4 w-4" />Agregar franja
         </Button>
         <p className="text-xs text-muted-foreground">Desde incluido, hasta excluido. Un tramo no cruza la medianoche: 22 a 2 se carga como 22 a 24 más 0 a 2.</p>
       </div>

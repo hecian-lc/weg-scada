@@ -43,7 +43,7 @@ export default memo(function RecoCard({ st, cfg, onOpen }: { st?: CampoState; cf
       <div className="flex items-center justify-between gap-3 px-3 py-2 border-b">
         <div className="flex items-center gap-2 min-w-0">
           <IconoReconectador className="h-5 w-5 text-muted-foreground shrink-0" />
-          <span className="font-bold text-[15px] tracking-wide truncate min-w-0" title={cfg.name}>{cfg.name}</span>
+          <span className="font-bold text-[15px] tracking-wide leading-tight min-w-0" title={cfg.name}>{cfg.name}</span>
           <span className="text-[10px] font-mono text-muted-foreground uppercase">{cfg.modelo}</span>
           <VerEnUnifilar equipo={cfg.name} />
         </div>

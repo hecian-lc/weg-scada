@@ -97,7 +97,7 @@ export function GatewaySlots({ valor, set, guardado, bloqueado, pedir }: {
             <Button size="sm" variant="outline" onClick={generar}><ScanSearch className="h-4 w-4" />Generar {n} slots</Button>
             <Button size="sm" variant="outline" disabled={fullB || bloqueado || pendientes === 0}
               title={fullB ? limitMsg : bloqueado ? 'Guardá el gateway antes de crear las bombas' : undefined} onClick={pedirCrear}>
-              <Plus className="h-4 w-4" />CREAR {plural(pendientes, 'BOMBA')}
+              <Plus className="h-4 w-4" />Crear {plural(pendientes, 'bomba')}
             </Button>
           </div>
         </div>

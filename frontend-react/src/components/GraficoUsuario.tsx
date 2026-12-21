@@ -50,11 +50,12 @@ export const tituloGrafico = (equipos: ReturnType<typeof useEquipos>, g: Grafico
 const SIN_D: Map<string, HistoryPoint[]> = new Map()
 const SIN_M: Map<string, MeterPoint[]> = new Map()
 
-export default function GraficoUsuario({ grafico: g, data, since, until, fetchRange }: {
+export default function GraficoUsuario({ grafico: g, data, since, until, fetchRange, gadget }: {
   grafico: Grafico
   data: Datos | null   // null = sin InfluxDB → buffer en memoria
   since: number
   until: number
+  gadget?: string      // período que se ve, para el encabezado del gadget del Dashboard
   fetchRange?: (from: string, to: string, ws: number) => Promise<Datos>
 }) {
   const equipos = useEquipos()
@@ -68,6 +69,7 @@ export default function GraficoUsuario({ grafico: g, data, since, until, fetchRa
     : armarBuffer(g.trazas, driveHistory, meterHistory, since, until), [data, g.trazas, since, until, driveHistory, meterHistory])
   return (
     <TrendChart key={g.trazas.map(t => t.src + t.name + t.field).join()} title={tituloGrafico(equipos, g) + (unit ? ` (${unit})` : '')} data={filas} series={series}
+      gadget={gadget === undefined ? undefined : [unit, gadget].filter(Boolean).join(' · ')}
       unit={unit} height={220} yDomain={['auto', 'auto']} decimals={unit === '' || unit === 'kV' ? 2 : 0}
       rangeFetch={fetchRange && ((from, to, ws) => fetchRange(from, to, ws).then(d => armar(d, g.trazas)))} />
   )

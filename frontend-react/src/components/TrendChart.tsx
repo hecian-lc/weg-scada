@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useContext, createContext, memo } from 'react'
 import {
   ResponsiveContainer, LineChart, ComposedChart, Line, Area,
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceArea, Brush
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceArea, ReferenceDot, Brush
 } from 'recharts'
 import { Card } from './ui/card'
 import { ZoomIn, Search, Play, ChevronRight, ChevronLeft, Maximize2, X, Clock, Loader2, Download } from 'lucide-react'
@@ -11,6 +11,8 @@ import { filasGrafico, nombreExport } from '../lib/exportar'
 import { ultimoValor } from '@/lib/stale'
 import { useNow } from '@/lib/useNow'
 import { guionSerie } from '@/lib/paleta'
+import { Encabezado } from './dashboard/GadgetMarco'
+import { createPortal } from 'react-dom'
 
 // ¿El período de la página llega hasta ahora? Históricos lo pone en false con un rango pasado,
 // para que la leyenda no marque como viejos datos que lo son a propósito.
@@ -22,7 +24,7 @@ export const PeriodoPagina = createContext<number | null>(null)
 // Los colores de las series vienen de lib/paleta (cada vista elige fase, magnitud o serie).
 
 // Botones de la cabecera: mismo alto y letra que el resto del portal
-const BTN = 'inline-flex items-center gap-1 px-2 min-h-[26px] text-[11px] font-semibold tracking-wider border border-border'
+const BTN = 'inline-flex items-center gap-1 px-2 min-h-[26px] text-xs font-medium border border-border'
 const BTN_ON = 'bg-foreground text-background'
 const BTN_OFF = 'bg-background text-muted-foreground hover:text-foreground hover:bg-accent'
 
@@ -52,6 +54,9 @@ interface TrendChartProps {
   stacked?: boolean
   yWidth?: number  // ancho del eje Y (unidades largas como m³/h)
   fill?: boolean   // ocupa el alto del contenedor (p.ej. al lado de otro panel)
+  gadget?: string  // en un gadget del Dashboard: sin tarjeta ni título propios; este texto y los controles van al encabezado del marco
+  leyenda?: boolean  // false: sin leyenda (el gadget ya dice el valor al lado); se ve en pantalla completa o si hay una serie oculta, para poder volver a mostrarla
+  marca?: { ts: number; v: number; texto: string }  // punto señalado (p. ej. la máxima); no se ve si el zoom lo deja afuera
 }
 
 const RANGE_PRESETS: { key: string; label: string; ms: number }[] = [
@@ -116,10 +121,20 @@ function TickTiempo({ x, y, payload, fmt }: { x?: number; y?: number; payload?: 
   )
 }
 
+// Al costado del punto y hacia el centro del gráfico, para que no se corte en los bordes
+function RotuloMarca({ viewBox, texto, izquierda }: { viewBox?: { x?: number; y?: number; width?: number; height?: number }; texto: string; izquierda: boolean }) {
+  if (viewBox?.x == null || viewBox.y == null) return null
+  const { x, y, width = 0, height = 0 } = viewBox
+  return (
+    <text x={x + (izquierda ? -6 : width + 6)} y={y + height / 2 + 3} textAnchor={izquierda ? 'end' : 'start'} fontSize={12} fill="hsl(var(--foreground))"
+      stroke="hsl(var(--card))" strokeWidth={4} paintOrder="stroke">{texto}</text>
+  )
+}
+
 // Consignas rayadas largas; el resto, trazo por índice (continuo, rayado, punteado) además del color
 const trazo = (s: SeriesDef, i: number) => (s.dashed ? '10 4' : guionSerie(i))
 
-function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = true, decimals = 0, rangeFetch, step = false, stacked = false, yWidth = 55, fill = false }: TrendChartProps) {
+function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = true, decimals = 0, rangeFetch, step = false, stacked = false, yWidth = 55, fill = false, gadget, leyenda = true, marca }: TrendChartProps) {
   const Chart = stacked ? ComposedChart : LineChart
   const [refLeft, setRefLeft] = useState<number | null>(null)
   const [refRight, setRefRight] = useState<number | null>(null)
@@ -131,7 +146,7 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
   const [ovLoading, setOvLoading] = useState(false)
   const [showBrush, setShowBrush] = useState(false)
   // En pantallas angostas (celular) arranca plegada para dejar el ancho al gráfico
-  const [legendOpen, setLegendOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 640)
+  const [legendOpen, setLegendOpen] = useState(true)
   const [expanded, setExpanded] = useState(false)
   const [menuExp, setMenuExp] = useState(false)
   const expRef = useRef<HTMLDivElement>(null)
@@ -267,73 +282,82 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
   }
 
   // Leyenda: sin dato fresco, «—». Solo cuando el gráfico sigue al presente
-  // (período propio «Últ. …» o el de la página si está en vivo); ANALIZAR o un rango fijo no se marcan.
+  // (período propio «Últ. …» o el de la página si está en vivo); Analizar o un rango fijo no se marcan.
   const enVivo = !showBrush && ovKey !== 'custom' && (ovKey !== 'global' || paginaEnVivo)
   const lastVal = (key: string) => ultimoValor(baseData, key, enVivo ? ahora : null)
 
-  return (
-    <Card className={expanded ? 'p-4 fixed inset-0 z-50 rounded-none flex flex-col overflow-auto' : fill ? 'p-4 h-full flex flex-col' : 'p-4'}>
-      <div className="flex items-center justify-between mb-3 gap-2 max-sm:flex-wrap">
-        <h3 className="text-xs font-bold tracking-widest uppercase truncate">{title}</h3>
-        <div className="flex items-center gap-1.5 shrink-0 max-sm:w-full max-sm:flex-wrap">
-          {xDomain && (
-            <button onClick={resetZoom} title="Restablecer zoom" className={`${BTN} ${BTN_OFF}`}>
-              <ZoomIn className="h-3 w-3" />SIN ZOOM
-            </button>
-          )}
-          {/* Período propio de este gráfico (o el de la página); resaltado cuando difiere de la página */}
-          {rangeFetch && (
-            <label className="inline-flex items-center gap-1" title="Período de este gráfico">
-              <Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-              <select value={ovKey} onChange={(e) => pickRange(e.target.value)} aria-label="Período de este gráfico"
-                className={`hlc-desplegable w-auto min-h-[26px] text-xs ${ovKey === 'global' ? 'text-muted-foreground' : 'border-2 border-(--hlc-texto)'}`}>
-                {RANGE_PRESETS.filter(p => p.ms === 0 || p.ms !== periodoPagina).map(p => (
-                  <option key={p.key} value={p.key}>{p.key !== 'global' ? `Últ. ${p.label}` : etiquetaGlobal}</option>
-                ))}
-                <option value="custom">Personalizado…</option>
-              </select>
-            </label>
-          )}
-          {/* Modo: EN VIVO (sigue los datos) / ANALIZAR (rango y barra de navegación) */}
-          <div role="group" aria-label="Modo del gráfico" className="inline-flex border border-border">
-            <button onClick={goLive} aria-pressed={!showBrush} title="Tiempo real (datos vivos)"
-              className={`${BTN} border-0 ${!showBrush ? BTN_ON : BTN_OFF}`}>
-              <Play className="h-3 w-3" />EN VIVO
-            </button>
-            <button onClick={() => setShowBrush(true)} aria-pressed={showBrush} title="Analizar: selector de rango + barra de navegación"
-              className={`${BTN} border-0 ${showBrush ? BTN_ON : BTN_OFF}`}>
-              <Search className="h-3 w-3" />ANALIZAR
-            </button>
-          </div>
-          {/* en el celular, juntos a la derecha: el menú de exportar abre hacia la izquierda */}
-          <div className="flex items-center gap-1.5 max-sm:ml-auto">
-          {displayData.length > 0 && (
-            <div ref={expRef} className="relative">
-              <button onClick={() => setMenuExp(v => !v)} aria-haspopup="menu" aria-expanded={menuExp}
-                title="Exportar (CSV/XLSX) los puntos que se ven en el gráfico" aria-label="Exportar datos del gráfico"
-                className={`${BTN} ${menuExp ? BTN_ON : BTN_OFF} px-1.5`}>
-                <Download className="h-3.5 w-3.5" />
-              </button>
-              {menuExp && (
-                <div role="menu" className="absolute right-0 top-full mt-1 z-20 flex flex-col min-w-[96px] border border-border bg-background">
-                  {(['csv', 'xlsx'] as const).map(ext => (
-                    <button key={ext} role="menuitem" onClick={() => exportar(ext)}
-                      className={`${BTN} border-0 ${BTN_OFF} justify-start`}>
-                      {ext.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-              )}
+  // En un gadget angosto quedan solo los íconos (el botón lleva `title`)
+  const rotulo = (t: string) => <span className="@max-lg:hidden">{t}</span>
+  const enMarco = gadget !== undefined && !expanded
+  const controles = (
+    <div className={`flex items-center gap-1.5 ${enMarco ? 'shrink-0' : '@max-lg:w-full @max-lg:flex-wrap'}`}>
+      {xDomain && (
+        <button onClick={resetZoom} title="Restablecer zoom" className={`${BTN} ${BTN_OFF}`}>
+          <ZoomIn className="h-3 w-3" />{rotulo('Sin zoom')}
+        </button>
+      )}
+      {/* Período propio de este gráfico (o el de la página); resaltado cuando difiere de la página */}
+      {rangeFetch && (
+        <label className="inline-flex items-center gap-1" title="Período de este gráfico">
+          <Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          <select value={ovKey} onChange={(e) => pickRange(e.target.value)} aria-label="Período de este gráfico"
+            className={`hlc-desplegable w-auto min-h-[26px] text-xs ${ovKey === 'global' ? 'text-muted-foreground' : 'border-2 border-(--hlc-texto)'}`}>
+            {RANGE_PRESETS.filter(p => p.ms === 0 || p.ms !== periodoPagina).map(p => (
+              <option key={p.key} value={p.key}>{p.key !== 'global' ? `Últ. ${p.label}` : etiquetaGlobal}</option>
+            ))}
+            <option value="custom">Personalizado…</option>
+          </select>
+        </label>
+      )}
+      {/* Modo: En vivo (sigue los datos) / Analizar (rango y barra de navegación) */}
+      <div role="group" aria-label="Modo del gráfico" className="inline-flex border border-border">
+        <button onClick={goLive} aria-pressed={!showBrush} title="Tiempo real (datos vivos)"
+          className={`${BTN} border-0 ${!showBrush ? BTN_ON : BTN_OFF}`}>
+          <Play className="h-3 w-3" />{rotulo('En vivo')}
+        </button>
+        <button onClick={() => setShowBrush(true)} aria-pressed={showBrush} title="Analizar: selector de rango + barra de navegación"
+          className={`${BTN} border-0 ${showBrush ? BTN_ON : BTN_OFF}`}>
+          <Search className="h-3 w-3" />{rotulo('Analizar')}
+        </button>
+      </div>
+      {/* juntos a la derecha: el menú de exportar abre hacia la izquierda */}
+      <div className="ml-auto flex items-center gap-1.5">
+      {displayData.length > 0 && (
+        <div ref={expRef} className="relative">
+          <button onClick={() => setMenuExp(v => !v)} aria-haspopup="menu" aria-expanded={menuExp}
+            title="Exportar (CSV/XLSX) los puntos que se ven en el gráfico" aria-label="Exportar datos del gráfico"
+            className={`${BTN} ${menuExp ? BTN_ON : BTN_OFF} px-1.5`}>
+            <Download className="h-3.5 w-3.5" />
+          </button>
+          {menuExp && (
+            <div role="menu" className="absolute right-0 top-full mt-1 z-20 flex flex-col min-w-[96px] border border-border bg-background">
+              {(['csv', 'xlsx'] as const).map(ext => (
+                <button key={ext} role="menuitem" onClick={() => exportar(ext)}
+                  className={`${BTN} border-0 ${BTN_OFF} justify-start`}>
+                  {ext.toUpperCase()}
+                </button>
+              ))}
             </div>
           )}
-          <button onClick={() => setExpanded(v => !v)} title={expanded ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}
-            aria-label={expanded ? 'Salir de pantalla completa' : 'Pantalla completa'} className={`${BTN} ${BTN_OFF} px-1.5`}>
-            {expanded ? <X className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-          </button>
-          {ovLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" aria-label="Cargando" />}
-          </div>
         </div>
+      )}
+      <button onClick={() => setExpanded(v => !v)} title={expanded ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}
+        aria-label={expanded ? 'Salir de pantalla completa' : 'Pantalla completa'} className={`${BTN} ${BTN_OFF} px-1.5`}>
+        {expanded ? <X className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+      </button>
+      {ovLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" aria-label="Cargando" />}
       </div>
+    </div>
+  )
+
+  const tarjeta = (
+    <Card className={`@container ${expanded ? 'p-4 fixed inset-0 z-50 rounded-none flex flex-col overflow-auto' : enMarco ? 'h-[220px] border-0! flex flex-col md:h-full' : fill ? 'p-4 h-full flex flex-col' : 'p-4'}`}>
+      {enMarco ? <Encabezado contexto={gadget} acciones={controles} /> : (
+        <div className="flex flex-wrap items-center justify-between mb-3 gap-x-2 gap-y-1.5">
+          <h3 className="text-xs font-bold tracking-widest uppercase @max-lg:w-full">{title}</h3>
+          {controles}
+        </div>
+      )}
 
       {rangeFetch && ovKey === 'custom' && (
         <div className="flex flex-wrap items-end gap-2 mb-2 p-2 bg-muted/40 border border-border">
@@ -348,18 +372,18 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
               className="text-xs border border-border bg-background px-2 min-h-[28px] font-mono text-foreground" />
           </label>
           <button onClick={applyCustom}
-            className="text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground px-3 min-h-[28px] hover:opacity-90">
+            className="hlc-btn hlc-btn--primario">
             Aplicar
           </button>
         </div>
       )}
 
-      <div className={`flex gap-3 items-stretch ${expanded || fill ? 'flex-1 min-h-0' : ''}`} style={fill && !expanded ? { minHeight: height } : undefined}>
-      <div className={`flex-1 min-w-0 ${expanded ? 'min-h-0' : ''}`}>
-      <ResponsiveContainer key={expanded ? 'fs' : 'n'} width="100%" height={expanded || fill ? '100%' : height}>
+      <div className={`flex gap-3 items-stretch @max-lg:flex-col @max-lg:gap-2 ${expanded || fill || enMarco ? 'flex-1 min-h-0' : ''}`} style={fill && !expanded ? { minHeight: height } : undefined}>
+      <div className={`min-w-0 ${expanded || fill || enMarco ? 'flex-1 min-h-0' : '@lg:flex-1'}`}>
+      <ResponsiveContainer key={expanded ? 'fs' : 'n'} width="100%" height={expanded || fill || enMarco ? '100%' : height}>
         <Chart
           data={displayData}
-          margin={{ top: 2, right: 30, left: -4, bottom: 0 }}
+          margin={{ top: marca ? 8 : 2, right: 30, left: -4, bottom: 0 }}
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
           onMouseUp={onMouseUp}
@@ -431,6 +455,10 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
               hide={hidden.has(s.key)}
             />
           ))}
+          {marca && displayData.length > 1 && marca.ts >= Number(displayData[0].ts) && marca.ts <= Number(displayData[displayData.length - 1].ts) && (
+            <ReferenceDot x={marca.ts} y={marca.v} r={4} fill={series[0].color} stroke="hsl(var(--card))" strokeWidth={2}
+              label={<RotuloMarca texto={marca.texto} izquierda={marca.ts - Number(displayData[0].ts) > spanMs / 2} />} />
+          )}
           {selecting && refLeft != null && refRight != null && (
             <ReferenceArea
               x1={Math.min(refLeft, refRight)}
@@ -455,18 +483,17 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
       </ResponsiveContainer>
       </div>
 
-      {/* Leyenda con mediciones instantáneas — colapsable a la derecha */}
-      <div className="shrink-0 self-stretch flex items-start border-l pl-2">
+      {/* Leyenda con mediciones instantáneas: a la derecha y colapsable; en un gráfico angosto, abajo y siempre a la vista */}
+      {(leyenda || !enMarco || hidden.size > 0) && <div className="shrink-0 self-stretch flex items-start border-l pl-2 @max-lg:border-l-0 @max-lg:border-t @max-lg:pl-0 @max-lg:pt-1.5">
         <button
           onClick={() => setLegendOpen(v => !v)}
-          className="shrink-0 self-center border border-border text-muted-foreground hover:text-foreground hover:bg-accent p-0.5"
+          className="@max-lg:hidden shrink-0 self-center border border-border text-muted-foreground hover:text-foreground hover:bg-accent p-0.5"
           title={legendOpen ? 'Ocultar leyenda' : 'Mostrar leyenda'}
           aria-label={legendOpen ? 'Ocultar leyenda' : 'Mostrar leyenda'}
         >
           {legendOpen ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
-        {legendOpen && (
-          <div className="w-44 self-center flex flex-col gap-1 max-h-[260px] overflow-y-auto scrollbar-thin pr-0.5 pl-2">
+          <div className={`w-52 self-center flex-col gap-1 max-h-[260px] overflow-y-auto scrollbar-thin pr-0.5 pl-2 @max-lg:flex @max-lg:w-full ${enMarco ? '@max-lg:max-h-[72px]' : '@max-lg:max-h-[140px]'} @max-lg:flex-row @max-lg:flex-wrap @max-lg:gap-x-3 @max-lg:pl-0 ${legendOpen ? 'flex' : 'hidden'}`}>
             {series.map((s, i) => {
               const isHidden = hidden.has(s.key)
               const v = lastVal(s.key)
@@ -474,12 +501,12 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
                 <button
                   key={s.key}
                   onClick={() => toggleSeries(s.key)}
-                  className="flex items-center gap-1.5 text-left w-full text-xs transition-opacity"
+                  className={`flex items-center gap-1.5 text-left w-full min-w-0 text-xs transition-opacity @max-lg:w-auto ${enMarco ? '' : 'max-md:min-h-11 pointer-coarse:min-h-11'}`}
                   style={{ opacity: isHidden ? 0.4 : 1 }}
-                  title={isHidden ? 'Mostrar' : 'Ocultar'}
+                  title={`${isHidden ? 'Mostrar' : 'Ocultar'} ${s.label}`}
                 >
                   <svg width="18" height="6" aria-hidden="true" className="shrink-0"><line x1="0" y1="3" x2="18" y2="3" stroke={s.color} strokeWidth="2" strokeDasharray={trazo(s, i)} /></svg>
-                  <span className="font-mono font-medium tabular-nums shrink-0 min-w-18 text-right" style={v == null ? { color: 'var(--bar-stale)' } : undefined}>
+                  <span className="font-mono font-medium tabular-nums shrink-0 min-w-18 text-right @max-lg:min-w-0" style={v == null ? { color: 'var(--bar-stale)' } : undefined}>
                     {v == null ? '—' : `${v.toFixed(decimals)}${unit ? ' ' + unit : ''}`}
                   </span>
                   <span className="text-muted-foreground truncate">{s.label}</span>
@@ -487,11 +514,12 @@ function TrendChart({ title, data, series, unit, height = 200, yDomain, brush = 
               )
             })}
           </div>
-        )}
-      </div>
+      </div>}
       </div>
     </Card>
   )
+  // En un gadget, un ancestro `@container` encierra lo `fixed` (Chrome < 129): va al body. El div evita que la celda quede vacía y se oculte
+  return gadget !== undefined && expanded ? <><div />{createPortal(tarjeta, document.body)}</> : tarjeta
 }
 
 // Solo se redibuja si cambian los datos o cómo se dibujan. rangeFetch no cuenta (el padre lo

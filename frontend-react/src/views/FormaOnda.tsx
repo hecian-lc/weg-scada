@@ -1,3 +1,4 @@
+import { MarcoTabla } from '@/components/ui/marco-tabla'
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar,
@@ -296,7 +297,7 @@ export function PanelFasores({ data }: { data: WaveformData }) {
     <>
         <PhasorDiagram phasors={phasors} />
         <p className="text-xs text-muted-foreground">Trazo lleno: tensión · Rayado: corriente. Ángulos relativos a Va, leídos {new Date(data.ts).toLocaleTimeString('es-AR', { hour12: false })}.</p>
-        <div className="overflow-x-auto">
+        <MarcoTabla>
           <table className="w-full text-xs">
             <thead>
               <tr className="text-muted-foreground border-b">
@@ -317,7 +318,7 @@ export function PanelFasores({ data }: { data: WaveformData }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </MarcoTabla>
     </>
   )
 }

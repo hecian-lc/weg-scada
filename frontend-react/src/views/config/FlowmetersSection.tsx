@@ -76,7 +76,7 @@ export function FlowmetersSection() {
   return (
     <SeccionConfig titulo={`CAUDALÍMETROS (${fms.length})`} acciones={
       <Button size="sm" disabled={fullA} title={fullA ? limitMsg : undefined} onClick={() => { setOrig(null); setForm({ ...EMPTY, bombas: [] }) }}>
-        <Plus className="h-4 w-4" />AGREGAR CAUDALÍMETRO
+        <Plus className="h-4 w-4" />Agregar caudalímetro
       </Button>
     }>
       <Table>
@@ -123,7 +123,7 @@ export function FlowmetersSection() {
           <DialogHeader><DialogTitle>{orig === null ? 'Agregar caudalímetro' : `Editar ${orig}`}</DialogTitle></DialogHeader>
           {form && <div className="space-y-3">
             <div><Label>Nombre</Label><Input value={form.name} disabled={orig !== null} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Colector Norte" /></div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div className="col-span-3 sm:col-span-1"><Label>IP del PAS600</Label><Input className="font-mono" value={form.ip} onChange={(e) => setForm({ ...form, ip: e.target.value })} placeholder="192.168.10.x" /></div>
               <div><Label>Puerto</Label><Input type="number" value={form.port} onChange={(e) => setForm({ ...form, port: +e.target.value })} /></div>
               <div><Label>ID (Unit)</Label><Input type="number" value={form.unitId} onChange={(e) => setForm({ ...form, unitId: +e.target.value })} /></div>

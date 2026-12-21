@@ -104,7 +104,7 @@ export default function ReplicasTab() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>{code ? 'CERRAR' : 'CANCELAR'}</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>{code ? 'Cerrar' : 'Cancelar'}</Button>
             {!code
               ? <Button disabled={busy || !name.trim() || !plantUrl.trim()} onClick={create}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Generar código</Button>
               : <Button onClick={() => { copyText(code).then(() => toast.success('Código copiado'), () => toast.error('No se pudo copiar: seleccioná el código y copialo a mano')) }}><Copy className="h-4 w-4" />Copiar código</Button>}

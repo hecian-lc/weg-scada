@@ -6,14 +6,20 @@ import { Button } from '../ui/button'
 import { CATALOGO, encastrar, tituloPropio, type ItemGadget, type Tamano } from '@/lib/gadgets'
 import { tituloGrafico, useEquipos } from '../GraficoUsuario'
 import { usePrefs } from '../../store/prefs'
+import { useConfigStore } from '../../store/config'
+import { nombreMedidor } from '@/lib/kpis'
 
-// Título de una instancia: el propio; si no, Mis gráficos usa el del gráfico (si ya no existe, el del catálogo)
+// Título de una instancia: el propio; si no, Mis gráficos usa el del gráfico (si ya no existe, el del catálogo),
+// la tendencia su magnitud y el medidor su nombre (sin elegir, es el principal)
 export function useTituloGadget() {
   const equipos = useEquipos()
   const graficos = usePrefs(s => s.misGraficos)
+  const config = useConfigStore(s => s.config)
   return (it: ItemGadget) => {
     const propio = tituloPropio(it.opciones)
     if (propio) return propio
+    if (it.tipo === 'tendencia') return it.opciones?.magnitud === 'caudal' ? 'Caudal total' : 'Potencia total'
+    if (it.tipo === 'medidor') return it.opciones?.medidor ? nombreMedidor(config, String(it.opciones.medidor)) : 'Medición principal'
     const g = it.tipo === 'misGrafico' ? graficos?.find(x => x.id === it.opciones?.grafico) : undefined
     return g ? tituloGrafico(equipos, g) : CATALOGO[it.tipo].titulo
   }

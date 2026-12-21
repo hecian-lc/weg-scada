@@ -95,24 +95,8 @@ function Mini({ serie, max }: { serie: (number | null)[]; max: number }) {
 // Una fila (banco) por sitio: cada grupo con su colector y toma
 export default memo(function MotorStrip({ grupos, gaugeZones, tarjetas = {} }: { grupos: { sitio: string | null; items: Drive[] }[]; gaugeZones: Record<string, Record<string, Partial<GaugeZone>>>; tarjetas?: Record<string, Tarjeta> }) {
   const now = useNow()
-  const drives = grupos.flatMap(g => g.items)
-  const running = drives.filter(d => d.online && d.running).length
   return (
-    <section aria-labelledby="t-linea" className="bg-card border h-full">
-      <header className="flex items-center gap-3 px-3 py-2 border-b flex-wrap">
-        <h2 id="t-linea" className="text-xs font-bold tracking-widest">LÍNEA DE BOMBEO</h2>
-        <span className="text-[11px] text-muted-foreground font-mono">{running} / {drives.filter(d => !d.fueraServicio).length} en marcha</span>
-        {/* En el celular las filas dicen el estado con texto: la leyenda no hace falta */}
-        <span className="ml-auto flex gap-3 flex-wrap text-[11px] text-muted-foreground max-md:hidden">
-          <span className="flex items-center gap-1"><i className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: 'var(--st-run)' }} />Marcha</span>
-          <span className="flex items-center gap-1"><i className="inline-block w-2.5 h-2.5 rounded-full border border-muted-foreground" />Detenido</span>
-          <EstadoSimbolo prioridad="alta" tamano="chico">Falla</EstadoSimbolo>
-          <EstadoSimbolo prioridad="baja" tamano="chico">Alarma</EstadoSimbolo>
-          <EstadoSimbolo prioridad="invalido" tamano="chico">Sin comunicación</EstadoSimbolo>
-          {drives.some(d => d.fueraServicio) && <EstadoSimbolo prioridad="fuera-de-servicio" tamano="chico">Fuera de servicio</EstadoSimbolo>}
-        </span>
-      </header>
-      <div className="p-2 flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
         {grupos.map(g => (
         <section key={g.sitio ?? ''} aria-label={g.sitio ? `Banco ${g.sitio}` : 'Sin sitio'}>
         <h3 className="text-xs font-bold tracking-widest uppercase text-muted-foreground mb-1.5">{g.sitio ? `Banco ${g.sitio}` : 'Sin sitio'}</h3>
@@ -124,7 +108,7 @@ export default memo(function MotorStrip({ grupos, gaugeZones, tarjetas = {} }: {
             return (
               <li key={d.name} className={`border-b border-border/60 last:border-b-0 ${d.fueraServicio ? 'opacity-45' : ''}`}>
                 <Link to={`/motor/${encodeURIComponent(d.name)}`} className="flex min-h-12 items-center gap-2 px-1 py-1.5">
-                  <span className="w-20 shrink-0 truncate text-sm font-semibold">{d.displayName || d.name}</span>
+                  <span className="w-24 shrink-0 text-sm font-semibold leading-tight">{d.displayName || d.name}</span>
                   <RotuloMotor d={d} e={estado(d, stale)} stale={stale} />
                   <span className="ml-auto whitespace-nowrap font-mono text-sm tabular-nums">
                     {!d.online || stale ? <span className="hlc-texto-invalido">N/D</span> : fmt(d.power || 0, 0)} <span className="text-[11px] text-muted-foreground">kW</span>
@@ -149,7 +133,7 @@ export default memo(function MotorStrip({ grupos, gaugeZones, tarjetas = {} }: {
               <Link key={d.name} to={`/motor/${encodeURIComponent(d.name)}`}
                 className="flex flex-col gap-1.5 p-2 border bg-background hover:bg-muted/60 transition-colors" style={e.tile}>
                 <div className="flex items-baseline justify-between gap-1">
-                  <span className="text-[13px] font-bold tracking-wide truncate">{d.displayName || d.name}</span>
+                  <span className="min-w-0 text-[13px] font-bold leading-tight tracking-wide wrap-break-word">{d.displayName || d.name}</span>
                   <span className="text-[10px] font-mono text-muted-foreground">{d.type}</span>
                 </div>
                 <div className="flex justify-center relative">
@@ -179,7 +163,15 @@ export default memo(function MotorStrip({ grupos, gaugeZones, tarjetas = {} }: {
         <div className="h-1 mt-2" style={{ background: 'hsl(var(--muted-foreground) / 0.5)' }} aria-hidden />
         </section>
         ))}
-      </div>
-    </section>
+        {/* En el celular las filas dicen el estado con texto: la leyenda no hace falta */}
+        <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground max-md:hidden">
+          <span className="flex items-center gap-1"><i className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: 'var(--st-run)' }} />Marcha</span>
+          <span className="flex items-center gap-1"><i className="inline-block w-2.5 h-2.5 rounded-full border border-muted-foreground" />Detenido</span>
+          <EstadoSimbolo prioridad="alta" tamano="chico">Falla</EstadoSimbolo>
+          <EstadoSimbolo prioridad="baja" tamano="chico">Alarma</EstadoSimbolo>
+          <EstadoSimbolo prioridad="invalido" tamano="chico">Sin comunicación</EstadoSimbolo>
+          {grupos.some(g => g.items.some(d => d.fueraServicio)) && <EstadoSimbolo prioridad="fuera-de-servicio" tamano="chico">Fuera de servicio</EstadoSimbolo>}
+        </div>
+    </div>
   )
 })

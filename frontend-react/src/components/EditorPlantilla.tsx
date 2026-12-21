@@ -79,8 +79,8 @@ export default function EditorPlantilla({ inicial, catalogo, onGuardar, onCerrar
         <DialogFooter className="gap-2">
           <button type="button" onClick={onCerrar} className={`${CTRL} min-h-[32px] px-3`}>Cancelar</button>
           <button type="button" onClick={guardar} disabled={guardando}
-            className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[32px] text-[11px] font-semibold tracking-wider bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50">
-            {guardando && <Loader2 className="h-3.5 w-3.5 animate-spin" />}GUARDAR
+            className="hlc-btn hlc-btn--primario">
+            {guardando && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Guardar
           </button>
         </DialogFooter>
       </DialogContent>
